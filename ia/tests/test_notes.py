@@ -117,3 +117,21 @@ def test_the_notes_say_where_their_reading_comes_from(monkeypatch):
     # Un verdict du modèle reste une lecture du modèle, même s'il n'en sort aucune note
     monkeypatch.setattr(notes, "pick_tags", lambda wishes, tags: Reading([], "cache"))
     assert notes.propose_notes("parfum", "ma voiture est en panne") == ([], "cache")
+
+
+def test_a_note_and_its_variant_do_not_share_a_kit(monkeypatch):
+    # Décision du Product dans le #120 : pas « menthe » et « menthe verte », ni « citron » et « citron vert », dans un même kit.
+    # Le parcours arôme de la démo, avec ce que le modèle y lit
+    monkeypatch.setattr(notes, "pick_tags", lambda wishes, tags: Reading(["boisson", "sport", "été", "rafraîchissant"], "cache"))
+    wishes = "Produit : boisson protéinée. Ambiance : sport, été. Émotion : vitalité. Sensation : acidulé, rafraîchissant."
+    labels = [note["label"] for note in proposed("arome", wishes)]
+    assert len(labels) == 6
+    assert "menthe verte" in labels and "menthe" not in labels
+    assert "citron vert" in labels and "citron" not in labels
+
+
+def test_a_note_that_only_shares_a_word_is_not_a_variant():
+    # « baie rose » et « poivre rose » ne sont pas des variantes de « rose » : seul le début du nom compte
+    assert notes.variant("menthe", "menthe verte") and notes.variant("citron vert", "citron")
+    assert not notes.variant("baie rose", "rose") and not notes.variant("poivre rose", "rose")
+    assert not notes.variant("menthe", "menthe")
