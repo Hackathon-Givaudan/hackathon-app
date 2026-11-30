@@ -1,11 +1,10 @@
 /* L'espace client (écran 13 de la V3) : la marque retrouve son projet en cours, ses briefs,
    ses formules et les matières qu'elle a découvertes. Tout vient de la liste des briefs de l'API :
    le prototype n'a pas de comptes, la liste est donc la même pour tous. */
-import { useEffect, useState } from 'react';
-import { api } from '../api';
 import type { Brief } from '../api';
 import { ACCOUNT } from '../journey/WelcomeStep';
-import { errorText, primaryButton, smallLabel } from '../shared/ui';
+import { errorText, linkButton, primaryButton, smallLabel } from '../shared/ui';
+import { useBriefs } from './useBriefs';
 
 /* Où en est un brief, dit avec les mots de la marque */
 export const STATUS: Record<Brief['status'], string> = {
@@ -19,15 +18,7 @@ export const day = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
 export function SpaceView({ onBack }: { onBack: () => void }) {
-  const [briefs, setBriefs] = useState<Brief[]>();
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    api
-      .listBriefs()
-      .then(setBriefs)
-      .catch((problem: Error) => setError(problem.message));
-  }, []);
+  const { briefs, failed, loading, retry } = useBriefs();
 
   const current = briefs?.[0];
   const formulas = briefs?.filter((brief) => brief.formulaName) ?? [];
@@ -52,7 +43,19 @@ export function SpaceView({ onBack }: { onBack: () => void }) {
         Prototype : pas de comptes, cet espace montre tous les projets
         enregistrés.
       </p>
-      {error && <p className={errorText}>{error}</p>}
+      {loading && (
+        <p role="status" className="mt-6 text-[17px] text-secondary">
+          Chargement de vos projets…
+        </p>
+      )}
+      {failed && (
+        <p className={errorText}>
+          Vos projets n’ont pas pu être chargés.{' '}
+          <button onClick={retry} className={linkButton}>
+            Réessayer
+          </button>
+        </p>
+      )}
       {briefs?.length === 0 && (
         <p className="mt-6 text-[17px]">
           Aucun projet pour l’instant. Commencez par une séance avec votre
