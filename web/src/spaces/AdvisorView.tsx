@@ -1,7 +1,7 @@
 /* L'espace du conseiller Givaudan (écrans business de la V3) : le tableau de bord des briefs reçus,
    puis, pour un brief, ce que la marque a dit, ses précisions, son retour et le potentiel estimé.
    Le potentiel est une hypothèse calculée par des règles écrites : le conseiller décide. */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api';
 import type { Brief, Potential } from '../api';
 import { FIELDS, labelOf } from '../journey/BriefStep';
@@ -13,6 +13,7 @@ import {
   smallLabel,
 } from '../shared/ui';
 import { day, STATUS } from './SpaceView';
+import { useBriefs } from './useBriefs';
 
 const VERDICT: Record<Potential['criteria'][number]['status'], string> = {
   favorable: 'Favorable',
@@ -31,26 +32,20 @@ const NUMBERS: [string, string, string][] = [
 ];
 
 export function AdvisorView({ onBack }: { onBack: () => void }) {
-  const [briefs, setBriefs] = useState<Brief[]>();
+  const { briefs, failed: listFailed, loading, retry } = useBriefs();
   const [opened, setOpened] = useState<Brief>();
   const [potential, setPotential] = useState<Potential>();
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    api
-      .listBriefs()
-      .then(setBriefs)
-      .catch((problem: Error) => setError(problem.message));
-  }, []);
+  /* Le potentiel du brief ouvert n'a pas pu être calculé */
+  const [failed, setFailed] = useState(false);
 
   function open(brief: Brief) {
     setOpened(brief);
     setPotential(undefined);
-    setError('');
+    setFailed(false);
     api
       .potential(brief.id)
       .then(setPotential)
-      .catch((problem: Error) => setError(problem.message));
+      .catch(() => setFailed(true));
     window.scrollTo(0, 0);
   }
 
@@ -113,7 +108,15 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
 
         <section aria-label="Critères" className="mt-8">
           <h2 className="text-[20px] font-semibold">Sept critères</h2>
-          {!potential && !error && (
+          {failed && (
+            <p className={errorText}>
+              Le potentiel n’a pas pu être calculé.{' '}
+              <button onClick={() => open(opened)} className={linkButton}>
+                Réessayer
+              </button>
+            </p>
+          )}
+          {!potential && !failed && (
             <p className="mt-1 text-[15px] text-secondary">Calcul en cours…</p>
           )}
           {potential && (
@@ -152,7 +155,6 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
             </>
           )}
         </section>
-        {error && <p className={errorText}>{error}</p>}
 
         <button
           onClick={() => setOpened(undefined)}
@@ -174,7 +176,19 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
         Prototype : pas de connexion, cet espace est ouvert à tous. Les briefs
         arrivent ici dès que la marque a vu son plateau.
       </p>
-      {error && <p className={errorText}>{error}</p>}
+      {loading && (
+        <p role="status" className="mt-6 text-[17px] text-secondary">
+          Chargement des briefs…
+        </p>
+      )}
+      {listFailed && (
+        <p className={errorText}>
+          Les briefs n’ont pas pu être chargés.{' '}
+          <button onClick={retry} className={linkButton}>
+            Réessayer
+          </button>
+        </p>
+      )}
       {briefs?.length === 0 && (
         <p className="mt-6 text-[17px]">Aucun brief reçu pour l’instant.</p>
       )}

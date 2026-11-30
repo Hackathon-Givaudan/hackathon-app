@@ -20,6 +20,7 @@ import {
   toApiDetails,
   type BriefDetails,
 } from './journey/BriefStep';
+import { AboutView } from './spaces/AboutView';
 import { AdvisorView } from './spaces/AdvisorView';
 import { SpaceView } from './spaces/SpaceView';
 import { SessionStep, type SavedSession } from './journey/SessionStep';
@@ -33,6 +34,7 @@ import { UniverseStep } from './journey/UniverseStep';
 import type { Layer } from './bottle/Bottle3D';
 import type { Vial } from './bottle/Tray3D';
 import { VOCABULARY } from './shared/vocabulary';
+import { DemoBanner } from './shared/DemoBanner';
 import { cn } from './shared/ui';
 
 const Bottle3D = lazy(() => import('./bottle/Bottle3D'));
@@ -62,7 +64,9 @@ const STEPS: [Step, string][] = [
 export default function App() {
   const [step, setStep] = useState<Step>('universe');
   /* L'atelier, ou l'un des deux espaces : celui de la marque, celui du conseiller */
-  const [view, setView] = useState<'journey' | 'space' | 'advisor'>('journey');
+  const [view, setView] = useState<'journey' | 'space' | 'advisor' | 'about'>(
+    'journey',
+  );
   const [universe, setUniverse] = useState<Universe>('parfum');
   const [brief, setBrief] = useState<Brief | null>(null);
   /* Ce qu'Aurore a entendu pendant la séance, avant le profil */
@@ -251,6 +255,7 @@ export default function App() {
 
   return (
     <div className="f-root ink relative isolate flex min-h-svh flex-col overflow-x-clip">
+      <DemoBanner />
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 border-b border-line bg-card px-5 pt-5 md:px-10">
         <div className="pb-4">
           <p className="text-[22px] font-semibold leading-none tracking-tight">
@@ -261,7 +266,7 @@ export default function App() {
             Concept étudiant, sans lien officiel avec Givaudan
           </p>
         </div>
-        <div className="order-last flex h-14 items-center gap-4">
+        <div className="order-last flex min-h-14 flex-wrap items-center gap-x-4">
           <button
             onClick={() => setView('space')}
             className="h-11 px-1 text-sm underline underline-offset-4"
@@ -279,6 +284,12 @@ export default function App() {
             className="h-11 px-1 text-sm underline underline-offset-4"
           >
             Aide
+          </button>
+          <button
+            onClick={() => setView('about')}
+            className="h-11 px-1 text-sm underline underline-offset-4"
+          >
+            À propos
           </button>
         </div>
         {help && <HelpDialog guide={guide} onClose={() => setHelp(false)} />}
@@ -315,6 +326,7 @@ export default function App() {
 
       {view === 'space' && <SpaceView onBack={() => setView('journey')} />}
       {view === 'advisor' && <AdvisorView onBack={() => setView('journey')} />}
+      {view === 'about' && <AboutView onBack={() => setView('journey')} />}
       <div
         className={cn(
           'grid flex-1',
@@ -437,6 +449,7 @@ export default function App() {
             {step === 'notes' && brief && (
               <TrayStep
                 notes={brief.proposedNotes}
+                source={brief.notesSource}
                 opinions={opinions}
                 onOpinion={(id, opinion) =>
                   setOpinions((all) => ({ ...all, [id]: opinion }))

@@ -8,6 +8,7 @@ Toutes les commandes se lancent dans le dev container, depuis `/workspace`.
 
 - `npm run dev` : API sur le port 3000, front sur le port 5173. Le service `ia` démarre avec le dev container et répond sur `http://ia:8000`.
 - Hors du dev container, `docker compose up` lance toute la tranche : `app` (API et front), `ia` et `db` (ADR 0011). Le service `dev` est dans `.devcontainer/compose.yaml`.
+- `docker build -t app-prod .` construit l'image de production, la dernière étape du `Dockerfile` : l'API y sert le front compilé, dont le chemin est dans `WEB_DIST`. `compose.yaml` s'arrête à l'étape `dev`.
 - `curl -s localhost:3000/api/health` doit répondre `"status":"ok"` avec la version de PostgreSQL.
 - `psql postgres://app:app@db:5432/app` ouvre la base. L'hôte `db` est le nom du service dans `compose.yaml`.
 - Avant de dire « fini » : `npm run lint`, `npm run format:check`, `npm run build`. Ce sont les trois contrôles du job `qualite` dans `.github/workflows/ci.yml`.
@@ -34,4 +35,5 @@ Toutes les commandes se lancent dans le dev container, depuis `/workspace`.
 - Lancer `npm install` hors du dev container : `package-lock.json` doit rester valable sous Linux.
 - Écrire une clé dans le code ou dans `api/.env.example`. Les secrets vont dans `api/.env`, jamais commité.
 - Pousser sur `develop` ou `main` : les deux branches sont protégées, tout passe par une pull request.
+- Ajouter à un commit ou à une pull request une ligne d'attribution à un outil (`Co-Authored-By`, « Generated with ») : un commit ne porte que le nom de son auteur, qui en répond.
 - Poser un fichier TypeScript dans `.scratch/` : ESLint ne lit pas `.gitignore` et le contrôlerait. Des notes en Markdown seulement.

@@ -3,6 +3,7 @@ import express, {
   type Request,
   type Response,
 } from 'express';
+import { join } from 'node:path';
 import pg from 'pg';
 import { readDetails, readFeedback, type BriefDetails } from './details.js';
 import {
@@ -17,6 +18,7 @@ import {
   MAX_HEARD,
   type Formula,
   type Note,
+  type ReadingSource,
   type Universe,
 } from './ia.js';
 
@@ -41,6 +43,7 @@ type BriefRow = {
   wishes: string;
   status: BriefStatus;
   proposed_notes: Note[];
+  notes_source: ReadingSource;
   validated_notes: Note[];
   formula: Formula | null;
   details: BriefDetails;
@@ -50,6 +53,7 @@ type BriefRow = {
 
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json());
 
 /* Le schéma Brief de openapi.yaml : la formule a sa propre route */
@@ -60,6 +64,7 @@ function toBrief(row: BriefRow) {
     wishes: row.wishes,
     status: row.status,
     proposedNotes: row.proposed_notes,
+    notesSource: row.notes_source,
     validatedNotes: row.validated_notes,
     details: row.details,
     // Absents tant qu'il n'y a ni formule ni retour
@@ -103,11 +108,11 @@ app.post('/api/briefs', async (req, res) => {
     return fail(res, 400, 'Envies trop longues : 2000 caractères au plus');
   }
 
-  const notes = await proposeNotes(universe, wishes);
+  const { notes, source } = await proposeNotes(universe, wishes);
   const { rows } = await db.query<BriefRow>(
-    `INSERT INTO briefs (universe, wishes, proposed_notes)
-     VALUES ($1, $2, $3::jsonb) RETURNING *`,
-    [universe, wishes, JSON.stringify(notes)],
+    `INSERT INTO briefs (universe, wishes, proposed_notes, notes_source)
+     VALUES ($1, $2, $3::jsonb, $4) RETURNING *`,
+    [universe, wishes, JSON.stringify(notes), source],
   );
   res.status(201).json(toBrief(rows[0]));
 });
@@ -270,6 +275,17 @@ app.post('/api/briefs/:briefId/formula/acceptance', async (req, res) => {
 });
 
 app.use('/api', (_req, res) => fail(res, 404, 'Route inconnue'));
+
+/* En production, l'API sert aussi le front construit : une seule adresse, pas de CORS.
+   Vite met une empreinte dans le nom des fichiers de assets/ : le navigateur peut les garder. */
+const WEB_DIST = process.env.WEB_DIST;
+if (WEB_DIST) {
+  app.use(
+    '/assets',
+    express.static(join(WEB_DIST, 'assets'), { immutable: true, maxAge: '1y' }),
+  );
+  app.use(express.static(WEB_DIST));
+}
 
 /* Toute erreur sort au format { "error": "…" } du contrat */
 const onError: ErrorRequestHandler = (error, _req, res, next) => {

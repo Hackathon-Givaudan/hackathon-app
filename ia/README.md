@@ -39,12 +39,41 @@ La documentation interactive des routes est sur <http://localhost:8000/docs>.
 | Route                     | Entrée                                                          | Sortie                                                                |
 | ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `GET /health`             |                                                                 | État et nombre de références                                          |
-| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason`                           |
+| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason` ; et `source`             |
+| `POST /session/turn`      | `universe`, `said`, `heard`                                     | `reply`, `heard`, `done` ; et `source` dès que la marque a parlé      |
 | `POST /formula`           | `universe`, `wishes`, `noteIds`, `rejectedNoteIds` (facultatif) | Une formule au format `Formula` de `openapi.yaml`                     |
 | `GET /materials/{noteId}` |                                                                 | La fiche matière de la note, 404 si elle n'en a pas                   |
 | `POST /potential`         | Les champs du brief, tous facultatifs                           | Les 7 critères du potentiel, chacun avec sa raison, et une suggestion |
 
 `universe` vaut `parfum` ou `arome`. Une réponse 422 signifie que rien ne correspond.
+
+## Le cache du modèle
+
+En production, il n'y a pas de modèle à joindre : le service rend les réponses que le modèle a données à l'avance ([ADR 0015](../docs/adr/0015-cache-des-reponses-du-modele.md)). `pick_tags`, dans `app/llm.py`, essaie trois chemins dans cet ordre :
+
+1. le cache, `data/cache_modele.json` ;
+2. le modèle en direct, si `AI_BASE_URL` n'est pas vide ;
+3. rien : le service ne retient que les mots écrits par la marque.
+
+Le fichier, écrit par un script et jamais à la main :
+
+```json
+{
+  "modele": "mistral:7b",
+  "prompt": "version du prompt",
+  "genere_le": "2026-12-01",
+  "lectures": {
+    "clé": { "texte": "bord de mer", "etiquettes": ["bord de mer"] }
+  }
+}
+```
+
+- La clé est `cache_key(texte, etiquettes_du_referentiel)` : l'empreinte du nom du modèle et du prompt entier. La casse et les espaces du texte ne comptent pas. Un autre modèle, un autre prompt ou un autre référentiel donnent une autre clé.
+- La valeur est ce que rend `ask_model(texte, etiquettes_du_referentiel)`. Une liste vide est un verdict du modèle, « ce texte ne décrit aucun projet », et se garde. `None` veut dire qu'il n'a rien dit d'exploitable : l'entrée ne s'écrit pas.
+- Les textes à couvrir sont ceux que le service envoie vraiment au modèle : chaque phrase de la marque pendant la séance, puis le brief que le front compose avec ce qui a été entendu (« Produit : bougie. Ambiance : bord de mer. Émotion : évasion. »).
+- Sans le fichier, le cache est vide et le service se comporte comme avant.
+
+`source` dit d'où vient la lecture des mots de la marque (`ReadingSource` dans `openapi.yaml`) : `direct` quand le modèle vient de répondre, `sans_modele` quand il n'a rien dit d'exploitable et que seuls les mots écrits par la marque sont retenus. `cache` est réservé aux réponses calculées à l'avance.
 
 La formule est la référence qui contient le plus de notes validées ; à égalité, celle dont l'usage est cité dans les envies. Ses parts sont illustratives : entières, égales, de somme 100, tant que la banque ne donne pas de proportions. Dans une formule, `family` porte le niveau de la note (Tête, Cœur, Fond ; Dominante, Secondaires, Finale). L'explication signale toute note de `rejectedNoteIds` que la formule contient.
 
@@ -54,7 +83,7 @@ La formule est la référence qui contient le plus de notes validées ; à égal
 | ------------------- | -------------------------------------------------------------------- |
 | `data/*.csv`        | Les 40 références fictives du Product, 20 par univers                |
 | `app/references.py` | Lit les CSV                                                          |
-| `app/llm.py`        | Le seul fichier qui parle au modèle                                  |
+| `app/llm.py`        | Le seul fichier qui parle au modèle, et le seul qui lit son cache    |
 | `app/notes.py`      | Les deux étapes ci-dessus                                            |
 | `app/formula.py`    | La référence la plus proche des notes validées, expliquée            |
 | `app/materials.py`  | La fiche matière, tirée de `data/notes_atelier.json`                 |
@@ -67,7 +96,7 @@ La formule est la référence qui contient le plus de notes validées ; à égal
 
 Ali a construit un moteur complet sur la branche `feature/data-ia-v3` (commit `137fa93`). Plutôt que d'ajouter un deuxième service, on reprend ici ses données et ses règles, dans notre format :
 
-- `data/notes_atelier.json` : 72 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom.
+- `data/notes_atelier.json` : 76 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom.
 - `data/criteres_potentiel.json` et `data/modele_brief.json` : les 7 critères de l'écran Business 05, les décisions possibles et les valeurs permises du brief. Les règles restent une hypothèse à valider avec Givaudan ; un seuil inconnu s'écrit `[X]`.
 
 Pas encore repris : les deux versions d'une formule, les duels du profil et le « Pourquoi cette note ? ». L'import d'un brief n'est pas repris : le Product l'a écarté.

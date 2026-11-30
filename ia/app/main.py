@@ -37,11 +37,11 @@ def health() -> dict:
 
 @app.post("/notes")
 def notes(request: NotesRequest) -> dict:
-    """Des envies en texte libre aux notes du référentiel."""
-    found = propose_notes(request.universe, request.wishes)
+    """Des envies en texte libre aux notes du référentiel, avec la source de leur lecture."""
+    found, source = propose_notes(request.universe, request.wishes)
     if not found:
         raise HTTPException(422, "Aucune note ne correspond à ces envies")
-    return {"notes": found}
+    return {"notes": found, "source": source}
 
 
 @app.post("/formula")

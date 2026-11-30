@@ -1,0 +1,79 @@
+name: yama
+
+# La production : la même tranche que compose.yaml, sans mode développement ni modèle.
+# Marche à suivre : deploy/README.md. Les raisons : docs/adr/0014-deploiement.md.
+services:
+  app:
+    # La dernière étape du Dockerfile : l'API compilée, qui sert le front compilé
+    build: .
+    restart: unless-stopped
+    environment:
+      # Le mot de passe vient du fichier .env du serveur, jamais du dépôt ni de l'image
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:?à définir dans .env}@db:5432/app
+      DATA_AI_URL: http://ia:8000
+    ports:
+      # Sur la boucle locale seulement : nginx, devant, porte le certificat
+      - 127.0.0.1:${APP_PORT:-3300}:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      ia:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 256m
+    cpus: 1
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ia:
+    build: ia
+    restart: unless-stopped
+    environment:
+      # Pas de modèle à joindre en production : le cache, puis les mots de la marque (ADR 0015)
+      AI_BASE_URL: ''
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 256m
+    cpus: 1
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/health')
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+      POSTGRES_DB: app
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Joué une seule fois, quand le volume est vide
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d app']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
