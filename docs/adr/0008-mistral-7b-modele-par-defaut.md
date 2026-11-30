@@ -1,6 +1,6 @@
 # 0008. Utiliser `mistral:7b` comme modèle local par défaut
 
-- Statut : proposée, à relire par la Data
+- Statut : acceptée, relue par la Data le 2026-11-30, complétée par [0015](0015-cache-des-reponses-du-modele.md) : en production, les réponses de `mistral:7b` sont calculées à l'avance et servies depuis un cache, sans modèle sur le serveur
 - Date : 2026-11-10
 - Décideurs : Wissem, Maxime (tech-leads)
 
