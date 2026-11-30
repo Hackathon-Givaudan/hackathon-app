@@ -67,7 +67,7 @@ La formule est la référence qui contient le plus de notes validées ; à égal
 
 Ali a construit un moteur complet sur la branche `feature/data-ia-v3` (commit `137fa93`). Plutôt que d'ajouter un deuxième service, on reprend ici ses données et ses règles, dans notre format :
 
-- `data/notes_atelier.json` : 74 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom.
+- `data/notes_atelier.json` : 76 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom.
 - `data/criteres_potentiel.json` et `data/modele_brief.json` : les 7 critères de l'écran Business 05, les décisions possibles et les valeurs permises du brief. Les règles restent une hypothèse à valider avec Givaudan ; un seuil inconnu s'écrit `[X]`.
 
 Pas encore repris : les deux versions d'une formule, les duels du profil et le « Pourquoi cette note ? ». L'import d'un brief n'est pas repris : le Product l'a écarté.

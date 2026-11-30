@@ -13,7 +13,7 @@ bergamote,bergamote,5,1,fiche bergamote
 bois,bois,1,3,estimation : boisé générique
 bois-blond,bois blond,2,2,estimation : boisé léger
 bois-clair,bois clair,2,2,estimation : boisé léger
-bois-flotte,bois flotté,3,1,"estimation : boisé sec, marin"
+bois-flotte,bois flotté,3,1,fiche bois_flotte
 bois-fume,bois fumé,0,4,"estimation : boisé, fumé"
 cade,cade,0,4,"estimation : fumé, goudronné"
 caramel,caramel,0,4,fiche caramel
@@ -46,7 +46,7 @@ lavande,lavande,4,1,fiche lavande
 litchi,litchi,4,1,"estimation : fruité, aqueux"
 mandarine,mandarine,4,1,fiche mandarine
 menthe,menthe,5,0,"fiche menthe (Menthe poivrée), même matière"
-menthe-aquatique,menthe aquatique,5,0,"estimation : mentholé, aquatique"
+menthe-aquatique,menthe aquatique,5,0,fiche menthe_aquatique
 mousse,mousse,2,2,"fiche mousse_chene (Mousse de chêne), même matière"
 musc,musc,2,2,"fiche musc (Musc blanc), même matière"
 musc-blanc,musc blanc,2,2,fiche musc
