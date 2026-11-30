@@ -3,6 +3,7 @@ import express, {
   type Request,
   type Response,
 } from 'express';
+import { join } from 'node:path';
 import pg from 'pg';
 import { readDetails, readFeedback, type BriefDetails } from './details.js';
 import {
@@ -50,6 +51,7 @@ type BriefRow = {
 
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json());
 
 /* Le schéma Brief de openapi.yaml : la formule a sa propre route */
@@ -270,6 +272,17 @@ app.post('/api/briefs/:briefId/formula/acceptance', async (req, res) => {
 });
 
 app.use('/api', (_req, res) => fail(res, 404, 'Route inconnue'));
+
+/* En production, l'API sert aussi le front construit : une seule adresse, pas de CORS.
+   Vite met une empreinte dans le nom des fichiers de assets/ : le navigateur peut les garder. */
+const WEB_DIST = process.env.WEB_DIST;
+if (WEB_DIST) {
+  app.use(
+    '/assets',
+    express.static(join(WEB_DIST, 'assets'), { immutable: true, maxAge: '1y' }),
+  );
+  app.use(express.static(WEB_DIST));
+}
 
 /* Toute erreur sort au format { "error": "…" } du contrat */
 const onError: ErrorRequestHandler = (error, _req, res, next) => {

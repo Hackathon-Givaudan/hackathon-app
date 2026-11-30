@@ -4,7 +4,10 @@ services:
   # « docker compose up » lance toute la tranche : app, ia et db.
   # Le dev container de VS Code y ajoute son service : .devcontainer/compose.yaml
   app:
-    build: .
+    build:
+      context: .
+      # L'étape de développement du Dockerfile : la dernière est l'image de production
+      target: dev
     environment:
       DATABASE_URL: postgres://app:app@db:5432/app
       DATA_AI_URL: http://ia:8000

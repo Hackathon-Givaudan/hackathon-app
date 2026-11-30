@@ -750,6 +750,60 @@ test('the wording stays true and correct along the demo path', async ({
   await expect(page.getByText('Demande enregistrée')).toBeVisible();
 });
 
+const DEMO =
+  /Version de démonstration : certaines réponses de l.IA sont pré-calculées\. En production, elles seraient générées en direct\./;
+
+test('every page says it is a demonstration version', async ({ page }) => {
+  const banner = page.getByRole('note', { name: 'Version de démonstration' });
+
+  // L'accueil, puis le parcours
+  await page.goto('/');
+  await expect(banner).toHaveText(DEMO);
+  await enter(page, 'Un parfum');
+  await expect(banner).toHaveText(DEMO);
+
+  // L'espace de la marque, celui du conseiller, et la page « À propos »
+  await page.getByRole('button', { name: 'Léa · Mon espace' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Bonjour Léa.',
+  );
+  await expect(banner).toHaveText(DEMO);
+  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Tableau de bord',
+  );
+  await expect(banner).toHaveText(DEMO);
+  await page.getByRole('button', { name: 'À propos' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('À propos');
+  await expect(banner).toHaveText(DEMO);
+});
+
+test('the about page says what is real, what is simulated and why', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'À propos' }).click();
+
+  for (const title of ['Ce qui est réel', 'Ce qui est simulé', 'Pourquoi']) {
+    await expect(
+      page.getByRole('heading', { level: 2, name: title }),
+    ).toBeVisible();
+  }
+  // Le code est public : la page y renvoie
+  await expect(
+    page.getByRole('link', { name: /Hackathon-Givaudan\/hackathon-app/ }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/Hackathon-Givaudan/hackathon-app',
+  );
+
+  // On revient au parcours, là où on l'avait laissé
+  await page.getByRole('button', { name: 'Revenir à l’atelier' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'De votre idée à un échantillon.',
+  );
+});
+
 /* Met une route de l'API en panne : elle fait attendre, puis répond une erreur, jusqu'à ce qu'on la répare */
 async function breakRoute(page: Page, url: string, error: string) {
   let broken = true;
