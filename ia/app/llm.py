@@ -2,15 +2,24 @@
 
 Le modèle ne choisit que dans la liste fournie : toute étiquette inventée est jetée.
 S'il juge que le texte ne décrit pas un projet, il ne choisit rien.
-S'il ne répond pas, le service cherche les étiquettes écrites telles quelles (voir notes.py).
+
+Trois chemins, dans cet ordre (ADR 0015) :
+- le cache : la réponse du même modèle au même prompt, calculée à l'avance pour ce texte ;
+- le modèle en direct, s'il y a une adresse où le joindre ;
+- aucun des deux : le service cherche les étiquettes écrites telles quelles (voir notes.py).
 """
 
+import hashlib
 import json
 import os
+from pathlib import Path
 from typing import Literal, NamedTuple
 
 import httpx
 
+from .references import DATA_DIR
+
+# Une adresse vide : pas de modèle à joindre, comme en production
 AI_BASE_URL = os.environ.get("AI_BASE_URL", "http://host.docker.internal:11434/v1")
 AI_MODEL = os.environ.get("AI_MODEL", "mistral:7b")  # ADR 0008
 AI_API_KEY = os.environ.get("AI_API_KEY", "")
@@ -43,12 +52,33 @@ class Reading(NamedTuple):
     source: Source
 
 
-def pick_tags(wishes: str, tags: list[str]) -> Reading:
-    """Renvoie les étiquettes choisies par le modèle.
+def cache_key(wishes: str, tags: list[str]) -> str:
+    """L'empreinte de ce qu'on demanderait au modèle : son nom et le prompt entier, liste d'étiquettes comprise.
+
+    Changer de modèle, de prompt ou de référentiel change donc la clé : une vieille réponse n'est jamais resservie.
+    La casse et les espaces du texte ne comptent pas.
+    """
+    text = " ".join(wishes.casefold().split())
+    asked = f"{AI_MODEL}\n{PROMPT.format(wishes=text, tags=', '.join(tags))}"
+    return hashlib.sha256(asked.encode()).hexdigest()
+
+
+def load_cache(path: Path) -> dict[str, list[str]]:
+    """Les lectures calculées à l'avance, par clé. Sans fichier, pas de cache."""
+    if not path.exists():
+        return {}
+    readings = json.loads(path.read_text(encoding="utf-8"))["lectures"]
+    return {key: reading["etiquettes"] for key, reading in readings.items()}
+
+
+CACHE = load_cache(DATA_DIR / "cache_modele.json")
+
+
+def ask_model(wishes: str, tags: list[str]) -> list[str] | None:
+    """Interroge le modèle en direct.
 
     Une liste vide est un verdict : le texte ne décrit aucun projet.
     None veut dire que le modèle n'a rien dit d'exploitable : pas de réponse, ou aucune étiquette de la liste.
-    La source est alors « sans_modele » : le service ne retiendra que les mots écrits par la marque.
     """
     try:
         response = httpx.post(
@@ -66,8 +96,23 @@ def pick_tags(wishes: str, tags: list[str]) -> Reading:
         response.raise_for_status()
         answer = json.loads(response.json()["choices"][0]["message"]["content"])
         if answer.get("projet") is False:
-            return Reading([], "direct")
+            return []
         chosen = [tag for tag in answer.get("etiquettes", []) if tag in tags][:5]
     except (httpx.HTTPError, KeyError, ValueError, AttributeError, TypeError):
-        return Reading(None, "sans_modele")
-    return Reading(chosen, "direct") if chosen else Reading(None, "sans_modele")
+        return None
+    return chosen or None
+
+
+def pick_tags(wishes: str, tags: list[str]) -> Reading:
+    """Renvoie les étiquettes que le modèle retient du texte, et d'où vient cette lecture.
+
+    Sans réponse exploitable, la source est « sans_modele » : le service ne retiendra que les mots écrits par la marque.
+    """
+    cached = CACHE.get(cache_key(wishes, tags))
+    if cached is not None:
+        kept = [tag for tag in cached if tag in tags][:5]
+        # Un verdict en cache reste un verdict ; des étiquettes toutes hors liste ne sont pas une lecture
+        if kept or not cached:
+            return Reading(kept, "cache")
+    chosen = ask_model(wishes, tags) if AI_BASE_URL else None
+    return Reading(chosen, "sans_modele" if chosen is None else "direct")
