@@ -1,9 +1,12 @@
 """La fiche matière : ce que la Data a documenté sur une note, rien d'inventé."""
 
+import json
+
 from fastapi.testclient import TestClient
 
 from app import materials
 from app.main import app
+from app.references import DATA_DIR
 
 client = TestClient(app)
 
@@ -48,3 +51,19 @@ def test_an_unknown_note_has_no_sheet():
 def test_the_route_answers_the_sheet_or_404():
     assert client.get("/materials/bergamote").json()["name"] == "Bergamote"
     assert client.get("/materials/vanille-imaginaire").status_code == 404
+
+
+def test_every_sheet_says_where_the_material_is_used():
+    # Les trois valeurs du dictionnaire des données de l'équipe Data
+    notes = json.loads((DATA_DIR / "notes_atelier.json").read_text(encoding="utf-8"))["notes"]
+    for note in notes:
+        assert note["usage"] in {"parfum", "arome", "les_deux"}, note["id"]
+
+
+def test_spearmint_has_a_sheet_for_the_flavour_kit():
+    # La note du kit arôme de la démo (#136) : un arôme, sans étage de parfumerie
+    sheet = materials.find("menthe-verte")
+    assert sheet["name"] == "Menthe verte"
+    assert "tier" not in sheet
+    # Son origine ne vient que de Wikipédia : elle reste hors de la fiche tant qu'elle n'est pas confirmée
+    assert "origin" not in sheet
