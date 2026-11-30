@@ -789,6 +789,10 @@ test('the about page says what is real, what is simulated and why', async ({
       page.getByRole('heading', { level: 2, name: title }),
     ).toBeVisible();
   }
+  // En ligne, les lectures du modèle sont calculées à l'avance : la page le dit
+  await expect(
+    page.getByText(/calculées à l’avance pour les phrases de la démo/),
+  ).toBeVisible();
   // Le code est public : la page y renvoie
   await expect(
     page.getByRole('link', { name: /Hackathon-Givaudan\/hackathon-app/ }),
