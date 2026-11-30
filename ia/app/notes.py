@@ -33,6 +33,13 @@ def written_tags(universe: str, wishes: str) -> list[str]:
     return [tag for tag in found if not any(tag != other and mentions(other, tag) for other in found)]
 
 
+def variant(label: str, other: str) -> bool:
+    """« menthe » et « menthe verte » sont la même matière sous deux formes : un nom commence par l'autre.
+    « baie rose » n'est pas une variante de « rose »."""
+    short, long = sorted((slug(label), slug(other)), key=len)
+    return long.startswith(f"{short}-")
+
+
 def find_tags(universe: str, wishes: str) -> tuple[list[str], Source]:
     """Étiquettes qui correspondent aux envies : les mots de la marque, puis ce que le modèle ajoute.
     Avec elles, d'où vient la lecture du modèle."""
@@ -89,18 +96,22 @@ def propose_notes(universe: str, wishes: str) -> tuple[list[dict], Source]:
     if made and evokes(made[0]):
         close = (made + [reference for reference in close if reference not in made])[:3]
 
-    # Une note de chaque référence à tour de rôle : deux envies différentes reçoivent chacune leurs notes
+    # Une note de chaque référence à tour de rôle : deux envies différentes reçoivent chacune leurs notes.
+    # Une note déjà dans le kit, ou sa variante, laisse sa place à la suivante
     notes: list[dict] = []
     for rank in range(MAX_NOTES):
         for reference in close:
-            label = reference.notes[rank] if rank < len(reference.notes) else None
-            if label and len(notes) < MAX_NOTES and slug(label) not in {note["id"] for note in notes}:
-                notes.append(
-                    {
-                        "id": slug(label),
-                        "label": label,
-                        "family": reference.family,
-                        "reason": reason(reference),
-                    }
-                )
+            if rank >= len(reference.notes) or len(notes) == MAX_NOTES:
+                continue
+            label = reference.notes[rank]
+            if any(slug(label) == note["id"] or variant(label, note["label"]) for note in notes):
+                continue
+            notes.append(
+                {
+                    "id": slug(label),
+                    "label": label,
+                    "family": reference.family,
+                    "reason": reason(reference),
+                }
+            )
     return notes, source
