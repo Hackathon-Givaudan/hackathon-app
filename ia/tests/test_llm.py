@@ -11,6 +11,8 @@ def model_answers(monkeypatch, content: str):
     """Fait répondre `content` au modèle, à la place d'un vrai appel."""
     answer = httpx.Response(200, json={"choices": [{"message": {"content": content}}]}, request=httpx.Request("POST", "http://model"))
     monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: answer)
+    # Quelle que soit la machine qui lance les tests, il y a une adresse où joindre ce faux modèle
+    monkeypatch.setattr(llm, "AI_BASE_URL", "http://model")
 
 
 def test_tags_from_the_list_are_kept(monkeypatch):
@@ -40,6 +42,7 @@ def test_a_model_that_does_not_answer_is_said_so(monkeypatch):
         raise httpx.ConnectError("modèle éteint")
 
     monkeypatch.setattr(httpx, "post", unreachable)
+    monkeypatch.setattr(llm, "AI_BASE_URL", "http://model")
     assert llm.pick_tags("Une bougie", TAGS) == (None, "sans_modele")
 
 

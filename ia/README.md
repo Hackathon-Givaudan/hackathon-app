@@ -63,7 +63,11 @@ Le fichier, écrit par un script et jamais à la main :
   "prompt": "version du prompt",
   "genere_le": "2026-12-01",
   "lectures": {
-    "clé": { "texte": "bord de mer", "etiquettes": ["bord de mer"] }
+    "clé": {
+      "univers": "parfum",
+      "texte": "bord de mer",
+      "etiquettes": ["bord de mer"]
+    }
   }
 }
 ```
@@ -72,6 +76,16 @@ Le fichier, écrit par un script et jamais à la main :
 - La valeur est ce que rend `ask_model(texte, etiquettes_du_referentiel)`. Une liste vide est un verdict du modèle, « ce texte ne décrit aucun projet », et se garde. `None` veut dire qu'il n'a rien dit d'exploitable : l'entrée ne s'écrit pas.
 - Les textes à couvrir sont ceux que le service envoie vraiment au modèle : chaque phrase de la marque pendant la séance, puis le brief que le front compose avec ce qui a été entendu (« Produit : bougie. Ambiance : bord de mer. Émotion : évasion. »).
 - Sans le fichier, le cache est vide et le service se comporte comme avant.
+
+Pour le remplir, depuis `ia/`, avec Ollama allumé et `mistral:7b` téléchargé :
+
+```bash
+python -m scripts.fill_cache
+```
+
+Le script lit `data/phrases_demo.json`, les phrases du scénario de démo écrites par le Product (ticket #120), rangées par univers et par question du guide. Il demande au modèle chaque phrase, puis chaque brief que ces phrases peuvent composer, et réécrit le fichier en entier. `python -m scripts.fill_cache --compte` dit combien de textes il demandera, sans appeler le modèle. À relancer après tout changement du prompt, du modèle, du référentiel ou des phrases.
+
+Ce que le cache ne couvre pas : une phrase tapée autrement, et un brief complété par le profil. La réponse porte alors `sans_modele`.
 
 `source` dit d'où vient la lecture des mots de la marque (`ReadingSource` dans `openapi.yaml`) : `direct` quand le modèle vient de répondre, `sans_modele` quand il n'a rien dit d'exploitable et que seuls les mots écrits par la marque sont retenus. `cache` est réservé aux réponses calculées à l'avance.
 

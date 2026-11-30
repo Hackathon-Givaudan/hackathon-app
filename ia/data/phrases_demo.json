@@ -1,0 +1,73 @@
+{
+  "parfum": {
+    "ouvertures": [
+      "Je crée un parfum.",
+      "Je crée une bougie.",
+      "Je crée une lessive."
+    ],
+    "produit": [
+      "On lance notre premier parfum solide, pour une marque née au bord de mer.",
+      "On crée un parfum solide pour l'été, qui donne une sensation de liberté.",
+      "Un parfum solide à glisser dans la poche, pour les vacances.",
+      "Un parfum solide.",
+      "Plutôt une bougie pour nos boutiques.",
+      "Un savon pour les chambres d'un hôtel."
+    ],
+    "moment": [
+      "Surtout le soir, après la plage.",
+      "En été, sur une terrasse au soleil.",
+      "Dans un jardin en Méditerranée.",
+      "Le matin, au bord de mer.",
+      "Plutôt l'hiver, au coin du feu."
+    ],
+    "emotion": [
+      "L'impression d'être en vacances, une vraie évasion.",
+      "Une sensation de liberté et de fraîcheur.",
+      "De la douceur et du calme.",
+      "De l'apaisement, avec un peu de nostalgie.",
+      "De la joie et de l'énergie."
+    ],
+    "parcours": [
+      [
+        "On lance notre premier parfum solide, pour une marque née au bord de mer.",
+        "Surtout le soir, après la plage.",
+        "L'impression d'être en vacances, une vraie évasion."
+      ]
+    ]
+  },
+  "arome": {
+    "ouvertures": [
+      "Je crée une boisson.",
+      "Je crée un yaourt.",
+      "Je crée un sirop."
+    ],
+    "produit": [
+      "On lance une boisson protéinée pour les sportifs.",
+      "On crée une boisson gazeuse pour l'été, très rafraîchissante.",
+      "Un yaourt fruité pour le goûter des enfants.",
+      "Une boisson protéinée.",
+      "Plutôt une glace.",
+      "Un sirop pour les cafés."
+    ],
+    "moment": [
+      "Juste après le sport, l'été.",
+      "Le matin, au petit-déjeuner.",
+      "À la pause, au bureau.",
+      "En hiver, pour les fêtes."
+    ],
+    "emotion": [
+      "Quelque chose de rafraîchissant et acidulé, plein de vitalité.",
+      "Un goût doux et crémeux, réconfortant.",
+      "Vif et pétillant, comme une citronnade.",
+      "Fruité et juteux, avec de la joie.",
+      "Gourmand et fondant."
+    ],
+    "parcours": [
+      [
+        "On lance une boisson protéinée pour les sportifs.",
+        "Juste après le sport, l'été.",
+        "Quelque chose de rafraîchissant et acidulé, plein de vitalité."
+      ]
+    ]
+  }
+}
