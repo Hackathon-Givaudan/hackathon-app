@@ -28,7 +28,7 @@ cuir,cuir,0,4,"estimation : animal, fumé"
 cuir-doux,cuir doux,1,3,estimation : cuir adouci
 elemi,élémi,4,1,estimation : résine citronnée
 epices-douces,épices douces,0,4,"estimation : cannelle, muscade"
-feuille-de-figuier,feuille de figuier,4,1,"estimation : vert, laiteux"
+feuille-de-figuier,feuille de figuier,4,1,fiche feuille_de_figuier
 feuille-verte,feuille verte,5,0,"estimation : vert, coupé"
 feve-tonka,fève tonka,0,4,fiche tonka
 fleur-d-oranger,fleur d'oranger,3,2,fiche fleur_oranger
@@ -55,7 +55,7 @@ neroli,néroli,4,1,"estimation : fleur d'oranger distillée, vive"
 noix-de-coco,noix de coco,1,3,fiche noix_coco
 orange-douce,orange douce,4,1,fiche orange_douce
 oud-doux,oud doux,0,4,estimation : oud adouci
-ozone,ozone,5,0,"estimation : air, aquatique"
+ozone,ozone,5,0,fiche ozone
 pamplemousse,pamplemousse,5,0,fiche pamplemousse
 patchouli,patchouli,0,4,fiche patchouli
 patchouli-doux,patchouli doux,0,3,estimation : patchouli adouci
