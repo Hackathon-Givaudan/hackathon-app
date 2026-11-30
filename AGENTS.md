@@ -35,4 +35,5 @@ Toutes les commandes se lancent dans le dev container, depuis `/workspace`.
 - Lancer `npm install` hors du dev container : `package-lock.json` doit rester valable sous Linux.
 - Écrire une clé dans le code ou dans `api/.env.example`. Les secrets vont dans `api/.env`, jamais commité.
 - Pousser sur `develop` ou `main` : les deux branches sont protégées, tout passe par une pull request.
+- Ajouter à un commit ou à une pull request une ligne d'attribution à un outil (`Co-Authored-By`, « Generated with ») : un commit ne porte que le nom de son auteur, qui en répond.
 - Poser un fichier TypeScript dans `.scratch/` : ESLint ne lit pas `.gitignore` et le contrôlerait. Des notes en Markdown seulement.
