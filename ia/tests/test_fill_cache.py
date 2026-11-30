@@ -80,3 +80,17 @@ def test_the_file_is_written_as_it_is_read_back():
     # Une liste qui tient en 80 caractères reste sur sa ligne, comme le veut le contrôle de format du dépôt
     assert '      "etiquettes": ["bord de mer"]\n' in written
     assert all(len(line) <= 80 or '"texte"' in line for line in written.splitlines())
+
+
+def test_a_reading_already_in_the_file_is_not_asked_again(monkeypatch):
+    monkeypatch.setattr(llm, "CACHE", {})
+    tags = fill_cache.all_tags("parfum")
+    known = {llm.cache_key("Le matin, au bord de mer.", tags): ["bord de mer", "matin"]}
+    asked = []
+    monkeypatch.setattr(llm, "ask_model", lambda text, tags: asked.append(text) or ["joie"])
+    readings, missed = {}, []
+    fill_cache.read("parfum", ["Le matin, au bord de mer.", "De la joie."], readings, missed, known)
+    # Même modèle, même prompt, même texte : la lecture est reprise. Seul le texte nouveau part au modèle
+    assert asked == ["De la joie."]
+    assert [reading["etiquettes"] for reading in readings.values()] == [["bord de mer", "matin"], ["joie"]]
+

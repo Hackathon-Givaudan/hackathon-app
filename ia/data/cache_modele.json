@@ -1112,6 +1112,26 @@
       "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée, vacances. Émotion : évasion.",
       "etiquettes": ["parfum", "plage", "évasion"]
     },
+    "3f6c3408cce548e7a20adb41520627d804fe4b4bc3637afa9cd962ab79d5a561": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "bord de mer", "plage", "soirée", "apaisement"]
+    },
+    "4fe80c8158c4188bc72369dbb67c2efd0c175c259f592c99cbee0e6df027ca7b": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "bord de mer", "plage", "soirée", "calme"]
+    },
+    "96ca77684e7e4558c927170486b4ae13afdc92263aedcc634fd327e575bee115": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["parfum", "plage", "soirée", "fraîcheur", "liberté"]
+    },
+    "309dba813f51ecc13b18a1647576d067f93d1b23ad2f3993b8ca4839542124b5": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "plage", "soirée", "joie", "énergie"]
+    },
     "4f6123f9617300a68d301ab7cc16d64632e32dfeb6c730e22dc31c37c252ee12": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : bord de mer, vacances. Émotion : évasion.",
