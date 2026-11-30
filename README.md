@@ -2,6 +2,10 @@
 
 Application assistée par l'IA, développée en deux semaines pour le hackathon HETIC × Givaudan 2026.
 
+**En ligne : <https://hackathon-yama.dev/>**
+
+C'est une version de démonstration : le modèle de langage n'y tourne pas, ses lectures sont calculées à l'avance. Ce que cela change est dit dans « [Ce qui est simulé](#ce-qui-est-simulé) », et à l'écran sur chaque page.
+
 ## Stack
 
 - API : Node.js 24, TypeScript, Express, dans `api/`
@@ -29,7 +33,7 @@ ollama pull mistral:7b
 
 Si vous aviez déjà lancé une version précédente, supprimez d'abord le dossier `db/data/` : la table des briefs a gagné des colonnes depuis, la dernière étant `notes_source`, et une ancienne base fait échouer le brief.
 
-Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors les mots de la marque dans le référentiel. Sous Linux, Ollama doit écouter sur toutes les interfaces (`OLLAMA_HOST=0.0.0.0`).
+Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors les mots de la marque dans le référentiel. Les phrases de la démo, elles, sortent du cache du modèle, avec ou sans Ollama. Sous Linux, Ollama doit écouter sur toutes les interfaces (`OLLAMA_HOST=0.0.0.0`).
 
 ## Ce qui est simulé
 
@@ -51,9 +55,21 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 
 **Ce qui reste une hypothèse.** Les fiches couvrent 43 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide.
 
+**En ligne : un cache, pas de modèle.** Le serveur n'a pas de carte graphique : `mistral:7b` n'y tourne pas ([ADR 0015](docs/adr/0015-cache-des-reponses-du-modele.md)). Le service `ia/` rend à la place les lectures que ce modèle a données à l'avance, enregistrées dans `ia/data/cache_modele.json` par un script, jamais à la main. Trois chemins, dans cet ordre :
+
+- le cache, pour les phrases du scénario de démo et les briefs qu'elles composent : l'écran dit « Lecture pré-calculée par le modèle » ;
+- le modèle en direct, s'il y en a un à joindre, comme en local avec Ollama : « Lecture par le modèle, en direct » ;
+- sinon, le chemin sans modèle, où seuls les mots du référentiel que la marque a dits sont retenus : « Lecture sans modèle ».
+
+La source s'affiche sous chaque réponse du guide et sur le plateau : elle vient de l'API, l'écran ne la devine pas. Un bandeau le rappelle sur chaque page, et la page « À propos » le résume. Hors du cache, donc lus sans modèle en ligne : une phrase tapée autrement que celles proposées, les réponses rapides, les exemples de « Besoin d'inspiration ? », et un brief complété par les questions du profil.
+
 **Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 37 phrases de la démo, il ne change pas ce que le guide entend, et il change un kit sur 208. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
 
 **Ce que la maquette montre et que le code ne fait pas.** Trois références proches et deux versions d'une formule, la voix, l'import d'un document de brief, la séance en direct côté conseiller.
+
+## Mettre en ligne
+
+La production tourne sur un serveur, par `docker compose -f compose.prod.yaml`, derrière nginx. La marche à suivre est dans [`deploy/README.md`](deploy/README.md), les raisons dans les ADR [0014](docs/adr/0014-deploiement.md) et [0016](docs/adr/0016-nom-de-domaine.md).
 
 ## Développer
 
