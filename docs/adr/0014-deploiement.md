@@ -1,6 +1,6 @@
 # 0014. Déployer sur un serveur que nous administrons, par `docker compose`, derrière nginx
 
-- Statut : acceptée
+- Statut : acceptée, précisée par [0016](0016-nom-de-domaine.md) : le lien porte un nom de domaine enregistré, `hackathon-yama.dev`
 - Date : 2026-11-30
 - Décideurs : Maxime, Wissem (tech-leads)
 
@@ -85,7 +85,7 @@ Une seule image sert l'API et le front : une seule adresse, pas de CORS, pas d'a
 
 Docker vient des paquets d'Ubuntu, pas du dépôt de Docker : pas de source tierce sur le serveur, et les correctifs arrivent avec ceux du système.
 
-Le nom est `hackathon-yama.duckdns.org`, un sous-domaine gratuit : acheter un domaine sortait du budget.
+Le nom est `hackathon-yama.dev`. Il a d'abord été `hackathon-yama.duckdns.org`, un sous-domaine gratuit : le changement et ses raisons sont dans l'[ADR 0016](0016-nom-de-domaine.md).
 
 ## Stratégie de déploiement
 
@@ -94,7 +94,7 @@ Le nom est `hackathon-yama.duckdns.org`, un sous-domaine gratuit : acheter un do
 - **Base.** `db/init/` est joué au premier démarrage du volume. Quand le schéma change, on repart d'un volume vide : les données sont celles de la démo.
 - **IA.** Pas de modèle. Le cache, puis les mots écrits par la marque (ADR 0015). Chaque réponse dit sa source à l'écran.
 - **Ce qui protège.** Seuls les ports 80 et 443 sont ouverts. `app` et `ia` tournent sans root, en lecture seule, sans privilège. nginx limite le débit sur `/api/` et refuse un corps de plus de 64 ko. Chaque conteneur a une limite de mémoire, pour ne pas gêner les autres services du serveur.
-- **Vérification.** `curl -s https://hackathon-yama.duckdns.org/api/health`, puis le parcours de démo en navigation privée, sur un téléphone en 4G. Ensuite, une fois par semaine jusqu'au 31 décembre.
+- **Vérification.** `curl -s https://hackathon-yama.dev/api/health`, puis le parcours de démo en navigation privée, sur un téléphone en 4G. Ensuite, une fois par semaine jusqu'au 31 décembre.
 - **Retour arrière.** `git switch --detach <commit précédent>`, puis la même commande `up -d --build`.
 
 ## Conséquences
