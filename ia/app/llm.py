@@ -7,6 +7,7 @@ S'il ne répond pas, le service cherche les étiquettes écrites telles quelles 
 
 import json
 import os
+from typing import Literal, NamedTuple
 
 import httpx
 
@@ -32,11 +33,22 @@ Si c'est un projet : {{"projet": true, "etiquettes": ["...", "..."]}}
 Sinon : {{"projet": false, "etiquettes": []}}"""
 
 
-def pick_tags(wishes: str, tags: list[str]) -> list[str] | None:
+Source = Literal["cache", "direct", "sans_modele"]  # ReadingSource dans openapi.yaml
+
+
+class Reading(NamedTuple):
+    """Ce que le modèle retient d'un texte, et d'où vient cette lecture."""
+
+    tags: list[str] | None
+    source: Source
+
+
+def pick_tags(wishes: str, tags: list[str]) -> Reading:
     """Renvoie les étiquettes choisies par le modèle.
 
     Une liste vide est un verdict : le texte ne décrit aucun projet.
     None veut dire que le modèle n'a rien dit d'exploitable : pas de réponse, ou aucune étiquette de la liste.
+    La source est alors « sans_modele » : le service ne retiendra que les mots écrits par la marque.
     """
     try:
         response = httpx.post(
@@ -54,8 +66,8 @@ def pick_tags(wishes: str, tags: list[str]) -> list[str] | None:
         response.raise_for_status()
         answer = json.loads(response.json()["choices"][0]["message"]["content"])
         if answer.get("projet") is False:
-            return []
+            return Reading([], "direct")
         chosen = [tag for tag in answer.get("etiquettes", []) if tag in tags][:5]
     except (httpx.HTTPError, KeyError, ValueError, AttributeError, TypeError):
-        return None
-    return chosen or None
+        return Reading(None, "sans_modele")
+    return Reading(chosen, "direct") if chosen else Reading(None, "sans_modele")

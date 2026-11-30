@@ -27,7 +27,7 @@ Pour que le modèle de langage lise les envies, installez [Ollama](https://ollam
 ollama pull mistral:7b
 ```
 
-Si vous aviez déjà lancé une version précédente, supprimez d'abord le dossier `db/data/` : la table des briefs a deux colonnes de plus, et une ancienne base fait échouer le brief.
+Si vous aviez déjà lancé une version précédente, supprimez d'abord le dossier `db/data/` : la table des briefs a gagné des colonnes depuis, la dernière étant `notes_source`, et une ancienne base fait échouer le brief.
 
 Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors les mots de la marque dans le référentiel. Sous Linux, Ollama doit écouter sur toutes les interfaces (`OLLAMA_HOST=0.0.0.0`).
 

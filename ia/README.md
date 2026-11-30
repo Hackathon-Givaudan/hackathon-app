@@ -39,12 +39,15 @@ La documentation interactive des routes est sur <http://localhost:8000/docs>.
 | Route                     | Entrée                                                          | Sortie                                                                |
 | ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `GET /health`             |                                                                 | État et nombre de références                                          |
-| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason`                           |
+| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason` ; et `source`             |
+| `POST /session/turn`      | `universe`, `said`, `heard`                                     | `reply`, `heard`, `done` ; et `source` dès que la marque a parlé      |
 | `POST /formula`           | `universe`, `wishes`, `noteIds`, `rejectedNoteIds` (facultatif) | Une formule au format `Formula` de `openapi.yaml`                     |
 | `GET /materials/{noteId}` |                                                                 | La fiche matière de la note, 404 si elle n'en a pas                   |
 | `POST /potential`         | Les champs du brief, tous facultatifs                           | Les 7 critères du potentiel, chacun avec sa raison, et une suggestion |
 
 `universe` vaut `parfum` ou `arome`. Une réponse 422 signifie que rien ne correspond.
+
+`source` dit d'où vient la lecture des mots de la marque (`ReadingSource` dans `openapi.yaml`) : `direct` quand le modèle vient de répondre, `sans_modele` quand il n'a rien dit d'exploitable et que seuls les mots écrits par la marque sont retenus. `cache` est réservé aux réponses calculées à l'avance.
 
 La formule est la référence qui contient le plus de notes validées ; à égalité, celle dont l'usage est cité dans les envies. Ses parts sont illustratives : entières, égales, de somme 100, tant que la banque ne donne pas de proportions. Dans une formule, `family` porte le niveau de la note (Tête, Cœur, Fond ; Dominante, Secondaires, Finale). L'explication signale toute note de `rejectedNoteIds` que la formule contient.
 

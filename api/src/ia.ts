@@ -10,6 +10,15 @@ export type Note = {
   reason?: string;
 };
 
+/* D'où vient la lecture des mots de la marque : le modèle en direct, sa réponse calculée à l'avance, ou aucun modèle */
+export type ReadingSource = 'cache' | 'direct' | 'sans_modele';
+
+const SOURCES = ['cache', 'direct', 'sans_modele'];
+
+function isSource(value: unknown): value is ReadingSource {
+  return typeof value === 'string' && SOURCES.includes(value);
+}
+
 export type Formula = {
   id: string;
   name: string;
@@ -98,13 +107,19 @@ async function call(path: string, body?: unknown): Promise<unknown> {
 export async function proposeNotes(
   universe: Universe,
   wishes: string,
-): Promise<Note[]> {
+): Promise<{ notes: Note[]; source: ReadingSource }> {
   const data = await call('/notes', { universe, wishes });
   const notes = isRecord(data) ? data.notes : undefined;
-  if (!Array.isArray(notes) || notes.length === 0 || !notes.every(isNote)) {
+  const source = isRecord(data) ? data.source : undefined;
+  if (
+    !Array.isArray(notes) ||
+    notes.length === 0 ||
+    !notes.every(isNote) ||
+    !isSource(source)
+  ) {
     throw new IaError(502, UNAVAILABLE);
   }
-  return notes;
+  return { notes, source };
 }
 
 export async function proposeFormula(
@@ -130,7 +145,13 @@ export type Idea = {
   quote: string;
 };
 
-export type Turn = { reply: string; heard: Idea[]; done: boolean };
+/* source est absent à l'ouverture de la séance : la marque n'a encore rien dit */
+export type Turn = {
+  reply: string;
+  heard: Idea[];
+  done: boolean;
+  source?: ReadingSource;
+};
 
 const KINDS = ['usage', 'ambiance', 'emotion', 'sensation'];
 /* Bornes de ce que le front renvoie à chaque échange : une séance ne retient que quelques idées */
@@ -162,11 +183,17 @@ export async function sessionTurn(
     typeof data.reply !== 'string' ||
     typeof data.done !== 'boolean' ||
     !Array.isArray(data.heard) ||
-    !data.heard.every(isIdea)
+    !data.heard.every(isIdea) ||
+    (data.source !== undefined && !isSource(data.source))
   ) {
     throw new IaError(502, UNAVAILABLE);
   }
-  return { reply: data.reply, heard: data.heard, done: data.done };
+  return {
+    reply: data.reply,
+    heard: data.heard,
+    done: data.done,
+    source: data.source,
+  };
 }
 
 /* La fiche d'une matière, telle que le service la donne : seuls noteId et name sont sûrs */

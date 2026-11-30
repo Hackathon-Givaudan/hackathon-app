@@ -18,6 +18,7 @@ import {
   MAX_HEARD,
   type Formula,
   type Note,
+  type ReadingSource,
   type Universe,
 } from './ia.js';
 
@@ -42,6 +43,7 @@ type BriefRow = {
   wishes: string;
   status: BriefStatus;
   proposed_notes: Note[];
+  notes_source: ReadingSource;
   validated_notes: Note[];
   formula: Formula | null;
   details: BriefDetails;
@@ -62,6 +64,7 @@ function toBrief(row: BriefRow) {
     wishes: row.wishes,
     status: row.status,
     proposedNotes: row.proposed_notes,
+    notesSource: row.notes_source,
     validatedNotes: row.validated_notes,
     details: row.details,
     // Absents tant qu'il n'y a ni formule ni retour
@@ -105,11 +108,11 @@ app.post('/api/briefs', async (req, res) => {
     return fail(res, 400, 'Envies trop longues : 2000 caractères au plus');
   }
 
-  const notes = await proposeNotes(universe, wishes);
+  const { notes, source } = await proposeNotes(universe, wishes);
   const { rows } = await db.query<BriefRow>(
-    `INSERT INTO briefs (universe, wishes, proposed_notes)
-     VALUES ($1, $2, $3::jsonb) RETURNING *`,
-    [universe, wishes, JSON.stringify(notes)],
+    `INSERT INTO briefs (universe, wishes, proposed_notes, notes_source)
+     VALUES ($1, $2, $3::jsonb, $4) RETURNING *`,
+    [universe, wishes, JSON.stringify(notes), source],
   );
   res.status(201).json(toBrief(rows[0]));
 });

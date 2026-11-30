@@ -7,6 +7,8 @@ CREATE TABLE briefs (
     status IN ('notes_proposed', 'notes_validated', 'formula_proposed', 'formula_accepted')
   ),
   proposed_notes JSONB NOT NULL,
+  -- D'où vient la lecture des envies qui a donné ces notes : ReadingSource dans openapi.yaml
+  notes_source TEXT NOT NULL CHECK (notes_source IN ('cache', 'direct', 'sans_modele')),
   validated_notes JSONB NOT NULL DEFAULT '[]',
   formula JSONB,
   -- Les précisions du brief (budget, cible, pays…) et le retour après essai : voir openapi.yaml
