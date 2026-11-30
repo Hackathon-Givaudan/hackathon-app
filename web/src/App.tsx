@@ -1,0 +1,498 @@
+/* Le parcours d'une marque en quatre gestes :
+   décrire ses envies, valider les notes, recevoir une formule, l'accepter. */
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import gsap from 'gsap';
+import { api } from './api';
+import { BottleBoundary } from './bottle/BottleBoundary';
+import type { Brief, Formula, Universe } from './api';
+import { noteColor } from './bottle/colors';
+import { AcceptedStep } from './journey/AcceptedStep';
+import {
+  BriefStep,
+  labelOf,
+  toApiDetails,
+  type BriefDetails,
+} from './journey/BriefStep';
+import { AboutView } from './spaces/AboutView';
+import { AdvisorView } from './spaces/AdvisorView';
+import { SpaceView } from './spaces/SpaceView';
+import { SessionStep, type SavedSession } from './journey/SessionStep';
+import { FormulaStep } from './journey/FormulaStep';
+import { DeliveryStep } from './journey/DeliveryStep';
+import { HelpDialog } from './journey/HelpDialog';
+import { ACCOUNT, WelcomeStep, type Guide } from './journey/WelcomeStep';
+import { ProfileStep } from './journey/ProfileStep';
+import { TrayStep, type Opinion } from './journey/TrayStep';
+import { UniverseStep } from './journey/UniverseStep';
+import type { Layer } from './bottle/Bottle3D';
+import type { Vial } from './bottle/Tray3D';
+import { VOCABULARY } from './shared/vocabulary';
+import { DemoBanner } from './shared/DemoBanner';
+import { cn } from './shared/ui';
+
+const Bottle3D = lazy(() => import('./bottle/Bottle3D'));
+const Tray3D = lazy(() => import('./bottle/Tray3D'));
+
+type Step =
+  | 'universe'
+  | 'welcome'
+  | 'describe'
+  | 'brief'
+  | 'profile'
+  | 'delivery'
+  | 'notes'
+  | 'formula'
+  | 'accepted';
+const STEPS: [Step, string][] = [
+  ['universe', 'Univers'],
+  ['welcome', 'Bienvenue'],
+  ['describe', 'Séance'],
+  ['brief', 'Brief'],
+  ['profile', 'Profil'],
+  ['notes', 'Plateau'],
+  ['formula', 'Formule'],
+  ['accepted', 'Suivi'],
+];
+
+export default function App() {
+  const [step, setStep] = useState<Step>('universe');
+  /* L'atelier, ou l'un des deux espaces : celui de la marque, celui du conseiller */
+  const [view, setView] = useState<'journey' | 'space' | 'advisor' | 'about'>(
+    'journey',
+  );
+  const [universe, setUniverse] = useState<Universe>('parfum');
+  const [brief, setBrief] = useState<Brief | null>(null);
+  /* Ce qu'Aurore a entendu pendant la séance, avant le profil */
+  const [heardWishes, setHeardWishes] = useState('');
+  /* L'avis de la marque sur chaque fiole de son plateau */
+  const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
+  const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
+  const [formula, setFormula] = useState<Formula | null>(null);
+  /* Le nom que la marque donne à sa création */
+  const [creationName, setCreationName] = useState('');
+  const [help, setHelp] = useState(false);
+  const [guide, setGuide] = useState<Guide>('Aurore');
+  /* Le produit choisi à la bienvenue, et ce que la marque complète dans son brief */
+  const [product, setProduct] = useState('');
+  const [details, setDetails] = useState<BriefDetails>({});
+  /* La séance, gardée pour que « Reprendre la séance » la retrouve telle quelle */
+  const [session, setSession] = useState<SavedSession>();
+  /* Les réponses du profil, gardées si la marque revient en arrière */
+  const [profileAnswers, setProfileAnswers] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const panel = useRef<HTMLElement>(null);
+  const { expert, lid, noteHelp, tiers, profile } = VOCABULARY[universe];
+  /* Tant que la marque n'a pas dit ce qu'elle crée, on ne montre ni flacon ni pot */
+  /* La scène 3D n'apparaît que lorsqu'il y a quelque chose à montrer : le plateau, puis le flacon de la formule.
+     Avant, un flacon vide prendrait la moitié de l'écran sans rien dire. */
+  const staged =
+    step === 'delivery' ||
+    step === 'notes' ||
+    step === 'formula' ||
+    step === 'accepted';
+  const onTray = (step === 'notes' || step === 'delivery') && brief;
+
+  /* Lance un geste : état d'attente, puis résultat ou message d'erreur */
+  async function run(gesture: () => Promise<void>) {
+    setBusy(true);
+    setError('');
+    try {
+      await gesture();
+      window.scrollTo(0, 0);
+    } catch (problem) {
+      setError(
+        problem instanceof Error
+          ? problem.message
+          : 'Une erreur est survenue, réessayez.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const sendWishes = (wishes: string) =>
+    run(async () => {
+      /* Revenir en arrière puis repartir sans rien changer ne crée pas un deuxième brief */
+      const same = brief?.wishes === wishes.trim() ? brief : null;
+      const created = same ?? (await api.createBrief(universe, wishes));
+      /* Les précisions données à l'écran du brief partent avec lui : le conseiller les lit */
+      const sent = toApiDetails(details);
+      setBrief(
+        Object.keys(sent).length
+          ? await api.completeBrief(created.id, sent)
+          : created,
+      );
+      if (!same) setOpinions({});
+      setStep('delivery');
+    });
+
+  const validateNotes = () =>
+    run(async () => {
+      const updated = await api.validateNotes(brief!.id, keptIds);
+      setBrief(updated);
+      setFormula(await api.proposeFormula(updated.id));
+      setStep('formula');
+    });
+
+  const acceptFormula = () =>
+    run(async () => {
+      setBrief(await api.acceptFormula(brief!.id));
+      setStep('accepted');
+    });
+
+  function restart() {
+    setBrief(null);
+    setFormula(null);
+    setOpinions({});
+    setHeardWishes('');
+    setCreationName('');
+    setProduct('');
+    setDetails({});
+    setSession(undefined);
+    setProfileAnswers([]);
+    setError('');
+    setStep('universe');
+  }
+
+  /* Le flacon montre ce que la marque a construit jusqu'ici */
+  const kept =
+    brief?.proposedNotes.filter((note) => keptIds.includes(note.id)) ?? [];
+  const layers: Layer[] =
+    step === 'universe' ||
+    step === 'welcome' ||
+    step === 'describe' ||
+    step === 'brief' ||
+    step === 'profile'
+      ? []
+      : step === 'notes'
+        ? kept.slice(0, 5).map((note) => ({
+            n: note.label,
+            p: Math.round(100 / Math.min(kept.length, 5)),
+            c: noteColor(note.label),
+          }))
+        : [...(formula?.notes ?? [])]
+            .sort((a, b) => b.share - a.share)
+            .slice(0, 5)
+            .map(({ note, share }) => ({
+              n: note.label,
+              p: share,
+              c: noteColor(note.label),
+            }));
+  /* Le plateau en 3D : la fiole en cours se soulève, les écartées s'estompent */
+  const firstUnsmelled = brief?.proposedNotes.find(
+    (note) => !opinions[note.id],
+  );
+  const vials: Vial[] = (brief?.proposedNotes ?? []).map((note) => ({
+    label: note.label,
+    color: noteColor(note.label),
+    state:
+      note === firstUnsmelled
+        ? 'current'
+        : !opinions[note.id]
+          ? 'waiting'
+          : opinions[note.id] === 'no'
+            ? 'left'
+            : 'kept',
+  }));
+  const waiting =
+    step === 'universe' ||
+    step === 'welcome' ||
+    step === 'describe' ||
+    step === 'brief' ||
+    step === 'profile';
+  const bottleTitle = waiting
+    ? 'Brief'
+    : step === 'notes'
+      ? 'Notes'
+      : 'Formule';
+  const bottleCaption = waiting
+    ? 'à écrire'
+    : step === 'notes'
+      ? `${kept.length} retenues`
+      : (formula?.name ?? '');
+
+  useEffect(() => {
+    document.title = 'Givaudan · L’atelier, concept étudiant';
+  }, []);
+
+  /* Entrée douce du titre à chaque écran */
+  useLayoutEffect(() => {
+    const title = panel.current?.querySelector('h1');
+    if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return;
+    const tween = gsap.fromTo(
+      title,
+      { y: 24, clipPath: 'inset(0 0 100% 0)' },
+      {
+        y: 0,
+        clipPath: 'inset(0 0 -20% 0)',
+        duration: 0.9,
+        ease: 'expo.out',
+        /* Le masque ne sert qu'à l'entrée : laissé en place, il coupe la deuxième ligne d'un titre long */
+        clearProps: 'clipPath,transform',
+      },
+    );
+    return () => {
+      tween.progress(1).kill();
+    };
+  }, [step]);
+
+  /* L'attente du plateau fait partie de l'étape « Plateau » */
+  const stepIndex = STEPS.findIndex(
+    ([id]) => id === (step === 'delivery' ? 'notes' : step),
+  );
+
+  return (
+    <div className="f-root ink relative isolate flex min-h-svh flex-col overflow-x-clip">
+      <DemoBanner />
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 border-b border-line bg-card px-5 pt-5 md:px-10">
+        <div className="pb-4">
+          <p className="text-[22px] font-semibold leading-none tracking-tight">
+            Givaudan{' '}
+            <span className="font-normal text-accent-text">L’atelier</span>
+          </p>
+          <p className="mt-1.5 text-[12px] text-muted">
+            Concept étudiant, sans lien officiel avec Givaudan
+          </p>
+        </div>
+        <div className="order-last flex min-h-14 flex-wrap items-center gap-x-4">
+          <button
+            onClick={() => setView('space')}
+            className="h-11 px-1 text-sm underline underline-offset-4"
+          >
+            {ACCOUNT.name.split(' ')[0]} · Mon espace
+          </button>
+          <button
+            onClick={() => setView('advisor')}
+            className="h-11 px-1 text-sm underline underline-offset-4"
+          >
+            Espace conseiller
+          </button>
+          <button
+            onClick={() => setHelp(true)}
+            className="h-11 px-1 text-sm underline underline-offset-4"
+          >
+            Aide
+          </button>
+          <button
+            onClick={() => setView('about')}
+            className="h-11 px-1 text-sm underline underline-offset-4"
+          >
+            À propos
+          </button>
+        </div>
+        {help && <HelpDialog guide={guide} onClose={() => setHelp(false)} />}
+        {/* Sur un petit écran, les huit étapes ne tiennent pas en ligne : le carnet dit seulement où l'on est */}
+        <p
+          role="status"
+          aria-label="Carnet d’atelier"
+          className="order-last w-full pb-3 text-sm text-secondary lg:sr-only"
+        >
+          Carnet d’atelier · étape {stepIndex + 1} sur {STEPS.length} ·{' '}
+          <span className="font-medium text-ink">{STEPS[stepIndex][1]}</span>
+        </p>
+        <ol
+          aria-label="Carnet d’atelier"
+          title={`Carnet d’atelier · étape ${stepIndex + 1} sur ${STEPS.length}`}
+          className="hidden lg:flex"
+        >
+          {STEPS.map(([id, label], index) => (
+            <li
+              key={id}
+              aria-current={index === stepIndex ? 'step' : undefined}
+              className={cn(
+                'flex h-14 items-center border-b-2 px-3 text-sm md:px-5',
+                index === stepIndex ? 'border-accent' : 'border-transparent',
+                index > stepIndex && 'text-muted',
+              )}
+            >
+              <span className="mr-2 text-[12px] text-muted">{index + 1}</span>
+              {label}
+            </li>
+          ))}
+        </ol>
+      </header>
+
+      {view === 'space' && <SpaceView onBack={() => setView('journey')} />}
+      {view === 'advisor' && <AdvisorView onBack={() => setView('journey')} />}
+      {view === 'about' && <AboutView onBack={() => setView('journey')} />}
+      <div
+        className={cn(
+          'grid flex-1',
+          staged && 'lg:grid-cols-2',
+          view !== 'journey' && 'hidden',
+        )}
+      >
+        {staged && (
+          <aside className="stage flex flex-col px-5 pb-6 md:px-10 lg:sticky lg:top-0 lg:h-svh">
+            <div className="relative min-h-[340px] flex-1 bg-[radial-gradient(ellipse_46%_52%_at_50%_46%,rgb(255_236_220/.13),transparent_72%)]">
+              <BottleBoundary>
+                <Suspense fallback={null}>
+                  {onTray ? (
+                    <Tray3D vials={vials} />
+                  ) : (
+                    <Bottle3D
+                      layers={layers}
+                      title={bottleTitle}
+                      sub={bottleCaption}
+                      spinKey={step}
+                      focus={null}
+                      lid={lid}
+                    />
+                  )}
+                </Suspense>
+              </BottleBoundary>
+            </div>
+            <p className="text-[13px] opacity-80">
+              {step === 'notes'
+                ? 'Votre plateau, une fiole à la fois.'
+                : step === 'delivery'
+                  ? 'Votre plateau, choisi d’après votre brief.'
+                  : layers.map((layer) => layer.n).join(' · ')}
+            </p>
+          </aside>
+        )}
+
+        <main
+          ref={panel}
+          className="flex min-w-0 flex-col bg-card px-5 md:px-10"
+        >
+          <div
+            className={cn(
+              'flex flex-1 flex-col',
+              staged
+                ? 'max-w-2xl'
+                : step === 'universe'
+                  ? 'mx-auto w-full max-w-5xl'
+                  : 'mx-auto w-full max-w-3xl',
+            )}
+          >
+            {step === 'universe' && (
+              <UniverseStep
+                onChoose={(chosen) => {
+                  setUniverse(chosen);
+                  setSession(undefined);
+                  setStep('welcome');
+                }}
+              />
+            )}
+            {step === 'welcome' && (
+              <WelcomeStep
+                universe={universe}
+                product={product}
+                onProduct={setProduct}
+                guide={guide}
+                onGuide={setGuide}
+                onStart={() => setStep('describe')}
+                onBack={() => setStep('universe')}
+              />
+            )}
+            {step === 'describe' && (
+              <SessionStep
+                key={universe}
+                universe={universe}
+                guide={guide}
+                product={product}
+                saved={session}
+                onSave={setSession}
+                busy={busy}
+                error={error}
+                onSubmit={(wishes) => {
+                  setHeardWishes(wishes);
+                  setStep('brief');
+                }}
+                onBack={() => setStep('universe')}
+              />
+            )}
+            {step === 'brief' && (
+              <BriefStep
+                guide={guide}
+                profile={profile}
+                wishes={heardWishes}
+                details={details}
+                onDetails={setDetails}
+                onNext={() => setStep('profile')}
+                onBack={() => setStep('describe')}
+              />
+            )}
+            {step === 'profile' && (
+              <ProfileStep
+                universe={universe}
+                wishes={heardWishes}
+                answers={profileAnswers}
+                onAnswers={setProfileAnswers}
+                busy={busy}
+                error={error}
+                onSubmit={sendWishes}
+                onBack={() => setStep('brief')}
+              />
+            )}
+            {step === 'delivery' && brief && (
+              <DeliveryStep
+                vials={brief.proposedNotes.length}
+                guide={guide}
+                onArrived={() => setStep('notes')}
+                onBack={() => setStep('profile')}
+              />
+            )}
+            {step === 'notes' && brief && (
+              <TrayStep
+                notes={brief.proposedNotes}
+                source={brief.notesSource}
+                opinions={opinions}
+                onOpinion={(id, opinion) =>
+                  setOpinions((all) => ({ ...all, [id]: opinion }))
+                }
+                noteHelp={noteHelp}
+                guide={guide}
+                expert={expert}
+                busy={busy}
+                error={error}
+                onValidate={validateNotes}
+                onBack={() => setStep('profile')}
+              />
+            )}
+            {step === 'formula' && formula && (
+              <FormulaStep
+                formula={formula}
+                expert={expert}
+                tiers={tiers}
+                name={creationName}
+                onName={setCreationName}
+                countries={
+                  Array.isArray(details.salesCountries)
+                    ? details.salesCountries.map((country) =>
+                        labelOf('salesCountries', country),
+                      )
+                    : []
+                }
+                busy={busy}
+                error={error}
+                onAccept={acceptFormula}
+                onBack={() => setStep('notes')}
+              />
+            )}
+            {step === 'accepted' && formula && (
+              <AcceptedStep
+                formula={formula}
+                name={creationName.trim() || formula.name}
+                expert={expert}
+                guide={guide}
+                briefId={brief?.id}
+                onRestart={restart}
+              />
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
