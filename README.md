@@ -51,6 +51,8 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 
 **Ce qui reste une hypothèse.** Les fiches couvrent 43 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide.
 
+**Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 37 phrases de la démo, il ne change pas ce que le guide entend, et il change un kit sur 208. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
+
 **Ce que la maquette montre et que le code ne fait pas.** Trois références proches et deux versions d'une formule, la voix, l'import d'un document de brief, la séance en direct côté conseiller.
 
 ## Développer

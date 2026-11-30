@@ -168,3 +168,22 @@ Le front pose trois questions à six réponses, soit 216 combinaisons par univer
 Avant, la marque ne recevait jamais que les notes d'une seule référence, et un même jeu de notes revenait pour 66 combinaisons de parfum sur 216 (8 après). Les arômes restent en retrait : leurs étiquettes se recoupent davantage d'une référence à l'autre.
 
 Limites : dix envies seulement, écrites par la même personne que le code, pas encore jugées par le Product ; une seule passe par modèle ; 40 références fictives. Pour rejouer : `python evaluation/evaluate.py http://localhost:8000`.
+
+## Mesure du 30 novembre : ce que le modèle change au parcours
+
+En remplissant le cache, nous avons mesuré ce que le modèle change, étape par étape. Pour rejouer : `python -m evaluation.model_value`, depuis `ia/`. Avec `--libre` et le modèle allumé, le script mesure aussi les quinze envies de `evaluation/envies.json`.
+
+| Où                                                    | Ce que le modèle change |
+| ----------------------------------------------------- | ----------------------- |
+| Ce que le guide entend, sur les 37 phrases de la démo | 0 sur 37                |
+| Le kit, sur les 208 briefs que ces phrases composent  | 1 sur 208               |
+| Ce que le guide entend, sur 15 envies libres          | 0 sur 15                |
+| Le kit, quand une envie libre est envoyée d'un bloc   | 8 sur 15                |
+
+Pourquoi presque rien ne change dans le parcours : le guide ne garde une étiquette du modèle que si la marque a dit un mot de la même famille (`session.py`), et la règle sans modèle retient déjà ces mots. Le brief envoyé ensuite à `POST /notes` est composé de ces étiquettes : le modèle n'a plus rien à y lire que le service ne sache déjà. C'est le prix de la règle du 12 novembre, « le guide ne dit rien que la marque n'a pas dit ».
+
+Où le modèle change le résultat : sur un texte libre envoyé d'un bloc à `POST /notes`, sans passer par la séance. Trois des quinze envies ne donnent aucune note sans lui, et un kit avec lui : « Une senteur chaleureuse pour se blottir sous un plaid quand il neige », « Un spray d'oreiller pour s'endormir sereinement », « Pour une salle de fitness, quelque chose de tonique qui réveille ». Aucun écran n'envoie plus de texte libre d'un bloc depuis la séance guidée : l'import de brief de la maquette n'est pas codé.
+
+Ce que nous en faisons : le prototype tourne en ligne sans modèle, sur son cache (ADR 0015). Faire tourner un modèle sur le serveur n'apporterait rien au parcours tel qu'il est. Le cœur du produit est le choix des notes par des règles sur un référentiel fermé ; le modèle est une lecture de secours, utile le jour où une marque colle son brief.
+
+Limites : quinze envies, écrites par l'équipe ; une seule passe ; `mistral:7b` seulement.
