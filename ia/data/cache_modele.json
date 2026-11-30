@@ -1,0 +1,1302 @@
+{
+  "modele": "mistral:7b",
+  "prompt": "2b0ef5e5196a",
+  "genere_le": "2026-11-30",
+  "lectures": {
+    "eaab0a5e0861341629c3329256ff671b91eb4dd5ba2f705534fde4bd9cd51a1f": {
+      "univers": "arome",
+      "texte": "En hiver, pour les fêtes.",
+      "etiquettes": []
+    },
+    "50518736592e63175a7834148a5a2ddfc335995074f1190adc5730fd3c2738de": {
+      "univers": "arome",
+      "texte": "Fruité et juteux, avec de la joie.",
+      "etiquettes": ["fruité", "joie"]
+    },
+    "289efd44d7f35501577da6a0e326391813164caf38eae37ca22f1a229d875d3a": {
+      "univers": "arome",
+      "texte": "Gourmand et fondant.",
+      "etiquettes": ["gourmand", "dessert", "douceur"]
+    },
+    "939b4e133c7303e815449e751faedd96887347524eb33715ab501bba00892677": {
+      "univers": "arome",
+      "texte": "Je crée un sirop.",
+      "etiquettes": ["boisson", "sirop"]
+    },
+    "7462bdcd08dd51f694e6d6ef49b44047fd6c565508a57ae80d322ad4f12f560f": {
+      "univers": "arome",
+      "texte": "Je crée un yaourt.",
+      "etiquettes": ["yaourt"]
+    },
+    "9b3a3a45fe00bd0df7020b6687ffbf167a8a19e3fa88582bce978f68e69b9b77": {
+      "univers": "arome",
+      "texte": "Je crée une boisson.",
+      "etiquettes": ["boisson"]
+    },
+    "be7bdbb26e17ce7e47bd2b0999abc15e256b2b732bcfc9362264acc6677fef75": {
+      "univers": "arome",
+      "texte": "Juste après le sport, l'été.",
+      "etiquettes": []
+    },
+    "d14e71a7c4ecd77aff6498cd6503e8b5b881ed884a87ce73f699e59dad727e38": {
+      "univers": "arome",
+      "texte": "Le matin, au petit-déjeuner.",
+      "etiquettes": []
+    },
+    "87bb10a4bbcb678e46f43cfb2381e1db256738b0ca5180bef66b673570b75798": {
+      "univers": "arome",
+      "texte": "On crée une boisson gazeuse pour l'été, très rafraîchissante.",
+      "etiquettes": ["boisson", "frais", "rafraîchissant"]
+    },
+    "5e9a00948527b669498163437a76e202f10f761143602af30fcae32d26575c64": {
+      "univers": "arome",
+      "texte": "On lance une boisson protéinée pour les sportifs.",
+      "etiquettes": ["boisson", "boisson protéinée", "sport"]
+    },
+    "31342557cfe271f23d8eff8e4664cd6bcb9f398ad1992062a4ec1b262e405b4f": {
+      "univers": "arome",
+      "texte": "Plutôt une glace.",
+      "etiquettes": []
+    },
+    "a5f7423cfdc6f53f9c30f32fc98c9f6989b69d2f929658c5886699018461a677": {
+      "univers": "arome",
+      "texte": "Produit : boisson gazeuse. Ambiance : été. Sensation : rafraîchissant.",
+      "etiquettes": ["boisson", "été", "rafraîchissant"]
+    },
+    "0d7ead870b646a1399b0e8a17bf45ec6beefab2de9b5002a2c85295d01e4b035": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : bureau, pause. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "pause", "crémeux", "doux", "réconfortant"]
+    },
+    "2afa8dd4d8ec736199e90e42fdf06cc0a5bc3ae9ec5599cdfae9c47120d1b396": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : bureau, pause. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "gourmand", "bureau", "pause"]
+    },
+    "fe44887b8a065a87319f132e74aff620f9eb03bd2ee8beba1d8108cf91ddd7ac": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : bureau, pause. Sensation : pétillant, vif.",
+      "etiquettes": [
+        "boisson",
+        "boisson protéinée",
+        "bureau",
+        "pause",
+        "pétillant"
+      ]
+    },
+    "09133e10306e62091b9ff6b2e8148b7ffefba4d863b52bcdd44752f19cc06b3b": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : bureau, pause. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "fruité", "juteux"]
+    },
+    "e91fa62ad7ba3c8adbdd93e590a6e5f36f884e24fa24a04b8508e386c8e05597": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : bureau, pause. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": [
+        "boisson",
+        "boisson protéinée",
+        "bureau",
+        "pause",
+        "rafraîchissant"
+      ]
+    },
+    "5642a13bb580c8cdb5d0f63c6347ac2dd32933edb855858b0fa340a2420c22ea": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : fêtes, hiver. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "hiver", "fêtes", "crémeux", "doux"]
+    },
+    "d0038bf59bd7c59523bfa8f59f09ee48d32f315462a2e603968e0a0fedaf9e57": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : fêtes, hiver. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "gourmand", "hiver", "fêtes"]
+    },
+    "b77417cd01a991bbb6d3acc32147787f35319f697714569edf8f4bd7a2a8c05e": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : fêtes, hiver. Sensation : pétillant, vif.",
+      "etiquettes": ["boisson", "fêtes", "hiver", "pétillant", "vif"]
+    },
+    "5a8452b54846f55f11912fb9f388e6133d571eb0443a9e149b09d07e447ee930": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : fêtes, hiver. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "fruité", "juteux", "hiver", "fêtes"]
+    },
+    "7d12d275443d1590cf9874558934d824c054f6effbc14aca8ffa55f4fde0374d": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : fêtes, hiver. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["boisson", "hiver", "rafraîchissant", "vitalité"]
+    },
+    "e82ca771bb585a977885f80f831fab3ccdb1ea9d192472585bbd76fc631e25ce": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "petit-déjeuner", "doux", "réconfortant"]
+    },
+    "f385faec72745ce14cbf0c5d609c967e4896969db666b2f5b00f3796d12bbcc1": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : matin, petit-déjeuner. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "petit-déjeuner", "gourmand", "fondant"]
+    },
+    "0b5e301e0ce5bd3b516352a4a6547dadb91aca7e647de0956ba56ec2c08c7d75": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : matin, petit-déjeuner. Sensation : pétillant, vif.",
+      "etiquettes": ["boisson", "pétillant", "vif"]
+    },
+    "f089c638d756551f15bc6d9e9b8891dd7e55940a395c5ba461d0597c7e7867b0": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : matin, petit-déjeuner. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "petit-déjeuner", "fruité", "juteux"]
+    },
+    "0f8ee5d01acca577ab286328bb8ef6c1cc0221358540f9b5df14d5d7202ccd44": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : matin, petit-déjeuner. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": [
+        "boisson",
+        "matin",
+        "petit-déjeuner",
+        "vitalité",
+        "rafraîchissant"
+      ]
+    },
+    "9188ebd90f911b5537b341eb74ca86b08536fb62a92862fe6f3c85e749af638f": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport, été. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "sport", "été", "crémeux", "doux"]
+    },
+    "63512318f30589ec567c1564098cab3bc70bea6cbaca0b4d39ab57007f6964b7": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport, été. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "sport", "été", "gourmand"]
+    },
+    "79f50fc7f79bd84647b97a81c5c958502624cd207b9b78415514848c17cb6a07": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport, été. Sensation : pétillant, vif.",
+      "etiquettes": ["boisson", "sport", "été", "pétillant", "vif"]
+    },
+    "659056f60c5ee860b0c0e7610cc55a969073365db19f3d54a61590c96d555afe": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport, été. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "fruité", "juteux", "été", "sport"]
+    },
+    "11c7090e9516069d068027520244961ef5509381540be2ee29a87c62163f755b": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport, été. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["boisson", "sport", "été", "rafraîchissant"]
+    },
+    "ab5de2704c9a62b237e47ad6d1b497b99008f60c5630324cd427b02d547ace50": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "boisson protéinée", "sport", "doux", "crémeux"]
+    },
+    "939a0f12764cf3ecaa4ad60c2d950c23ab6ac15928947b46999d2fa35425f0cf": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "gourmand", "sport"]
+    },
+    "2fb5a641c4c7efcb3f2908cd4767b20e325658f3938e52e6ad5a414bfe5a6e17": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport. Sensation : pétillant, vif.",
+      "etiquettes": [
+        "boisson",
+        "boisson protéinée",
+        "sport",
+        "pétillant",
+        "vif"
+      ]
+    },
+    "524162017e67feac61b13e8ed3dff38a5ed4f70aec21430b476f4c2cc102db0c": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "fruité", "juteux", "sport", "joie"]
+    },
+    "9437ed291212144b72e8b135a1ad03b22b8c9bfd3c36188f6893b5b3d543d42c": {
+      "univers": "arome",
+      "texte": "Produit : boisson protéinée. Ambiance : sport. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": [
+        "boisson",
+        "boisson protéinée",
+        "sport",
+        "rafraîchissant",
+        "vitalité"
+      ]
+    },
+    "3765574d14edf93bf848cceaa22e2fa5775201c6e82c964a3059b5298e976fbb": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : bureau, pause. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "bureau", "pause", "crémeux", "doux"]
+    },
+    "4f5a405088a69f28d7d4b4c08521afb0c3b35116a77f7d3f623031aa0cdd0b62": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : bureau, pause. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "gourmand"]
+    },
+    "93f7a2f3c152d781919d8ffafc10f0b42c0d5397b60c12f2dfc963bc56ef5962": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : bureau, pause. Sensation : pétillant, vif.",
+      "etiquettes": ["boisson", "bureau", "pause", "pétillant", "vif"]
+    },
+    "11603e1ff26588003c649e9d625e17ae3432bb58d8cb5a68aceca29003724862": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : bureau, pause. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "fruité", "juteux"]
+    },
+    "69cc525d962869c1c4a1d1da2c7852fd56dcf8252a986532986616f073636bb4": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : bureau, pause. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["boisson", "rafraîchissant"]
+    },
+    "9723fc7cda92d1622966bd6151b69c648ec87a37b66b22f6bc0fa77895668d6b": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : fêtes, hiver. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "fêtes", "hiver", "crémeux", "doux"]
+    },
+    "b301f0e82d6fec6a83c23b58126a1039591ed6d875cd2be1a247aa66bc11d4d6": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : fêtes, hiver. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "fêtes", "hiver", "gourmand"]
+    },
+    "33373eb680c8e22564836fb01b8428ec75a51fa2e5b7cfddc38be736df88c00a": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : fêtes, hiver. Sensation : pétillant, vif.",
+      "etiquettes": ["boisson", "fêtes", "hiver", "pétillant", "vif"]
+    },
+    "decfb8f76e9c6b2eec2e31286c17f8fcbf16ce7e8933feb0a690c060e89f5a6e": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : fêtes, hiver. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "fêtes", "hiver", "joie", "fruité"]
+    },
+    "331e6c1d6c45a8f64ce1e9fe8d3a3b78291ce9ff93e8b91bf1206ae0eca9a065": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : fêtes, hiver. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["boisson", "fêtes", "hiver", "rafraîchissant", "acidulé"]
+    },
+    "4fbbb4e0ea9db0f0378ca85b6c7ebe397c898d07808b10809c92eb2e7f4b82a0": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": [
+        "boisson",
+        "matin",
+        "petit-déjeuner",
+        "doux",
+        "réconfortant"
+      ]
+    },
+    "d80bdb5953519bcfdf80c7a0bd7fef49311d3adace14030010e6c0023673a3d7": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : matin, petit-déjeuner. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "petit-déjeuner", "gourmand", "fondant"]
+    },
+    "866bdcfc86b28a64833c7ed2764cde8b54346580cd5cca73385e1eab04f3317f": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : matin, petit-déjeuner. Sensation : pétillant, vif.",
+      "etiquettes": ["boisson", "matin", "petit-déjeuner", "pétillant", "vif"]
+    },
+    "298d59bd0a5fc85eaf58299fa2fd2343e8c043d01fcaea9960a8f4f8944728d4": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : matin, petit-déjeuner. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "matin", "petit-déjeuner", "fruité", "juteux"]
+    },
+    "eccee4c77d7275eee6e487080b9e335c6e802883461f9690d76b39d1259a3fda": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : matin, petit-déjeuner. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": [
+        "boisson",
+        "matin",
+        "petit-déjeuner",
+        "rafraîchissant",
+        "vitalité"
+      ]
+    },
+    "a713894994a1586cb2a540c1ea08451cec5ebccd47d4913302ed7194778e608c": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : sport, été. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["boisson", "été", "crémeux", "doux", "réconfortant"]
+    },
+    "b119e2a7bc4e37824620e3bc57e521be9c538a4cf1a9aa9a6f5ae98f1c025d46": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : sport, été. Sensation : fondant, gourmand.",
+      "etiquettes": ["boisson", "été", "gourmand"]
+    },
+    "526015eb846385d5b1d6b5c4a235fc1c8439e42a3e525588350e4344e2fec84c": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : sport, été. Sensation : pétillant, vif.",
+      "etiquettes": ["boisson", "été", "pétillant", "vif"]
+    },
+    "fa8edbb8099946ad803768ed7bb542d2d431c50bd16c65813c85759ef5c7a399": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : sport, été. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["boisson", "été", "fruité", "juteux"]
+    },
+    "b1d9e889826b15ff3153267903509937cedc18a5812d8c52185d5fdf3d0648f9": {
+      "univers": "arome",
+      "texte": "Produit : boisson. Ambiance : sport, été. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["boisson", "été", "rafraîchissant", "vitalité"]
+    },
+    "878ecb1f662acbc4579fc2ff7760f9a752bb5d5881d2cb3b1c41b79319ab6210": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : bureau, pause. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["bureau", "pause", "crémeux", "doux", "réconfortant"]
+    },
+    "128f1c781f662bdc36760763575c5f086686c988d6e9614a0f4202d6345e07e2": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : bureau, pause. Sensation : fondant, gourmand.",
+      "etiquettes": ["glace", "bureau", "pause", "gourmand", "fondant"]
+    },
+    "6d3cdb48aa5ddddfeb14aa4d6e2d525fb35fb62d51d9c6332adb8897b86c3db1": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : bureau, pause. Sensation : pétillant, vif.",
+      "etiquettes": ["glace", "bureau", "pause", "pétillant", "vif"]
+    },
+    "0710877d4908e3da440ab0ffa62335fdb8202904061d6a92a608d0b6f64af5ca": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : bureau, pause. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["fruité", "juteux", "bureau", "pause"]
+    },
+    "1ffc6851bba5a33178dc2d9d07221f6c23cfe349c61f273938da8ef23d124fda": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : bureau, pause. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["glace", "bureau", "pause", "rafraîchissant"]
+    },
+    "e0a47cc48865a9f6134a4f4bb2d38ec5a1e504818e34487052fcd654d1ac2e52": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : fêtes, hiver. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["glace", "hiver", "fêtes", "crémeux", "doux"]
+    },
+    "e0a1a452ee7b901efd129415f6723202b5725cb1e1045175012424648d5c9075": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : fêtes, hiver. Sensation : fondant, gourmand.",
+      "etiquettes": ["glace", "hiver", "fêtes", "gourmand"]
+    },
+    "d092387faad1703b441e2357d6c35b5b7e0a35490d0c6cac92f9ab37088e5752": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : fêtes, hiver. Sensation : pétillant, vif.",
+      "etiquettes": ["glace", "hiver", "fêtes", "pétillant", "vif"]
+    },
+    "9cd6a6185af73c8d0af70b3211b7a86e40ae141430661ab2e788f759c741e5c1": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : fêtes, hiver. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["fruité", "hiver", "joie", "glace"]
+    },
+    "879fbe444740f83021cb64a4c7e55b103c704f57594401eb34c911ba7bf39463": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : fêtes, hiver. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["glace", "hiver", "acidulé", "fêtes"]
+    },
+    "5df3dccbb44007f4bec772df0df00664b0b5ad3e8480179ef9504afbaaa35a45": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["glace", "matin", "petit-déjeuner", "doux"]
+    },
+    "79df9e0982951ab0c5e7063087625fc0435ef8822793cb70c0aa7fcd73b423cd": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : matin, petit-déjeuner. Sensation : fondant, gourmand.",
+      "etiquettes": ["glace", "matin", "petit-déjeuner", "gourmand", "fondant"]
+    },
+    "29558c870de1775fa1c84a8b57d95b281e598aa05a439be8d0e5497075d5a40a": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : matin, petit-déjeuner. Sensation : pétillant, vif.",
+      "etiquettes": ["glace", "matin", "petit-déjeuner", "pétillant", "vif"]
+    },
+    "89781582738727be300906c785027c771eb1d3990847e14cfe6cc4858ced6765": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : matin, petit-déjeuner. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["fruité", "petit-déjeuner", "joie", "glace"]
+    },
+    "e1f5a5e1c3dc4641a2350f3335f57c3fb54299ede89a8c0ded5e87e360fa2079": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : matin, petit-déjeuner. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["glace", "matin", "petit-déjeuner", "acidulé"]
+    },
+    "67de0dc9046bb62c5128e5ddedbf9b033d193c93b203e63f3fb4de95b11327de": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : sport, été. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["glace", "été", "crémeux", "doux", "réconfortant"]
+    },
+    "0761bca5ddf65862ac83dffeaf153441aa28b634d7c9ab691dcb5d07ddda7379": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : sport, été. Sensation : fondant, gourmand.",
+      "etiquettes": ["glace", "été", "gourmand"]
+    },
+    "64f6a032f7b5c41bba95eb0ecb22aaebeb6861882aba152075ab577d1d23e5c1": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : sport, été. Sensation : pétillant, vif.",
+      "etiquettes": ["glace", "été", "pétillant", "vif"]
+    },
+    "5fa834faa0e7ee8a184dfb7aba3ef7be7fe53fcd76a445fb0dc503debe66d59d": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : sport, été. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["glace", "été", "fruité", "juteux"]
+    },
+    "8abeefabc0cf26ca330eb6be525a2ea1086090a3411e42c7177c8bd985a8339c": {
+      "univers": "arome",
+      "texte": "Produit : glace. Ambiance : sport, été. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["glace", "été", "vitalité", "rafraîchissant"]
+    },
+    "6f1b6233163aac20d030a0b1800489dadd1f4674d86ea91da8881ab70e4d8c86": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : bureau, pause. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["sirop", "bureau", "pause", "crémeux", "doux"]
+    },
+    "8099f2886e4a67f6f7dbf6c7305e8e738e2b77a4e1982fcf35cd3ab3bc412707": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : bureau, pause. Sensation : fondant, gourmand.",
+      "etiquettes": ["sirop", "bureau", "pause", "gourmand"]
+    },
+    "a2efd1000ade81d37b6167fb4899eb98e2f8c4c21ef0a4f767a69dfa3571051d": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : bureau, pause. Sensation : pétillant, vif.",
+      "etiquettes": ["sirop", "bureau", "pause", "pétillant", "vif"]
+    },
+    "dbe818dff5d55225ca54bdcd4062a6f4ec9ff0a3112fa8ecd9270023120fdb9a": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : bureau, pause. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["sirop", "bureau", "pause", "fruité", "juteux"]
+    },
+    "2f9e58b9fb4bb794c67a175623d6e8e596703e5aff9672db20aee6d0641e1eb9": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : bureau, pause. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["sirop", "bureau", "pause", "rafraîchissant", "acidulé"]
+    },
+    "b502d1891b01b4918151d13938623a35f14d3066fe6ea4cd40982d202937a419": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : fêtes, hiver. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["sirop", "fêtes", "hiver", "crémeux", "doux"]
+    },
+    "d8f138da1d1fa542005a9fd52e77ba93032c9cca4fcb2a83b3e757e9f5ca37eb": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : fêtes, hiver. Sensation : fondant, gourmand.",
+      "etiquettes": ["sirop", "fêtes", "hiver", "gourmand"]
+    },
+    "cd594266765a1438fbc7f5592442d9a2fd4b7ac07ed697708a24c4d356579a02": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : fêtes, hiver. Sensation : pétillant, vif.",
+      "etiquettes": ["sirop", "fêtes", "hiver", "pétillant", "vif"]
+    },
+    "e3f5e9f18f02cda0b491b0d6062ed7f5c3a9d021b5ac97738424b88795479621": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : fêtes, hiver. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["sirop", "fêtes", "hiver", "joie", "fruité"]
+    },
+    "750a9d355155ceab6ee75433b139cfd26e59b9c03f03c95711ac17d32e41328c": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : fêtes, hiver. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["sirop", "fêtes", "hiver", "rafraîchissant"]
+    },
+    "4387a0c0338035d8ee5d4c7d9f91ce9049fbecdb9c380a84b2728428b9f39cc4": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": [
+        "petit-déjeuner",
+        "sirop",
+        "crémeux",
+        "doux",
+        "réconfortant"
+      ]
+    },
+    "faf2afb59d35e5d4271765b4ed4119265e9534a0ca2fed933bd0dbe80c8cce90": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : matin, petit-déjeuner. Sensation : fondant, gourmand.",
+      "etiquettes": ["petit-déjeuner", "sirop", "gourmand"]
+    },
+    "29aae798af6ef35fcdcc01a6e5a2d77a0b554ee3516c9846e96a2fe786d0d22d": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : matin, petit-déjeuner. Sensation : pétillant, vif.",
+      "etiquettes": ["petit-déjeuner", "sirop", "matin", "vif"]
+    },
+    "b7574de0cc8ce15a258498c604cc889ffaed40f701dbb5c5e6b4e661683f8161": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : matin, petit-déjeuner. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["petit-déjeuner", "fruité", "juteux"]
+    },
+    "9e31f055c539912bcbec0cdf1e7c2b1006061ae5c6a453ccfbc127fc354f508a": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : matin, petit-déjeuner. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["sirop", "matin", "petit-déjeuner"]
+    },
+    "d8ab90ef6a01ec3739f815251cba8d474babb13c99edca9d608cddc8e759bd61": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : sport, été. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["sirop", "été", "crémeux", "doux", "réconfortant"]
+    },
+    "5ff329bbeb4b5c61037196731bc6bb95d1fc0908eb62b472ac345b27cf3b81a0": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : sport, été. Sensation : fondant, gourmand.",
+      "etiquettes": ["sirop", "été", "gourmand"]
+    },
+    "f66f6359cbaba6fcbd3fec106e319d521b501e183e9a447965ab345eafb4d5a1": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : sport, été. Sensation : pétillant, vif.",
+      "etiquettes": ["sirop", "été", "pétillant", "vif"]
+    },
+    "fc1af5e6fa8f10f85a59d46f997b3b66f7178721c2eee481162735977a0d26db": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : sport, été. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["sirop", "été", "fruité", "juteux"]
+    },
+    "999ea785db4bf008717af5b454224bb7a06e37650a94c5c8b2088823bc36dcf4": {
+      "univers": "arome",
+      "texte": "Produit : sirop. Ambiance : sport, été. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["sirop", "été", "vitalité", "rafraîchissant"]
+    },
+    "c5ed1aa34bc022b1f0d26247459c3477a7c539077b6d5e6e24edd91e1736f921": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : bureau, pause. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["bureau", "pause", "crémeux", "doux", "réconfortant"]
+    },
+    "ea1302d2e56206a1c8a37be7e7ca38c7b34db2d5b52de6dbfe5dc9db26cb3ac8": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : bureau, pause. Sensation : fondant, gourmand.",
+      "etiquettes": ["bureau", "gourmand", "yaourt"]
+    },
+    "be3dd1f2fa5db4b1c3a0a6403c592188e0535584a8629d850ea7c1084656d909": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : bureau, pause. Sensation : pétillant, vif.",
+      "etiquettes": ["bureau", "boisson", "pétillant", "vif"]
+    },
+    "f3601616e8e7a08473a6b29337594b3bad0ec787e574cab9d5c3ac12069968b3": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : bureau, pause. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["bureau", "pause", "fruité", "juteux"]
+    },
+    "ed63e76eea7a5b157eeec05ec728f9605ef71be32a381a90b08634cf46ba0b84": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : bureau, pause. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["bureau", "yaourt", "rafraîchissant", "vitalité"]
+    },
+    "95451ceb05e4880d3ab2ff2fb7bc7566212c1f02f415cdbb169f9543cfaafcee": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : fêtes, hiver. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["fêtes", "hiver", "crémeux", "doux", "réconfortant"]
+    },
+    "5b474bc873d0d989edd08f3a48ddd433651f8db3d9908516af2cd27e9c6b9a6d": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : fêtes, hiver. Sensation : fondant, gourmand.",
+      "etiquettes": ["fêtes", "hiver", "gourmand", "yaourt"]
+    },
+    "6deb40cd41cc65452d990fd08d2baf9f11704063f5d30237df849aec0af1e85c": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : fêtes, hiver. Sensation : pétillant, vif.",
+      "etiquettes": ["fêtes", "hiver", "yaourt", "pétillant", "vif"]
+    },
+    "5d0638e11d50b975e35b3766a3a99a29a124b9dc17359de609c755cd9fe795fe": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : fêtes, hiver. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["fruité", "hiver", "joie", "yaourt"]
+    },
+    "10de380100c694e137aa3a7691d0e607f2ec904fa6b5c2c45190d24d454b9b3c": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : fêtes, hiver. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["hiver", "fêtes", "rafraîchissant", "yaourt"]
+    },
+    "3751970884214f377f504c93cf74654e104cbb0d93615951ccf395529c8d2d6c": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : goûter. Sensation : fruité.",
+      "etiquettes": ["fruité", "goûter"]
+    },
+    "43250f4eebc676a139494d33d860aac703925ce2656cb17a3f97b1b94460fc92": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["petit-déjeuner", "yaourt", "doux"]
+    },
+    "f035ca18250dd5d9aa1823092fba3bbe649a490372d28673376daee08a703a54": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : matin, petit-déjeuner. Sensation : fondant, gourmand.",
+      "etiquettes": ["petit-déjeuner", "gourmand", "yaourt"]
+    },
+    "f85ab6a5022e93fe4c1769319a81afff85bf56fef99d95c1c904aa9142d2ec86": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : matin, petit-déjeuner. Sensation : pétillant, vif.",
+      "etiquettes": ["matin", "petit-déjeuner", "yaourt", "pétillant", "vif"]
+    },
+    "ef992ed79e858e1d7a2754251d3307dfbb5a86a48e93d7be808886f22dceb9e3": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : matin, petit-déjeuner. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["matin", "petit-déjeuner", "fruité", "juteux"]
+    },
+    "ad2fe3946558a957aa1fc55a8e9df0170bfbe7ddd8ca19b3a397776580ec9552": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : matin, petit-déjeuner. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["matin", "petit-déjeuner", "vitalité", "yaourt"]
+    },
+    "5ba1066e72c7196a1ee06094a9b7a58a1b36b772fee8e5b09a4dbbf7c5e60598": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : sport, été. Sensation : crémeux, doux, réconfortant.",
+      "etiquettes": ["sport", "été", "crémeux", "doux", "réconfortant"]
+    },
+    "5632251524540536d74df3d0b0bc2c83546b300f22e5500a3ebe159dcb7f4b87": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : sport, été. Sensation : fondant, gourmand.",
+      "etiquettes": ["sport", "été", "gourmand", "yaourt"]
+    },
+    "ac4dfc338ba5b45de24899b9c99df6fa2b929dbb62e6b74d767637753e3858b8": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : sport, été. Sensation : pétillant, vif.",
+      "etiquettes": ["sport", "été", "boisson", "pétillant", "vif"]
+    },
+    "52bedc34f50d3af31b20c7a93a56740b9c2be08e0b27cf1e05b17f1a5350a856": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : sport, été. Émotion : joie. Sensation : fruité, juteux.",
+      "etiquettes": ["fruité", "été", "joie"]
+    },
+    "942d41ba3b0e81b64c20da4cfc74912944121628c1d86cca0c63bcea7fe73455": {
+      "univers": "arome",
+      "texte": "Produit : yaourt. Ambiance : sport, été. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
+      "etiquettes": ["sport", "été", "rafraîchissant", "acidulé", "yaourt"]
+    },
+    "c9da86ee0b249281dbe286f755673b3fe0c03d22af9f2e209c9bbbdbd0cacdd2": {
+      "univers": "arome",
+      "texte": "Quelque chose de rafraîchissant et acidulé, plein de vitalité.",
+      "etiquettes": ["rafraîchissant", "vitalité"]
+    },
+    "4f5d3442b5c5f7ebe15b502e58b2396ce2bba1f70774f81e6368cf4bd93bfbb5": {
+      "univers": "arome",
+      "texte": "Un goût doux et crémeux, réconfortant.",
+      "etiquettes": ["douceur", "confiserie", "gourmand", "dessert"]
+    },
+    "ccb01e10073cae8de32516d36b0909aa923dac83d7f295d4298dd446eccfa534": {
+      "univers": "arome",
+      "texte": "Un sirop pour les cafés.",
+      "etiquettes": ["boisson", "sirop"]
+    },
+    "b33ba7b8d9cc11d70124cc46dd0aa65e8a9a7426708039f6a26f939bb0e9996c": {
+      "univers": "arome",
+      "texte": "Un yaourt fruité pour le goûter des enfants.",
+      "etiquettes": ["fruité", "dessert", "enfance", "gourmandise", "goûter"]
+    },
+    "31fbee2853662ad445368000f572770836c472b89329a13e0cbb55504cf494c9": {
+      "univers": "arome",
+      "texte": "Une boisson protéinée.",
+      "etiquettes": ["boisson", "boisson protéinée"]
+    },
+    "bc437e7a581622ade5c4b4b3440868f20ab5bf59d0d111046990c594b0d71e8b": {
+      "univers": "arome",
+      "texte": "Vif et pétillant, comme une citronnade.",
+      "etiquettes": ["pétillant", "fruité", "zesté"]
+    },
+    "40144e9fec7f93baa673548cc4138e0d0306cb0671b9e3a5ce43edb3a4c2de1d": {
+      "univers": "arome",
+      "texte": "À la pause, au bureau.",
+      "etiquettes": []
+    },
+    "00b9e43aa72cb81d558c6e2109866ceefb4b373be0ab0034c41f2f0aecccdb7b": {
+      "univers": "parfum",
+      "texte": "Dans un jardin en Méditerranée.",
+      "etiquettes": ["Méditerranée", "jardin"]
+    },
+    "b0150530e426739094879702002abd6aa57b71eed9e4106df82ab5686af4090b": {
+      "univers": "parfum",
+      "texte": "De l'apaisement, avec un peu de nostalgie.",
+      "etiquettes": ["apaisement", "nostalgie"]
+    },
+    "fa87cebb2b9b5a00a3c22edb69af92fd323bfec53660941f580f06d2acbcc377": {
+      "univers": "parfum",
+      "texte": "De la douceur et du calme.",
+      "etiquettes": ["calme", "parfum", "sérénité"]
+    },
+    "2d2dc3bce7eb127af8378e4987791304e0febf125718291a26e2263220342b3e": {
+      "univers": "parfum",
+      "texte": "De la joie et de l'énergie.",
+      "etiquettes": ["joie", "énergie"]
+    },
+    "15a5bac12e80e7377375aeadfd305acb61894a906a253de007d1f456d6ac442f": {
+      "univers": "parfum",
+      "texte": "En été, sur une terrasse au soleil.",
+      "etiquettes": ["été", "terrasse", "apaisement"]
+    },
+    "38c8e97ee54cde47601e36eda6058a26d3917008ca1be82a26f30766cb18ac31": {
+      "univers": "parfum",
+      "texte": "Je crée un parfum.",
+      "etiquettes": ["parfum"]
+    },
+    "8cf9454523f4efa023b34ef68f4686eb8f6ee02d6755f9e5ece9422132436139": {
+      "univers": "parfum",
+      "texte": "Je crée une bougie.",
+      "etiquettes": ["bougie"]
+    },
+    "9c6b363494f3591efc38b5ccfa6bc2383ba1d91e3e4e09c5d39dadc092759bdb": {
+      "univers": "parfum",
+      "texte": "Je crée une lessive.",
+      "etiquettes": ["lessive"]
+    },
+    "b6c89cc74f6076140235117a7603ad01f5005b15274fd4d269883413235b0d0a": {
+      "univers": "parfum",
+      "texte": "L'impression d'être en vacances, une vraie évasion.",
+      "etiquettes": ["évasion", "vacances", "calme", "intimité", "sérénité"]
+    },
+    "48bae6d785ee428175e7e99e380f775324042d665f6b8a37a85e377f4b9c1ad3": {
+      "univers": "parfum",
+      "texte": "Le matin, au bord de mer.",
+      "etiquettes": ["bord de mer", "matin", "calme", "plage"]
+    },
+    "57e891b0831f95c958aac738f7a406bf028fbcf18464b9cced3529f589d69c1e": {
+      "univers": "parfum",
+      "texte": "On crée un parfum solide pour l'été, qui donne une sensation de liberté.",
+      "etiquettes": ["été", "liberté", "parfum"]
+    },
+    "61778603aaaa2434785379168c1a5c58e38727cbc9fd19118d3be5d3df1abb48": {
+      "univers": "parfum",
+      "texte": "On lance notre premier parfum solide, pour une marque née au bord de mer.",
+      "etiquettes": ["parfum", "bord de mer"]
+    },
+    "e1d4e863cf9ef1fe77ded57390ac7adddb279c9984337b7ad91cb877e66d59d0": {
+      "univers": "parfum",
+      "texte": "Plutôt l'hiver, au coin du feu.",
+      "etiquettes": ["hiver", "coin du feu"]
+    },
+    "2ab3c543382a444711c13b19017328e85c1dd1759b8173f179a0c19b44bf2e04": {
+      "univers": "parfum",
+      "texte": "Plutôt une bougie pour nos boutiques.",
+      "etiquettes": ["bougie", "boutique"]
+    },
+    "eb741402f301a992a1e4147ed9f575b72172b83af69ab20ba69df7b614b2b63d": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : Méditerranée, jardin, vacances. Émotion : évasion.",
+      "etiquettes": ["Méditerranée", "jardin", "vacances", "évasion"]
+    },
+    "3c62d603f30c93511d814fdb21847536f5eeecc696eb6a99aa343ce995a80369": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "Méditerranée",
+        "jardin",
+        "apaisement",
+        "nostalgie",
+        "bougie"
+      ]
+    },
+    "45ca1b581233a66e4bdaf64decc09ca772e127ba2eb472c01b34f3bcc7d28fda": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : calme, douceur.",
+      "etiquettes": ["Méditerranée", "jardin", "calme", "douceur", "bougie"]
+    },
+    "5b87904ec3c7af6e68222cb12a0e52c49a3603642e5361181c99290015254b4d": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["Méditerranée", "jardin", "fraîcheur", "liberté"]
+    },
+    "aa873339f2a810d2fb68a4b6a7810de428154bcbba882c915681ded87282d2dd": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : joie, énergie.",
+      "etiquettes": ["Méditerranée", "jardin", "joie", "énergie"]
+    },
+    "773713713fc6ce291b9014b956afea24368b8d224e1f43ec5753331fbf642c1e": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : bord de mer, matin, vacances. Émotion : évasion.",
+      "etiquettes": ["bord de mer", "matin", "vacances", "évasion"]
+    },
+    "68a54e7eb4a903cbd9c9ba6c0fdf29a4b7bd2733ef7f143e365cfc4fe3c850ca": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "bougie",
+        "bord de mer",
+        "matin",
+        "apaisement",
+        "nostalgie"
+      ]
+    },
+    "a1c75cffdcbc1a30f7eb3514882a9c5a8f507a91a34ee621886bdebb9371a547": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : calme, douceur.",
+      "etiquettes": ["bougie", "bord de mer", "matin", "calme", "douceur"]
+    },
+    "643fd56ab7d79c81928fccc26f3f40ab8b0f55c140f59dfda517700805a046f3": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["bord de mer", "matin", "fraîcheur", "liberté", "parfum"]
+    },
+    "e7d5f7e473341b00b19871c4ff55b194d31ebf76938499bc1ac989a858f78d95": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : joie, énergie.",
+      "etiquettes": ["bougie", "bord de mer", "matin", "joie", "énergie"]
+    },
+    "68967b38d41705b9f07fde2be78c7311e14999a328dc054f93a4fe16fd4cec5d": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : boutique, vacances. Émotion : évasion.",
+      "etiquettes": ["bougie", "boutique", "vacances", "évasion"]
+    },
+    "8b3487c4d9c167b03841bc1225106fd3899b51a6249c75042b7266e87c249295": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : boutique. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["bougie", "boutique", "apaisement", "nostalgie"]
+    },
+    "d7eeba67acb5f49f3b38c207fc0cdd02843d0184d264a95080c8bd9e9ddabb55": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : boutique. Émotion : calme, douceur.",
+      "etiquettes": ["bougie", "boutique", "calme", "douceur"]
+    },
+    "cb8063926c6d28e2ee4c9ca689f82d17882dac025b6d4dfc43dfe600aa9efd52": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : boutique. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["bougie", "boutique", "fraîcheur", "liberté"]
+    },
+    "b4b664de324cafa06b4e848d5a4f4a2c081f20d0ce664d2207bfd902c521cee6": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : boutique. Émotion : joie, énergie.",
+      "etiquettes": ["bougie", "boutique", "joie", "énergie"]
+    },
+    "127bd34fb3b0eb9210ee73e823e7fe93c4221c0aa9658ae9fac4dc2900a31de0": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : coin du feu, hiver, vacances. Émotion : évasion.",
+      "etiquettes": ["bougie", "coin du feu", "hiver", "vacances", "évasion"]
+    },
+    "9309df56a1e3030a379e38f722550af71d1866b4b06b021a4514c9c2ab02644c": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "bougie",
+        "coin du feu",
+        "hiver",
+        "apaisement",
+        "nostalgie"
+      ]
+    },
+    "ac29a00cfb977f2317f81bd2dfad74fcb36e871c1b40716aa2976aebe408d84a": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : calme, douceur.",
+      "etiquettes": ["bougie", "coin du feu", "hiver", "calme", "douceur"]
+    },
+    "8617b9684adc7c75823326c4408bedd89ed806df79c99cb37403a86668a805e9": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["coin du feu", "hiver", "fraîcheur", "intimité", "liberté"]
+    },
+    "b40305be1b0adadf26d4cc81c8124a433ebdbc04e02404978477c3b51ff20b42": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : joie, énergie.",
+      "etiquettes": ["bougie", "coin du feu", "hiver", "joie", "énergie"]
+    },
+    "28bcc900c3ff39d7192b5c5e0943f0998ba1b161bd052e61377854bb4535c47a": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : plage, soirée, vacances. Émotion : évasion.",
+      "etiquettes": ["plage", "soirée", "vacances", "évasion"]
+    },
+    "2adba382cb77996609060a3936f6c839d7530b5e84b78868a086f36aa9c181ce": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["plage", "soirée", "apaisement", "nostalgie", "bougie"]
+    },
+    "b8273d8b5f328af14157a60c6f78604970263fe4e4c35b821b74c1188f6b9a37": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : calme, douceur.",
+      "etiquettes": ["plage", "soirée", "calme", "douceur", "bougie"]
+    },
+    "8b9240baebc3af547775cf149158d708b6f6add721029249d8b5a6a491e1f05c": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["plage", "soirée", "fraîcheur", "liberté"]
+    },
+    "10a7f935f045849a954f43216961c9c137c787420c1f816093b7cca7c6eb02e3": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : joie, énergie.",
+      "etiquettes": ["plage", "soirée", "joie", "énergie"]
+    },
+    "8f702d2bbc1ab1f44f12267a64d5e3a2d38c8d78a1026d8dc3f00b8075c1a775": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : terrasse, été, vacances. Émotion : évasion.",
+      "etiquettes": ["terrasse", "été", "vacances", "évasion"]
+    },
+    "c76e00ea793dc70645ce824029d77745748646fff77ad0f4da1494f0aacc417d": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["bougie", "été", "terrasse", "apaisement", "nostalgie"]
+    },
+    "9651632bc876562933b7e20042f2ee62872814a628b7f34e90be6482bdb54570": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : calme, douceur.",
+      "etiquettes": ["terrasse", "été", "calme", "douceur", "bougie"]
+    },
+    "e2626dc150bec7f803be1318ff37582c9b748441c105f40184e26f0e779cfa26": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["terrasse", "été", "fraîcheur", "liberté", "bougie"]
+    },
+    "5ad7153957fa9e8b6e8e7db338585a40e793dfc36d3ac7063773fe6d87e318ce": {
+      "univers": "parfum",
+      "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : joie, énergie.",
+      "etiquettes": ["terrasse", "été", "joie", "énergie"]
+    },
+    "534a3c0dd7f8fab0f328645419eafb87810ce2d666e8ea73192f40dd66f9597b": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : Méditerranée, jardin, vacances. Émotion : évasion.",
+      "etiquettes": ["Méditerranée", "jardin", "vacances", "évasion"]
+    },
+    "bcd0c96467732593d6ef797ff43bfb9bd81303a9577c61074515337382ce7802": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["Méditerranée", "jardin", "apaisement", "nostalgie"]
+    },
+    "0842c3f0f968acc93cfa1d12139576b65966dda4d5898c0d9356eb76be8ba43b": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : calme, douceur.",
+      "etiquettes": ["Méditerranée", "jardin", "calme", "douceur", "lessive"]
+    },
+    "e5ee30a32b0ba5c85fdafb51a36945a8f2b631945f1732f8958574fe39e1a425": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["Méditerranée", "jardin", "fraîcheur", "liberté"]
+    },
+    "f75536d024872041f3dabd1357cb5a55974db78f156ef819c3b728f423e383ca": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : joie, énergie.",
+      "etiquettes": ["Méditerranée", "jardin", "joie", "énergie"]
+    },
+    "8c1fe016f9729bb27813bdad2dcc07bad79f9504531d234145f86e63ce4d9d57": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : bord de mer, matin, vacances. Émotion : évasion.",
+      "etiquettes": ["bord de mer", "matin", "vacances", "lessive", "évasion"]
+    },
+    "2a1e1649378c90382e7437425408eae66eb5f471abd51700e5c0eb532fef2b12": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "bord de mer",
+        "matin",
+        "apaisement",
+        "nostalgie",
+        "lessive"
+      ]
+    },
+    "e211c9e77bd65802cc3e4fbc2c330a37a58daa84209dec1a1bf53aa6291045f7": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : calme, douceur.",
+      "etiquettes": ["bord de mer", "matin", "calme", "douceur", "lessive"]
+    },
+    "890159984261eefa8abd8b3c7639f000c6b8286907d054c141422fc298a7df9e": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["bord de mer", "matin", "fraîcheur", "lessive"]
+    },
+    "91e0b335d3108dd43dc3665e78521fc585375aae2cadd3337a5076ebec608629": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : joie, énergie.",
+      "etiquettes": ["bord de mer", "matin", "joie", "énergie", "lessive"]
+    },
+    "f15faf0a63f879895ce9b630931212cd422ab0ac678e987c5098ed3d5f33f499": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : coin du feu, hiver, vacances. Émotion : évasion.",
+      "etiquettes": ["hiver", "vacances", "évasion"]
+    },
+    "78449fda0977f48bfcbe45bde6936d88fb31f96ea61c98980a103060c9036207": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["hiver", "apaisement", "nostalgie"]
+    },
+    "4428108bfd53e31835ebc82a63deec5b33e58635e89912eaf2fdf1c56e7fb3a9": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : calme, douceur.",
+      "etiquettes": ["hiver", "calme", "douceur", "lessive"]
+    },
+    "6a988c44dd50b7dc6a85d51313d18f77b5c35f7adc7437ecf9e98f010d858b0d": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["hiver", "fraîcheur", "liberté"]
+    },
+    "f05724610320f09711f19498bb55073b4fb67e0a5c999c86c44e54234aafb9c4": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : joie, énergie.",
+      "etiquettes": ["hiver", "joie", "énergie", "lessive"]
+    },
+    "f71de2294d18b6dc940f303efcb4522b0dc71e1b843530b21de2f8b81b019374": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : plage, soirée, vacances. Émotion : évasion.",
+      "etiquettes": ["plage", "soirée", "vacances", "lessive", "évasion"]
+    },
+    "058f1ae2865532d27d68c6e40faf398ed3fa2d93f432629b5fffb7d02ff41540": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["plage", "soirée", "apaisement", "nostalgie"]
+    },
+    "3cbc4d594ed5bfbc30398398a08dc466b67feecc350b5a0bf4b7dd404b04ccf0": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : calme, douceur.",
+      "etiquettes": ["plage", "soirée", "calme", "douceur"]
+    },
+    "30bb60946c0211cf9b1565abdd6a08966ebef66cdf2d2ca78f5592688dd33d29": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["plage", "soirée", "fraîcheur", "liberté"]
+    },
+    "70d4c3fe1d235a2afc12e9d1055fad83641886fbd2785f18c09a33f27e8295d9": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : joie, énergie.",
+      "etiquettes": ["plage", "soirée", "joie", "énergie"]
+    },
+    "2d5cf8e048d68966e99357fcd0801d42ec52f6575e0e8bf22ff497691059c7cf": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : terrasse, été, vacances. Émotion : évasion.",
+      "etiquettes": ["lessive", "été", "vacances", "terrasse", "évasion"]
+    },
+    "344bdd0a1257919bba7beb216ac6182b269426ca1e76f23f8881aa6fb6153081": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["lessive", "été", "terrasse", "apaisement", "nostalgie"]
+    },
+    "4175c00de60079529345af754b60a79cf1d3f925d8da6c7139b0e8359a9028fa": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : calme, douceur.",
+      "etiquettes": ["lessive", "été", "terrasse", "calme", "douceur"]
+    },
+    "2a39c27dd7be746cdbe82b0c038239ad3bcc2cbb08c1699cd05ffac617cb2686": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["lessive", "été", "terrasse", "fraîcheur", "liberté"]
+    },
+    "623230cd4f7865409fdeef3cbf71f22dbf9447b297522944c811cff1bb265b3e": {
+      "univers": "parfum",
+      "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : joie, énergie.",
+      "etiquettes": ["été", "terrasse", "joie", "énergie", "lessive"]
+    },
+    "03e37c9001a2a4ac72cc7f4264d327731470e0659b4ada9c7796b6644722f7d7": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : Méditerranée, jardin, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "vacances", "évasion"]
+    },
+    "5f615910e8b54e8887f1cf143e81f76514e437db9a255bd86b94a015f0c7b00a": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "parfum",
+        "Méditerranée",
+        "jardin",
+        "apaisement",
+        "nostalgie"
+      ]
+    },
+    "19cd71fdc1f705c0987472a2eb73963fe1696ad906762cafabd9b611de3905c1": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "calme", "douceur"]
+    },
+    "4d9a1695844d2f6628b344b06ce8e7432649100cf215314da4cb440d8cd16631": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["parfum", "jardin", "fraîcheur", "liberté"]
+    },
+    "2123caed50a73cdf9b0b07cd5e2a915b5a4e495c676d9c0ce98557677fda959c": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "joie", "énergie"]
+    },
+    "522c869b32c4c055cf6c96e2746f5b14dd094bad0d758b78de9df1b2adf8122f": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, matin, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "bord de mer", "matin", "vacances", "évasion"]
+    },
+    "6e967c63791f19da0bd1ff569684db562581715f84f9646411add915c124bde0": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "parfum",
+        "bord de mer",
+        "matin",
+        "apaisement",
+        "nostalgie"
+      ]
+    },
+    "ebc387cea532fdddf4bf38debaa99ff4b37f2924db87fd58608c1a9f0fe92775": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : calme, douceur.",
+      "etiquettes": ["bord de mer", "matin", "calme", "douceur", "parfum"]
+    },
+    "aa5f5245c1e1bdcabe911b39ab24a3ea300d476e4423a161bffba8ebed4c2a1c": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["bord de mer", "matin", "fraîcheur", "liberté", "parfum"]
+    },
+    "b207a2c566be9a64a10e241526e7ff34f444c0f152aaca4b59d62bad93d461c7": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "bord de mer", "matin", "joie", "énergie"]
+    },
+    "c1a75b11a48c7675ff2bb37a086c7e9c28609f1955bec2361356c8ef4a011a2a": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "plage", "évasion"]
+    },
+    "4f6123f9617300a68d301ab7cc16d64632e32dfeb6c730e22dc31c37c252ee12": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "bord de mer", "vacances", "évasion"]
+    },
+    "03dd9302f5c87289e33d9f7037559ca403fc9f60bae5d8d5d990ec19f006fd91": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "bord de mer", "apaisement", "nostalgie"]
+    },
+    "f7165453bb0c8f3e6a96b402777e4128735a0cfbd090378e6b7730b2d894f9c4": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "bord de mer", "calme", "douceur"]
+    },
+    "8f774ce8f2b42148b6f02db564f7e611f219cb5052b0d320e113ff2a15665fd6": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["bord de mer", "fraîcheur", "liberté"]
+    },
+    "b6ef378cd5d0775b4610650dee534c12ca2c9f8725766fb3a460a955dd6d51d6": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "bord de mer", "joie", "énergie"]
+    },
+    "93e44b50e3e0585d7bf3148714061e2619f1b9118eab31bc748da123ca38d648": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : coin du feu, hiver, vacances. Émotion : évasion.",
+      "etiquettes": ["hiver", "parfum", "évasion", "coin du feu"]
+    },
+    "09056e970cca03dc48641e7a3d25ba76594151ede1cce2a925f4e25c84cdc201": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "hiver",
+        "parfum",
+        "coin du feu",
+        "apaisement",
+        "nostalgie"
+      ]
+    },
+    "bf177159013bf4efc3e9a0258185e9a06987bd7d301faee0ab69af6f1950a7b8": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : calme, douceur.",
+      "etiquettes": ["hiver", "calme", "douceur", "parfum"]
+    },
+    "0642abeb66874227b24fa510d346efed61e169a1aa10f4393ca87d27022906f2": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["hiver", "fraîcheur", "liberté"]
+    },
+    "a613a01a545efb5d7c804518976c4db5454b8287c6d3deeb3c116fd0a27406ee": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : joie, énergie.",
+      "etiquettes": ["hiver", "parfum", "joie", "énergie"]
+    },
+    "95d40d8c0013bd87e4777232a298acde3ac0514d5d9de30a171a0b8197d32d39": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : plage, soirée, vacances. Émotion : évasion.",
+      "etiquettes": ["plage", "soirée", "vacances", "parfum"]
+    },
+    "972cc148127bcc249fcf510465fcc623b5f4a19eabee22661fbb04506d1edafd": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["plage", "soirée", "apaisement", "nostalgie"]
+    },
+    "6d90c321cf0fb421c000914645f5a663f309a9ab7d38fda96c298422f4ee588e": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : calme, douceur.",
+      "etiquettes": ["plage", "soirée", "calme", "douceur"]
+    },
+    "b067f51904cfff860233d8cad46dceac4751a33c9ba69d57610568c5afc4e2aa": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["plage", "soirée", "fraîcheur", "liberté"]
+    },
+    "08a875298f7fbe168fa015b706cbe3a8f79dd4a3feaba1e885f6759fbb10fbbf": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : joie, énergie.",
+      "etiquettes": ["plage", "soirée", "joie", "énergie"]
+    },
+    "ab0f7d0a9068a6d9c6d32d6f3661f92e5cef65811f7f162714a85c4154808822": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : terrasse, été, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "été", "vacances", "évasion"]
+    },
+    "7a06e8a0884c32c60db9296971286602c7e210310f2fb2193816509aff191d0f": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "été", "terrasse", "apaisement", "nostalgie"]
+    },
+    "0929d6545137644451a227e0291cc3a214267848121c85a16e2a273096acc20b": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "été", "terrasse", "calme", "douceur"]
+    },
+    "78f67afb97ff3b7da564760f7b4d498f6dd8fd3c64f22d496d69751adb6088d7": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["terrasse", "été", "fraîcheur", "liberté"]
+    },
+    "6aaeb0b58ae1002324872d3e1f13943515e5cddb09ea7b52e867ffa13a3ed800": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "été", "joie", "énergie"]
+    },
+    "2396f202b702f22f54eef586aa74d617c2f1760a04f0886fb1386071a29dc715": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : vacances. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "vacances", "apaisement", "nostalgie"]
+    },
+    "5a400daa98efa4778873a3ed79880a18972ea3252bb2c5b245af6a3a4c2bcbef": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : vacances. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "vacances", "calme", "douceur"]
+    },
+    "82f424abcb5f3e66cf0041d7e0378c7c7c7e02d36b42e651ea0ad379723a4e6e": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : vacances. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["parfum", "vacances", "fraîcheur", "liberté"]
+    },
+    "3083c4ff7d9dc8d4b0d3f3d0f3d864a85332f744636e63270ef91b7c69e2f64b": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : vacances. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "vacances", "joie", "énergie"]
+    },
+    "e6790f9ad99c5167588b5f40b3de467bd30956e356344e39c1c82ef4dd2296ae": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "vacances", "évasion"]
+    },
+    "d4dcbd63857faa9565908ae6ca825bd0b1341d33d8de74b2786928464b77d6e0": {
+      "univers": "parfum",
+      "texte": "Produit : parfum. Ambiance : été. Émotion : liberté.",
+      "etiquettes": ["été", "liberté", "parfum"]
+    },
+    "e8198ad92aef9f1e89d7315116abf592505a6b228c97422c8849cd4e20d25020": {
+      "univers": "parfum",
+      "texte": "Produit : savon. Ambiance : hôtel, chambre, vacances. Émotion : évasion.",
+      "etiquettes": ["hôtel", "chambre", "vacances", "évasion"]
+    },
+    "7a4f598dfa2573edf20390c1b4b58f2c379fd932d251f6c9b1bb2c09b9fadfd8": {
+      "univers": "parfum",
+      "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["hôtel", "chambre", "apaisement", "nostalgie"]
+    },
+    "d095e804974498265cbe926435381f7f5a7e08f739cf65f764b7a177255b75cf": {
+      "univers": "parfum",
+      "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : calme, douceur.",
+      "etiquettes": ["hôtel", "chambre", "calme", "douceur"]
+    },
+    "ee1e4cd3c168f783f01f31c9ec7229fe8bddc72589e486e7fed3cdf01b5d9f7e": {
+      "univers": "parfum",
+      "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["hôtel", "chambre", "fraîcheur", "liberté"]
+    },
+    "91fab20aa3198da882dc50f9e16484aed00f1d513a6a897acf6cb3991a2f59c1": {
+      "univers": "parfum",
+      "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : joie, énergie.",
+      "etiquettes": ["hôtel", "chambre", "joie", "énergie"]
+    },
+    "484b48e6272334feebb6b11e2cec2ec497ad552280f993570aa19eef019aef06": {
+      "univers": "parfum",
+      "texte": "Surtout le soir, après la plage.",
+      "etiquettes": []
+    },
+    "bff6a29bc294dacefe3dd91a5cfca388eb84620748b434c581b91253b8e8bd5a": {
+      "univers": "parfum",
+      "texte": "Un parfum solide à glisser dans la poche, pour les vacances.",
+      "etiquettes": ["vacances", "parfum"]
+    },
+    "3534f1ba4e3354df05a97368ae6c5c575a6c58671c91cf7bc898f97883c08a5c": {
+      "univers": "parfum",
+      "texte": "Un parfum solide.",
+      "etiquettes": ["parfum"]
+    },
+    "6b5c650d6b63639bbb0176779749949ac559385429995ab8cc98f4c5bbb74e5b": {
+      "univers": "parfum",
+      "texte": "Un savon pour les chambres d'un hôtel.",
+      "etiquettes": ["hôtel"]
+    },
+    "8584ea1a852482f8ff83cd5d4b1aa4ed1201578104f6c167d1b7f7090126de74": {
+      "univers": "parfum",
+      "texte": "Une sensation de liberté et de fraîcheur.",
+      "etiquettes": ["liberté"]
+    }
+  }
+}

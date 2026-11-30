@@ -85,6 +85,27 @@ def read(universe: str, texts: list[str], readings: dict, missed: list[str]) -> 
         print(f"{universe:6} {text[:70]:70} {', '.join(chosen) or '(pas un projet)'}", flush=True)
 
 
+def render(cache: dict) -> str:
+    """Le fichier tel que Prettier l'écrirait : une liste d'étiquettes tient sur une ligne jusqu'à 80 caractères."""
+
+    def text(value) -> str:
+        return json.dumps(value, ensure_ascii=False)
+
+    def tags_line(tags: list[str]) -> str:
+        inline = f'      "etiquettes": [{", ".join(map(text, tags))}]'
+        if len(inline) <= 80:
+            return inline
+        return '      "etiquettes": [\n' + ",\n".join(f"        {text(tag)}" for tag in tags) + "\n      ]"
+
+    readings = ",\n".join(
+        f'    {text(key)}: {{\n      "univers": {text(reading["univers"])},\n'
+        f'      "texte": {text(reading["texte"])},\n{tags_line(reading["etiquettes"])}\n    }}'
+        for key, reading in cache["lectures"].items()
+    )
+    head = "".join(f'  "{name}": {text(cache[name])},\n' for name in ("modele", "prompt", "genere_le"))
+    return f'{{\n{head}  "lectures": {{\n{readings}\n  }}\n}}\n'
+
+
 def main() -> None:
     count_only = "--compte" in sys.argv
     readings: dict = {}
@@ -108,7 +129,7 @@ def main() -> None:
         "genere_le": date.today().isoformat(),
         "lectures": dict(sorted(readings.items(), key=lambda item: (item[1]["univers"], item[1]["texte"]))),
     }
-    (DATA_DIR / "cache_modele.json").write_text(json.dumps(cache, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (DATA_DIR / "cache_modele.json").write_text(render(cache), encoding="utf-8")
     print(f"\n{len(readings)} lectures écrites, {len(missed)} sans réponse exploitable")
     for text in missed:
         print(f"  sans réponse : {text}")

@@ -58,3 +58,25 @@ def test_a_reading_is_kept_under_the_key_the_service_computes(monkeypatch):
         }
     }
     assert llm.pick_tags("le matin,  au bord de mer.", tags) == (["bord de mer"], "cache")
+
+
+def test_the_file_is_written_as_it_is_read_back():
+    cache = {
+        "modele": "mistral:7b",
+        "prompt": "abc",
+        "genere_le": "2026-12-01",
+        "lectures": {
+            "courte": {"univers": "parfum", "texte": "Le matin, au « bord de mer ».", "etiquettes": ["bord de mer"]},
+            "vide": {"univers": "arome", "texte": "Plutôt une glace.", "etiquettes": []},
+            "longue": {
+                "univers": "arome",
+                "texte": "Une boisson.",
+                "etiquettes": ["boisson protéinée", "rafraîchissant", "réconfortant", "petit-déjeuner", "gourmandise"],
+            },
+        },
+    }
+    written = fill_cache.render(cache)
+    assert fill_cache.json.loads(written) == cache
+    # Une liste qui tient en 80 caractères reste sur sa ligne, comme le veut le contrôle de format du dépôt
+    assert '      "etiquettes": ["bord de mer"]\n' in written
+    assert all(len(line) <= 80 or '"texte"' in line for line in written.splitlines())
