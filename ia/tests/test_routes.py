@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import notes
+from app.llm import Reading
 from app.main import app
 
 client = TestClient(app)
@@ -11,7 +12,7 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def no_llm(monkeypatch):
-    monkeypatch.setattr(notes, "pick_tags", lambda wishes, tags: None)
+    monkeypatch.setattr(notes, "pick_tags", lambda wishes, tags: Reading(None, "sans_modele"))
 
 
 def test_health_counts_the_references():
@@ -25,6 +26,7 @@ def test_notes_have_the_fields_the_api_expects():
     assert response.status_code == 200
     for note in response.json()["notes"]:
         assert set(note) == {"id", "label", "family", "reason"}
+    assert response.json()["source"] == "sans_modele"
 
 
 def test_wishes_that_match_nothing_answer_422():

@@ -8,6 +8,9 @@ export type BriefStatus =
   | 'formula_proposed'
   | 'formula_accepted';
 
+/* D'où vient la lecture des mots de la marque : à afficher tel quel, jamais à deviner */
+export type ReadingSource = 'cache' | 'direct' | 'sans_modele';
+
 export type Note = {
   id: string;
   label: string;
@@ -21,6 +24,7 @@ export type Brief = {
   wishes: string;
   status: BriefStatus;
   proposedNotes: Note[];
+  notesSource: ReadingSource;
   validatedNotes: Note[];
   /* Les précisions du brief : budget, cible, pays… toutes facultatives */
   details?: BriefDetails;
@@ -62,7 +66,13 @@ export type Idea = {
   quote: string;
 };
 
-export type Turn = { reply: string; heard: Idea[]; done: boolean };
+/* source est absent à l'ouverture de la séance : la marque n'a encore rien dit */
+export type Turn = {
+  reply: string;
+  heard: Idea[];
+  done: boolean;
+  source?: ReadingSource;
+};
 
 /* La fiche matière d'une note : seulement ce que la Data a documenté */
 export type Material = {

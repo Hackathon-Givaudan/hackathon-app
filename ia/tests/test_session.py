@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import notes, session
+from app.llm import Reading
 from app.main import app
 
 client = TestClient(app)
@@ -11,7 +12,7 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def no_llm(monkeypatch):
-    monkeypatch.setattr(notes, "pick_tags", lambda wishes, tags: None)
+    monkeypatch.setattr(notes, "pick_tags", lambda wishes, tags: Reading(None, "sans_modele"))
 
 
 def turn(universe, said, heard=()):
@@ -22,6 +23,15 @@ def test_aurore_opens_the_session():
     answer = turn("parfum", "")
     assert answer["reply"] == "Racontez-moi votre projet."
     assert answer["heard"] == [] and answer["done"] is False
+    assert "source" not in answer  # la marque n'a rien dit : il n'y a rien à lire
+
+
+def test_each_turn_says_where_its_reading_comes_from(monkeypatch):
+    assert turn("parfum", "Une bougie")["source"] == "sans_modele"
+    model_says(monkeypatch, ["bougie"])
+    assert turn("parfum", "Une bougie")["source"] == "direct"
+    # Même quand Aurore n'a rien retenu, la source suit
+    assert turn("parfum", "azerty")["source"] == "direct"
 
 
 def test_what_she_hears_carries_the_words_of_the_brand():
@@ -57,7 +67,7 @@ def test_a_flavour_sensation_is_filed_as_a_sensation():
 def test_the_route_answers_a_turn():
     response = client.post("/session/turn", json={"universe": "parfum", "said": "Une bougie", "heard": []})
     assert response.status_code == 200
-    assert set(response.json()) == {"reply", "heard", "done"}
+    assert set(response.json()) == {"reply", "heard", "done", "source"}
 
 
 def test_the_route_refuses_an_oversized_list_of_ideas():
@@ -68,7 +78,7 @@ def test_the_route_refuses_an_oversized_list_of_ideas():
 
 def model_says(monkeypatch, tags):
     """Le modèle répond toujours `tags`, quoi que dise la marque."""
-    monkeypatch.setattr(notes, "pick_tags", lambda wishes, all_tags: tags)
+    monkeypatch.setattr(notes, "pick_tags", lambda wishes, all_tags: Reading(tags, "direct"))
 
 
 def test_a_short_answer_is_kept_even_if_the_model_says_it_is_no_project(monkeypatch):

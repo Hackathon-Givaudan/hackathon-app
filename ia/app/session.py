@@ -8,6 +8,7 @@ Les questions d'Aurore sont écrites ici : elle demande ce qui manque encore au 
 """
 
 from . import notes
+from .llm import Source
 from .notes import mentions
 from .references import KINDS, all_tags, slug
 
@@ -59,20 +60,22 @@ def said_by_the_brand(said: str, tag: str, taken: set[str] = frozenset()) -> boo
     return all(any(same_family(word, heard) for heard in spoken) for word in words)
 
 
-def heard_in(universe: str, said: str) -> list[str]:
+def heard_in(universe: str, said: str) -> tuple[list[str], Source]:
     """Les étiquettes qu'Aurore retient de ce que la marque vient de dire :
     celles écrites telles quelles, celles dont la marque a dit un mot de la même famille,
-    et celles du modèle qui passent la même règle. Un verdict vide du modèle n'écarte rien."""
+    et celles du modèle qui passent la même règle. Un verdict vide du modèle n'écarte rien.
+    Avec elles, d'où vient la lecture du modèle."""
     tags = all_tags(universe)
     written = notes.written_tags(universe, said)
     # « gourmand » écrit tel quel ne fait pas entendre aussi « gourmandise », ni « glace » « glacé »
     taken = {word for tag in written for word in slug(tag).split("-")}
     related = [tag for tag in tags if tag not in written and said_by_the_brand(said, tag, taken)]
-    chosen = notes.pick_tags(said, tags) or []
-    added = [tag for tag in chosen if tag not in written + related and said_by_the_brand(said, tag)]
+    chosen, source = notes.pick_tags(said, tags)
+    added = [tag for tag in chosen or [] if tag not in written + related and said_by_the_brand(said, tag)]
     found = written + related + added
     # « boisson » s'efface devant « boisson protéinée »
-    return [tag for tag in found if not any(slug(tag) != slug(other) and mentions(other, tag) for other in found)]
+    kept = [tag for tag in found if not any(slug(tag) != slug(other) and mentions(other, tag) for other in found)]
+    return kept, source
 
 
 def is_known(universe: str, idea: dict) -> bool:
@@ -87,23 +90,25 @@ def known(heard: list[dict], kind: str) -> bool:
 
 
 def next_turn(universe: str, said: str, heard: list[dict]) -> dict:
-    """La réponse d'Aurore à ce que la marque vient de dire, et ce qu'elle a entendu depuis le début."""
+    """La réponse d'Aurore à ce que la marque vient de dire, ce qu'elle a entendu depuis le début,
+    et la source de sa lecture. À l'ouverture, la marque n'a rien dit : il n'y a rien à lire."""
     if not said.strip():
         return {"reply": OPENING, "heard": heard, "done": False}
 
     labels = {idea["label"] for idea in heard}
+    tags, source = heard_in(universe, said)
     new = [
         {"kind": KINDS[universe][tag], "label": tag, "quote": said.strip()[:MAX_QUOTE]}
-        for tag in heard_in(universe, said)
+        for tag in tags
         if tag not in labels
     ]
     heard = heard + new
     missing = [question for kind, question in QUESTIONS[universe] if not known(heard, kind)]
 
     if not missing:
-        return {"reply": CLOSING, "heard": heard, "done": True}
+        return {"reply": CLOSING, "heard": heard, "done": True, "source": source}
     if not new:
-        return {"reply": f"{NOT_UNDERSTOOD} {missing[0]}", "heard": heard, "done": False}
+        return {"reply": f"{NOT_UNDERSTOOD} {missing[0]}", "heard": heard, "done": False, "source": source}
     # Aurore reprend le mot qu'elle vient d'entendre, s'il est dans la phrase, puis pose sa question
     echoed = next((idea["label"] for idea in new if mentions(said, idea["label"])), new[0]["label"])
-    return {"reply": f"J'entends « {echoed} ». {missing[0]}", "heard": heard, "done": False}
+    return {"reply": f"J'entends « {echoed} ». {missing[0]}", "heard": heard, "done": False, "source": source}
