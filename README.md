@@ -49,7 +49,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - L'échantillon : rien n'est envoyé, sa réception est un bouton.
 - La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le plateau, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.
 
-**Ce qui reste une hypothèse.** Les fiches couvrent 39 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide.
+**Ce qui reste une hypothèse.** Les fiches couvrent 43 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide.
 
 **Ce que la maquette montre et que le code ne fait pas.** Trois références proches et deux versions d'une formule, la voix, l'import d'un document de brief, la séance en direct côté conseiller.
 
