@@ -37,11 +37,17 @@ docker compose -f compose.prod.yaml up -d --build
 curl -s localhost:3300/api/health
 ```
 
+Le nom ([ADR 0016](../docs/adr/0016-nom-de-domaine.md)) : chez le registraire, un enregistrement `A` de `hackathon-yama.dev` vers l'adresse du serveur. Avant de demander le certificat, cette commande doit rendre cette adresse :
+
+```bash
+dig +short hackathon-yama.dev
+```
+
 Le site et son certificat :
 
 ```bash
 mkdir -p /var/www/yama-acme
-certbot certonly --webroot -w /var/www/yama-acme -d hackathon-yama.duckdns.org
+certbot certonly --webroot -w /var/www/yama-acme -d hackathon-yama.dev
 cp deploy/nginx.conf /etc/nginx/sites-available/yama
 ln -s /etc/nginx/sites-available/yama /etc/nginx/sites-enabled/yama
 nginx -t && systemctl reload nginx
@@ -55,7 +61,7 @@ Le certificat se demande avant que le site écoute sur le port 443 : la premièr
 cd /opt/yama
 git pull --ff-only
 docker compose -f compose.prod.yaml up -d --build
-curl -s https://hackathon-yama.duckdns.org/api/health
+curl -s https://hackathon-yama.dev/api/health
 ```
 
 La construction se fait avant l'arrêt : si elle échoue, l'ancienne version continue de tourner.
@@ -82,5 +88,5 @@ docker compose -f compose.prod.yaml up -d --build
 ```bash
 docker compose -f compose.prod.yaml ps
 docker compose -f compose.prod.yaml logs --tail 50
-curl -s https://hackathon-yama.duckdns.org/api/health
+curl -s https://hackathon-yama.dev/api/health
 ```
