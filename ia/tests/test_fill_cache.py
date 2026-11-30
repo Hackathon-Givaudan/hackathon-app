@@ -1,5 +1,8 @@
 """Le script qui remplit le cache : quels textes il demande au modèle. Aucun appel réseau."""
 
+import re
+from pathlib import Path
+
 import pytest
 
 from app import llm, notes
@@ -94,3 +97,16 @@ def test_a_reading_already_in_the_file_is_not_asked_again(monkeypatch):
     assert asked == ["De la joie."]
     assert [reading["etiquettes"] for reading in readings.values()] == [["bord de mer", "matin"], ["joie"]]
 
+
+
+def test_the_screen_offers_exactly_the_phrases_the_cache_knows():
+    # Les phrases vivent à deux endroits : celles que l'écran propose (web/) et celles que ce script lit.
+    # Une différence d'une lettre suffit à sortir du cache : les deux listes doivent rester identiques.
+    screen = Path(__file__).parents[2] / "web" / "src" / "shared" / "demo.ts"
+    if not screen.exists():
+        pytest.skip("le front n'est pas à côté du service : test joué par la CI, sur le dépôt entier")
+    source = screen.read_text(encoding="utf-8")
+    table = source[source.index("export const DEMO") : source.index("export function demoPhrases")]
+    offered = {single or double for single, double in re.findall(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"", table)}
+    known = {text for phrases in fill_cache.PHRASES.values() for step in ("produit", "moment", "emotion") for text in phrases[step]}
+    assert offered == known
