@@ -749,3 +749,88 @@ test('the wording stays true and correct along the demo path', async ({
   // La demande est enregistrée en base : l'écran ne dit pas qu'elle est envoyée
   await expect(page.getByText('Demande enregistrée')).toBeVisible();
 });
+
+/* Met une route de l'API en panne : elle fait attendre, puis répond une erreur, jusqu'à ce qu'on la répare */
+async function breakRoute(page: Page, url: string, error: string) {
+  let broken = true;
+  await page.route(url, async (route) => {
+    if (!broken) return route.continue();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.fulfill({ status: 502, json: { error } });
+  });
+  return () => {
+    broken = false;
+  };
+}
+
+test('the brand space says it is loading, then lets the brand retry', async ({
+  page,
+}) => {
+  const repair = await breakRoute(
+    page,
+    '**/api/briefs',
+    'Service indisponible, réessayez',
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Léa · Mon espace' }).click();
+
+  // Pendant l'attente, la page le dit : pas de blanc sous le titre
+  await expect(page.getByText('Chargement de vos projets…')).toBeVisible();
+  await expect(page.getByText('Service indisponible, réessayez')).toBeVisible();
+  await expect(page.getByText('Chargement de vos projets…')).toHaveCount(0);
+
+  repair();
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.getByText('Service indisponible, réessayez')).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByText(/Aucun projet pour l’instant|Mes briefs/).first(),
+  ).toBeVisible();
+});
+
+test('the advisor space says it is loading, then lets the advisor retry', async ({
+  page,
+}) => {
+  const repair = await breakRoute(
+    page,
+    '**/api/briefs',
+    'Service indisponible, réessayez',
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+
+  await expect(page.getByText('Chargement des briefs…')).toBeVisible();
+  await expect(page.getByText('Service indisponible, réessayez')).toBeVisible();
+  await expect(page.getByText('Chargement des briefs…')).toHaveCount(0);
+
+  repair();
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.getByText('Service indisponible, réessayez')).toHaveCount(
+    0,
+  );
+  await expect(page.getByText('Chargement des briefs…')).toHaveCount(0);
+});
+
+test('a material sheet says it is loading, and says so when it fails', async ({
+  page,
+}) => {
+  const repair = await breakRoute(
+    page,
+    '**/api/materials/*',
+    'Service IA indisponible, réessayez',
+  );
+  await reachTray(page, 'Un parfum', SEASIDE);
+
+  const sheet = page.getByRole('region', { name: 'Fiche matière' });
+  await expect(sheet.getByText('Chargement de la fiche…')).toBeVisible();
+  await expect(
+    sheet.getByText('La fiche n’a pas pu être chargée.'),
+  ).toBeVisible();
+  // Une panne n'est pas une fiche manquante : on ne dit pas que la Data ne l'a pas documentée
+  await expect(sheet.getByText(/pas encore documentée/)).toHaveCount(0);
+
+  repair();
+  await sheet.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(sheet.getByText(/Origine|Obtention/).first()).toBeVisible();
+});

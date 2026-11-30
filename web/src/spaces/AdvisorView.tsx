@@ -1,7 +1,7 @@
 /* L'espace du conseiller Givaudan (écrans business de la V3) : le tableau de bord des briefs reçus,
    puis, pour un brief, ce que la marque a dit, ses précisions, son retour et le potentiel estimé.
    Le potentiel est une hypothèse calculée par des règles écrites : le conseiller décide. */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api';
 import type { Brief, Potential } from '../api';
 import { FIELDS, labelOf } from '../journey/BriefStep';
@@ -13,6 +13,7 @@ import {
   smallLabel,
 } from '../shared/ui';
 import { day, STATUS } from './SpaceView';
+import { useBriefs } from './useBriefs';
 
 const VERDICT: Record<Potential['criteria'][number]['status'], string> = {
   favorable: 'Favorable',
@@ -31,17 +32,11 @@ const NUMBERS: [string, string, string][] = [
 ];
 
 export function AdvisorView({ onBack }: { onBack: () => void }) {
-  const [briefs, setBriefs] = useState<Brief[]>();
+  const { briefs, error: listError, loading, retry } = useBriefs();
   const [opened, setOpened] = useState<Brief>();
   const [potential, setPotential] = useState<Potential>();
+  /* Le potentiel du brief ouvert n'a pas pu être calculé */
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    api
-      .listBriefs()
-      .then(setBriefs)
-      .catch((problem: Error) => setError(problem.message));
-  }, []);
 
   function open(brief: Brief) {
     setOpened(brief);
@@ -174,7 +169,19 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
         Prototype : pas de connexion, cet espace est ouvert à tous. Les briefs
         arrivent ici dès que la marque a vu son plateau.
       </p>
-      {error && <p className={errorText}>{error}</p>}
+      {loading && (
+        <p role="status" className="mt-6 text-[17px] text-secondary">
+          Chargement des briefs…
+        </p>
+      )}
+      {listError && (
+        <p className={errorText}>
+          {listError}{' '}
+          <button onClick={retry} className={linkButton}>
+            Réessayer
+          </button>
+        </p>
+      )}
       {briefs?.length === 0 && (
         <p className="mt-6 text-[17px]">Aucun brief reçu pour l’instant.</p>
       )}
