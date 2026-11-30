@@ -42,7 +42,7 @@ Nous choisissons l'option 3 : le lien est `https://hackathon-yama.dev`.
 - **Pourquoi `.dev`.** Tout le domaine `.dev` est inscrit dans la liste HSTS des navigateurs : ils n'ouvrent un site `.dev` qu'en HTTPS (<https://www.registry.google/domains/dev/>). Notre redirection du port 80 reste, mais elle n'est plus la seule garde.
 - **Le DNS.** Un seul enregistrement chez Name.com : `A`, de `hackathon-yama.dev` vers l'adresse du serveur, avec une durée de vie de 300 secondes. Changer de serveur, c'est changer cette ligne : le lien écrit dans la feuille des groupes ne bouge pas.
 - **Le certificat.** Un certificat Let's Encrypt au nom de `hackathon-yama.dev`, obtenu comme le premier ([`deploy/README.md`](../../deploy/README.md)). Il se renouvelle seul.
-- **L'ancien nom.** Tant que le sous-domaine DuckDNS existe, il renvoie vers le nouveau nom par une redirection 301 : le lien déjà donné à l'équipe pour ses essais ne casse pas. Le sous-domaine, sa redirection et son certificat sont retirés avant le tag `m3`.
+- **L'ancien nom.** Il a renvoyé vers le nouveau par une redirection 301, le temps de vérifier le nouveau lien. Le sous-domaine DuckDNS a ensuite été supprimé, puis sa redirection et son certificat retirés du serveur, le jour même : un seul nom à surveiller, un seul certificat à renouveler.
 - **Le coût, dit en entier.** La commande est à 0,00 €. Le registraire exige un moyen de paiement, pour le renouvellement automatique : nous l'avons donné, puis nous avons coupé ce renouvellement le jour même. Le domaine est à nous jusqu'au 30 novembre 2027, puis il expire sans rien coûter. L'ADR 0014 écartait les hébergeurs qui demandent une carte : ici, une carte a été donnée. C'est un écart à ce critère, accepté parce que plus rien ne peut être débité.
 - **Les coordonnées du titulaire** ne sont pas publiques : la protection WHOIS est incluse et active.
 
@@ -52,5 +52,5 @@ Nous choisissons l'option 3 : le lien est `https://hackathon-yama.dev`.
 - Négatives, à accepter :
   - Le domaine est sur le compte d'un seul de nous, comme le serveur. C'est la faiblesse déjà écrite dans l'ADR 0014, pas une nouvelle.
   - L'offre vaut un domaine par étudiant : celui de ce compte est utilisé.
-  - Le nom a changé le jour du déploiement : deux certificats, une redirection provisoire à retirer, et l'ancien lien à corriger là où il avait été donné. Il n'était ni dans le README ni dans la feuille des groupes : c'est pour cela que nous avons changé tout de suite, et pas après l'annonce.
+  - Le nom a changé le jour du déploiement : un second certificat à demander, une redirection provisoire posée puis retirée, et l'ancien lien à corriger là où il avait été donné. Il n'était ni dans le README ni dans la feuille des groupes : c'est pour cela que nous avons changé tout de suite, et pas après l'annonce.
 - À revoir si : le projet continue après novembre 2027, auquel cas le domaine se renouvelle à 21,74 € par an, ou change ; ou si le serveur change, auquel cas seul l'enregistrement `A` bouge.
