@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { api } from '../api';
-import type { Idea, Universe } from '../api';
+import type { Idea, Universe, ReadingSource } from '../api';
+import { demoPhrases } from '../shared/demo';
+import { SOURCE_LABELS } from '../shared/source';
 import {
   cn,
   errorText,
@@ -28,7 +30,8 @@ type Props = {
   onBack: () => void;
 };
 
-type Line = { who: 'aurore' | 'brand'; text: string };
+/* La source accompagne chaque réponse du guide, sauf à l'ouverture : la marque n'a encore rien dit */
+type Line = { who: 'aurore' | 'brand'; text: string; source?: ReadingSource };
 
 /* La séance telle que la marque l'a laissée : elle la retrouve en revenant du brief */
 export type SavedSession = { lines: Line[]; heard: Idea[]; done: boolean };
@@ -94,7 +97,10 @@ export function SessionStep({
       const turn = await api.sessionTurn(universe, said, heard);
       setHeard(turn.heard);
       setDone(turn.done);
-      setLines((all) => [...all, { who: 'aurore', text: turn.reply }]);
+      setLines((all) => [
+        ...all,
+        { who: 'aurore', text: turn.reply, source: turn.source },
+      ]);
     } catch (problem) {
       setFailure(problem instanceof Error ? problem.message : String(problem));
       // Le message n'est pas parti : il revient dans le champ, pour ne pas apparaître deux fois au nouvel essai
@@ -139,6 +145,12 @@ export function SessionStep({
   }
 
   const started = lines.some((line) => line.who === 'brand');
+  /* Les phrases du scénario du Product, celles que le cache connaît */
+  const demo = demoPhrases(
+    universe,
+    missingIn(heard),
+    lines.filter((line) => line.who === 'brand').map((line) => line.text),
+  );
   /* Réponses rapides : des mots du référentiel pour la première sorte d'idée qui manque encore */
   const quick =
     questions.find((question) => question.id === missingIn(heard))?.options ??
@@ -184,6 +196,11 @@ export function SessionStep({
             )}
           >
             {line.who === 'aurore' ? `« ${line.text} »` : line.text}
+            {line.source && (
+              <span className="mt-1 block text-[13px] text-muted">
+                {SOURCE_LABELS[line.source]}
+              </span>
+            )}
           </li>
         ))}
         {waiting && <li className="text-[15px] opacity-70">{guide} écoute…</li>}
@@ -223,6 +240,24 @@ export function SessionStep({
                 className="min-h-11 rounded-full border border-line-strong px-4 text-[15px] first-letter:uppercase hover:bg-soft"
               >
                 {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!done && demo.length > 0 && (
+        <div role="group" aria-label="Phrases de la démo" className="mt-4">
+          <p className={smallLabel}>Phrases de la démo</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {demo.map((phrase) => (
+              <button
+                key={phrase}
+                onClick={() => void say(phrase)}
+                disabled={waiting}
+                className="min-h-11 rounded-full border border-line-strong px-3 text-left text-[15px] hover:bg-soft"
+              >
+                {phrase}
               </button>
             ))}
           </div>

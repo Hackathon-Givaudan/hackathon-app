@@ -104,7 +104,7 @@ test('a perfume brand goes from its project to a sample request', async ({
 test('a flavour brand follows the same journey with its own words', async ({
   page,
 }) => {
-  await reachTray(page, 'Un arôme alimentaire', 'Un yaourt');
+  await reachTray(page, 'Un arôme alimentaire', 'Un yaourt à la fraise');
   await smell(page, 'Je l’aime');
   await compose(page).click();
 
@@ -623,7 +623,7 @@ test('a flavour brand reads flavour words, not perfume words', async ({
   await expect(page.getByText(/Aromaticienne IA/)).toBeVisible();
   await expect(page.getByText(/Parfumeu/)).toHaveCount(0);
 
-  await describe(page, 'Un arôme alimentaire', 'Un yaourt');
+  await describe(page, 'Un arôme alimentaire', 'Un yaourt à la fraise');
   await page
     .getByRole('button', { name: 'Établir mon profil gustatif' })
     .click();
@@ -919,4 +919,105 @@ test('the advisor can retry when the potential of a brief fails', async ({
   await criteria.getByRole('button', { name: 'Réessayer' }).click();
   await expect(failure).toHaveCount(0);
   await expect(criteria.getByText(/^Suggestion :/)).toBeVisible();
+});
+
+/* Laisse l'API répondre, puis remplace la source dans sa réponse : l'écran doit afficher ce qu'il reçoit */
+async function answerFrom(
+  page: Page,
+  url: string,
+  field: 'source' | 'notesSource',
+  source: string,
+) {
+  await page.route(url, async (route) => {
+    const response = await route.fetch();
+    const body: unknown = await response.json();
+    const known =
+      typeof body === 'object' && body !== null && field in body
+        ? { ...body, [field]: source }
+        : body;
+    await route.fulfill({ response, json: known });
+  });
+}
+
+const SOURCES = [
+  ['cache', 'Lecture pré-calculée par le modèle'],
+  ['direct', 'Lecture par le modèle, en direct'],
+  ['sans_modele', 'Lecture sans modèle'],
+];
+
+for (const [source, label] of SOURCES) {
+  test(`the guide shows a ${source} reading as the API gives it`, async ({
+    page,
+  }) => {
+    await answerFrom(page, '**/api/session/turn', 'source', source);
+    await enter(page, 'Un parfum');
+    // À l'ouverture, la marque n'a rien dit : il n'y a aucune lecture à signaler
+    await talk(page, 1);
+    await expect(page.getByText(/^Lecture /)).toHaveCount(0);
+
+    await page.getByRole('button', { name: new RegExp(SEASIDE) }).click();
+    await talk(page, 2);
+    await expect(page.locator('[data-who="aurore"]').last()).toContainText(
+      label,
+    );
+  });
+
+  test(`the tray shows a ${source} reading as the API gives it`, async ({
+    page,
+  }) => {
+    await answerFrom(page, '**/api/briefs', 'notesSource', source);
+    await answerFrom(page, '**/api/briefs/*/details', 'notesSource', source);
+    await reachTray(page, 'Un parfum', SEASIDE);
+    await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
+    await expect(page.getByText(label)).toBeVisible();
+  });
+}
+
+test('without any patch, the real source is shown on the guide and the tray', async ({
+  page,
+}) => {
+  // Modèle allumé : « en direct ». Modèle éteint : « sans modèle ». Jamais rien d'autre, jamais rien du tout
+  const real = /Lecture (par le modèle, en direct|sans modèle)/;
+  await enter(page, 'Un parfum');
+  await page.getByRole('button', { name: new RegExp(SEASIDE) }).click();
+  await talk(page, 2);
+  await expect(page.locator('[data-who="aurore"]').last()).toContainText(real);
+  if (!(await page.getByText(CLOSING).isVisible())) {
+    await page.getByLabel('Votre réponse').fill('De l’évasion');
+    await page.getByRole('button', { name: 'Envoyer' }).click();
+    await talk(page, 3);
+  }
+  await page.getByRole('button', { name: 'Voir mon brief' }).click();
+  await page.getByRole('button', { name: /^Établir mon profil/ }).click();
+  await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  await openKit(page);
+  await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
+  await expect(page.getByText(real)).toBeVisible();
+});
+
+test('the demo phrases are offered near the field, and one click sends them', async ({
+  page,
+}) => {
+  await enter(page, 'Un parfum');
+  const demo = page.getByRole('group', { name: 'Phrases de la démo' });
+  await demo
+    .getByRole('button', {
+      name: 'On lance notre premier parfum solide, pour une marque née au bord de mer.',
+    })
+    .click();
+  await talk(page, 2);
+  const heard = page.getByRole('region', { name: 'Ce que je retiens' });
+  await expect(heard.getByText('parfum', { exact: true })).toBeVisible();
+  await expect(heard.getByText('bord de mer', { exact: true })).toBeVisible();
+
+  // La phrase dite n'est plus proposée ; la suite du scénario l'est
+  await expect(
+    demo.getByRole('button', { name: /^On lance notre premier parfum/ }),
+  ).toHaveCount(0);
+  await demo
+    .getByRole('button', {
+      name: "L'impression d'être en vacances, une vraie évasion.",
+    })
+    .click();
+  await expect(page.getByText(CLOSING)).toBeVisible();
 });

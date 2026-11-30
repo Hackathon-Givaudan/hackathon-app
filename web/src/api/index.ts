@@ -8,5 +8,6 @@ export type {
   Material,
   Note,
   Potential,
+  ReadingSource,
   Universe,
 } from './types';
