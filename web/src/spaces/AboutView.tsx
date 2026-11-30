@@ -24,7 +24,7 @@ const SIMULATED = [
 const WHY = [
   'Givaudan ne nous a transmis ni formule, ni prix, ni délai : nous n’en inventons pas.',
   'Le prototype montre le cœur du parcours : comprendre le projet d’une marque et lui proposer une référence. Les comptes, l’envoi et la commande n’en font pas partie.',
-  'Les fiches couvrent 43 des 78 notes de parfum, et les règles du potentiel restent à valider avec Givaudan : le conseiller décide.',
+  'Les fiches couvrent 44 des 78 notes de parfum, et les règles du potentiel restent à valider avec Givaudan : le conseiller décide.',
 ];
 
 const SECTIONS: [string, string[]][] = [
