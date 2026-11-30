@@ -1,12 +1,13 @@
 /* La liste des briefs, pour l'espace de la marque et celui du conseiller.
-   Elle dit quand elle charge et quand elle a échoué, et permet de réessayer. */
+   Elle dit quand elle charge et quand elle a échoué, et permet de réessayer.
+   Chaque espace écrit sa propre phrase d'erreur : le message brut de l'API ne dit rien au jury. */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Brief } from '../api';
 
 export function useBriefs() {
   const [briefs, setBriefs] = useState<Brief[]>();
-  const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -17,8 +18,8 @@ export function useBriefs() {
       .then((found) => {
         if (current) setBriefs(found);
       })
-      .catch((problem: Error) => {
-        if (current) setError(problem.message);
+      .catch(() => {
+        if (current) setFailed(true);
       });
     return () => {
       current = false;
@@ -27,10 +28,10 @@ export function useBriefs() {
 
   return {
     briefs,
-    error,
-    loading: !briefs && !error,
+    failed,
+    loading: !briefs && !failed,
     retry: () => {
-      setError('');
+      setFailed(false);
       setAttempt((count) => count + 1);
     },
   };

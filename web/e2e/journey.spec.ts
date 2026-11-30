@@ -830,14 +830,17 @@ test('the brand space says it is loading, then lets the brand retry', async ({
 
   // Pendant l'attente, la page le dit : pas de blanc sous le titre
   await expect(page.getByText('Chargement de vos projets…')).toBeVisible();
-  await expect(page.getByText('Service indisponible, réessayez')).toBeVisible();
+  // Une phrase à nous, pas le message brut de l'API
+  const failure = page.getByText('Vos projets n’ont pas pu être chargés.');
+  await expect(failure).toBeVisible();
+  await expect(page.getByText('Service indisponible, réessayez')).toHaveCount(
+    0,
+  );
   await expect(page.getByText('Chargement de vos projets…')).toHaveCount(0);
 
   repair();
   await page.getByRole('button', { name: 'Réessayer' }).click();
-  await expect(page.getByText('Service indisponible, réessayez')).toHaveCount(
-    0,
-  );
+  await expect(failure).toHaveCount(0);
   await expect(
     page.getByText(/Aucun projet pour l’instant|Mes briefs/).first(),
   ).toBeVisible();
@@ -855,14 +858,16 @@ test('the advisor space says it is loading, then lets the advisor retry', async 
   await page.getByRole('button', { name: 'Espace conseiller' }).click();
 
   await expect(page.getByText('Chargement des briefs…')).toBeVisible();
-  await expect(page.getByText('Service indisponible, réessayez')).toBeVisible();
+  const failure = page.getByText('Les briefs n’ont pas pu être chargés.');
+  await expect(failure).toBeVisible();
+  await expect(page.getByText('Service indisponible, réessayez')).toHaveCount(
+    0,
+  );
   await expect(page.getByText('Chargement des briefs…')).toHaveCount(0);
 
   repair();
   await page.getByRole('button', { name: 'Réessayer' }).click();
-  await expect(page.getByText('Service indisponible, réessayez')).toHaveCount(
-    0,
-  );
+  await expect(failure).toHaveCount(0);
   await expect(page.getByText('Chargement des briefs…')).toHaveCount(0);
 });
 
@@ -887,4 +892,31 @@ test('a material sheet says it is loading, and says so when it fails', async ({
   repair();
   await sheet.getByRole('button', { name: 'Réessayer' }).click();
   await expect(sheet.getByText(/Origine|Obtention/).first()).toBeVisible();
+});
+
+test('the advisor can retry when the potential of a brief fails', async ({
+  page,
+}) => {
+  // Un brief existe : la marque est allée jusqu'à son plateau
+  await reachTray(page, 'Un parfum', SEASIDE);
+  const repair = await breakRoute(
+    page,
+    '**/api/briefs/*/potential',
+    'Service IA indisponible, réessayez',
+  );
+  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await page
+    .getByRole('button', { name: /^Ouvrir le brief/ })
+    .first()
+    .click();
+
+  const criteria = page.getByRole('region', { name: 'Critères' });
+  await expect(criteria.getByText('Calcul en cours…')).toBeVisible();
+  const failure = criteria.getByText('Le potentiel n’a pas pu être calculé.');
+  await expect(failure).toBeVisible();
+
+  repair();
+  await criteria.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(failure).toHaveCount(0);
+  await expect(criteria.getByText(/^Suggestion :/)).toBeVisible();
 });

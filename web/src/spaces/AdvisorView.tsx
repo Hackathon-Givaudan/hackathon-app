@@ -32,20 +32,20 @@ const NUMBERS: [string, string, string][] = [
 ];
 
 export function AdvisorView({ onBack }: { onBack: () => void }) {
-  const { briefs, error: listError, loading, retry } = useBriefs();
+  const { briefs, failed: listFailed, loading, retry } = useBriefs();
   const [opened, setOpened] = useState<Brief>();
   const [potential, setPotential] = useState<Potential>();
   /* Le potentiel du brief ouvert n'a pas pu être calculé */
-  const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
 
   function open(brief: Brief) {
     setOpened(brief);
     setPotential(undefined);
-    setError('');
+    setFailed(false);
     api
       .potential(brief.id)
       .then(setPotential)
-      .catch((problem: Error) => setError(problem.message));
+      .catch(() => setFailed(true));
     window.scrollTo(0, 0);
   }
 
@@ -108,7 +108,15 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
 
         <section aria-label="Critères" className="mt-8">
           <h2 className="text-[20px] font-semibold">Sept critères</h2>
-          {!potential && !error && (
+          {failed && (
+            <p className={errorText}>
+              Le potentiel n’a pas pu être calculé.{' '}
+              <button onClick={() => open(opened)} className={linkButton}>
+                Réessayer
+              </button>
+            </p>
+          )}
+          {!potential && !failed && (
             <p className="mt-1 text-[15px] text-secondary">Calcul en cours…</p>
           )}
           {potential && (
@@ -147,7 +155,6 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
             </>
           )}
         </section>
-        {error && <p className={errorText}>{error}</p>}
 
         <button
           onClick={() => setOpened(undefined)}
@@ -174,9 +181,9 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
           Chargement des briefs…
         </p>
       )}
-      {listError && (
+      {listFailed && (
         <p className={errorText}>
-          {listError}{' '}
+          Les briefs n’ont pas pu être chargés.{' '}
           <button onClick={retry} className={linkButton}>
             Réessayer
           </button>

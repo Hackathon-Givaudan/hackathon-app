@@ -18,7 +18,7 @@ export const day = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
 export function SpaceView({ onBack }: { onBack: () => void }) {
-  const { briefs, error, loading, retry } = useBriefs();
+  const { briefs, failed, loading, retry } = useBriefs();
 
   const current = briefs?.[0];
   const formulas = briefs?.filter((brief) => brief.formulaName) ?? [];
@@ -48,9 +48,9 @@ export function SpaceView({ onBack }: { onBack: () => void }) {
           Chargement de vos projets…
         </p>
       )}
-      {error && (
+      {failed && (
         <p className={errorText}>
-          {error}{' '}
+          Vos projets n’ont pas pu être chargés.{' '}
           <button onClick={retry} className={linkButton}>
             Réessayer
           </button>
