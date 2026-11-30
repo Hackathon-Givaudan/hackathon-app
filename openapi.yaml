@@ -54,6 +54,7 @@ paths:
         L'API ne garde pas la séance : le front renvoie à chaque échange ce qui
         a déjà été entendu. Un `said` vide ouvre la séance. Quand `done` est vrai,
         Aurore a de quoi rédiger le brief, que le front crée par le geste 1.
+        `source` dit d'où vient la lecture de ce que la marque vient de dire.
       requestBody:
         required: true
         content:
@@ -89,6 +90,9 @@ paths:
                       $ref: '#/components/schemas/Idea'
                   done:
                     type: boolean
+                  source:
+                    $ref: '#/components/schemas/ReadingSource'
+                    description: Absent à l'ouverture de la séance, quand la marque n'a encore rien dit.
         '400':
           $ref: '#/components/responses/BadRequest'
         '502':
@@ -123,6 +127,7 @@ paths:
       description: |
         La marque décrit son projet avec ses mots : ambiance, usage, émotion.
         L'API crée un brief et propose des notes choisies dans le référentiel.
+        `notesSource` dit d'où vient la lecture des envies qui a donné ces notes.
       requestBody:
         required: true
         content:
@@ -388,6 +393,17 @@ components:
       enum:
         [notes_proposed, notes_validated, formula_proposed, formula_accepted]
       description: Où en est le parcours. Chaque geste fait avancer d'un état.
+    ReadingSource:
+      type: string
+      enum: [cache, direct, sans_modele]
+      description: |
+        D'où vient la lecture des mots de la marque. Le front l'affiche tel quel,
+        il ne le devine pas.
+        `direct` : le modèle de langage vient de répondre.
+        `cache` : sa réponse a été calculée à l'avance, par le même modèle et le
+        même prompt, pour cette phrase.
+        `sans_modele` : le modèle n'a rien dit d'exploitable. Seules les étiquettes
+        du référentiel écrites telles quelles par la marque sont retenues.
     Idea:
       type: object
       required: [kind, label, quote]
@@ -439,6 +455,7 @@ components:
           wishes,
           status,
           proposedNotes,
+          notesSource,
           validatedNotes,
           details,
           createdAt,
@@ -458,6 +475,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Note'
+        notesSource:
+          $ref: '#/components/schemas/ReadingSource'
+          description: D'où vient la lecture des envies qui a donné les notes proposées.
         validatedNotes:
           type: array
           items:
