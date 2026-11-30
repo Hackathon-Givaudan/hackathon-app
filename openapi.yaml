@@ -675,8 +675,10 @@ components:
           type: array
           maxItems: 2
           description: |
-            Deux versions de la formule, plus fraîche et plus chaude, pour un parfum.
-            Chacune met en avant deux notes, sans dosage. Vide pour un arôme.
+            Les versions de la formule, pour un parfum : `A`, plus fraîche, et `B`, plus chaude.
+            Chacune met en avant deux notes de la formule, sans dosage. Une version n'est proposée
+            que si la formule a une note qui la porte : sans note chaude, `B` est absente.
+            Une ou deux versions pour un parfum, vide pour un arôme.
             La règle est écrite dans `ia/data/deux_versions.md`.
           items:
             type: object

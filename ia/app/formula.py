@@ -72,26 +72,40 @@ def load_axes() -> dict[str, tuple[int, int]]:
 AXES = load_axes()
 
 
-def versions(universe: str, reference: Reference, note_ids: list[str]) -> list[dict]:
-    """Deux versions de la formule : plus fraîche, plus chaude. La règle est dans data/deux_versions.md.
+# À partir de 3 sur 5, une note est franchement fraîche, ou franchement chaude
+MARKED = 3
 
-    On part des notes validées que la formule contient, sinon de toute la formule. Chaque version met en avant
-    deux notes : les plus fraîches, ou les plus chaudes. À égalité, l'ordre alphabétique de l'identifiant.
-    Pas de dosage : les proportions sont fixées par le parfumeur. Les arômes n'ont pas ces axes.
+
+def versions(universe: str, reference: Reference) -> list[dict]:
+    """Les versions de la formule : plus fraîche, plus chaude. La règle est dans data/deux_versions.md.
+
+    Chaque version met en avant deux notes de la formule : les plus fraîches, ou les plus chaudes.
+    À égalité, l'ordre alphabétique de l'identifiant. Une version n'existe que si la formule a une note
+    qui la porte : sans note chaude, pas de version « plus chaude ». Les notes gardées par la marque ne
+    changent rien ici. Pas de dosage : les proportions sont fixées par le parfumeur. Les arômes n'ont pas ces axes.
     """
     if universe != "parfum":
         return []
-    kept = kept_in(reference, note_ids)
-    base = kept if len(kept) >= 2 else list(reference.notes)
 
     def accent(axis: int) -> list[str]:
-        return sorted(base, key=lambda label: (-AXES.get(slug(label), (0, 0))[axis], slug(label)))[:2]
+        return sorted(reference.notes, key=lambda label: (-AXES.get(slug(label), (0, 0))[axis], slug(label)))[:2]
+
+    def marked(labels: list[str], axis: int) -> bool:
+        return AXES.get(slug(labels[0]), (0, 0))[axis] >= MARKED
 
     fresher, warmer = accent(0), accent(1)
-    found = [{"id": "A", "title": "Version A, plus fraîche", "accent": fresher, "why": f"Met en avant {listed(fresher)}."}]
-    # Si les deux accents sont les mêmes, une seule version est possible
-    if set(warmer) != set(fresher):
-        found.append({"id": "B", "title": "Version B, plus chaude", "accent": warmer, "why": f"Met en avant {listed(warmer)}."})
+    if set(fresher) == set(warmer):
+        # Les mêmes notes sont les plus fraîches et les plus chaudes : une seule version est possible
+        return [{"id": "A", "title": "Version A, plus fraîche", "accent": fresher, "why": f"Met en avant {listed(fresher)}."}]
+
+    fresh, warm = marked(fresher, 0), marked(warmer, 1)
+    found = []
+    if fresh:
+        why = f"Met en avant {listed(fresher)}." if warm else f"Cette formule n'a pas de note chaude : elle met en avant {listed(fresher)}."
+        found.append({"id": "A", "title": "Version A, plus fraîche", "accent": fresher, "why": why})
+    if warm:
+        why = f"Met en avant {listed(warmer)}." if fresh else f"Cette formule n'a pas de note fraîche : elle met en avant {listed(warmer)}."
+        found.append({"id": "B", "title": "Version B, plus chaude", "accent": warmer, "why": why})
     return found
 
 
@@ -145,7 +159,7 @@ def propose_formula(
         "explanation": explain(reference, note_ids, rejected_note_ids or []),
         "source": reference.source,
         "nearby": nearby(universe, wishes, note_ids),
-        "versions": versions(universe, reference, note_ids),
+        "versions": versions(universe, reference),
     }
     written = write(formula) if write else None
     if written and cites_only(written, reference, universe):

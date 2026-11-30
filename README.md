@@ -35,7 +35,7 @@ Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors 
 
 Le parcours suit la maquette du Product : la marque échange par écrit avec son guide, relit son brief, précise son profil, donne son avis sur un plateau de notes, reçoit une formule, puis suit son échantillon. En face, le conseiller lit les briefs et leur potentiel.
 
-**Ce qui est réel.** Le front, l'API, PostgreSQL, le service `ia/` et l'appel au modèle. La séance : le modèle ne retient que des étiquettes de notre référentiel, et le code jette ce que la marque n'a pas dit. Le brief, ses précisions et le retour après essai, enregistrés en base. Les fiches matières, tirées des données de l'équipe Data, avec leurs sources. Le potentiel d'un brief : sept critères calculés par des règles écrites, sans modèle.
+**Ce qui est réel.** Le front, l'API, PostgreSQL, le service `ia/` et l'appel au modèle. La séance : le modèle ne retient que des étiquettes de notre référentiel, et le code jette ce que la marque n'a pas dit. Le brief, ses précisions et le retour après essai, enregistrés en base. Les fiches matières, tirées des données de l'équipe Data, avec leurs sources. Le potentiel d'un brief : sept critères calculés par des règles écrites, sans modèle. Jusqu'à trois références proches, et pour un parfum une ou deux versions de la formule, plus fraîche ou plus chaude : calculées par des règles écrites, sans modèle.
 
 **Ce qui est simulé, et dit à l'écran.**
 
@@ -47,11 +47,12 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - Le plateau : aucune fiole n'est envoyée. La livraison, le kit atelier et le créneau réservé sont des écrans, et l'avis sur chaque note se donne à l'écran.
 - Le devis et la commande : Givaudan n'a donné ni prix ni délai, ils s'écrivent `[X]`. Accepter le devis ou commander ne transmet rien.
 - L'échantillon : rien n'est envoyé, sa réception est un bouton.
+- Les versions d'une formule de parfum : la version que la marque garde n'est pas enregistrée. Elle s'affiche dans son suivi, et le conseiller ne la voit pas.
 - La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le plateau, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.
 
-**Ce qui reste une hypothèse.** Les fiches couvrent 39 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide.
+**Ce qui reste une hypothèse.** Les fiches couvrent 39 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide. Les axes de fraîcheur et de chaleur qui donnent les versions d'une formule sont des estimations de l'équipe Data, à faire valider par un parfumeur.
 
-**Ce que la maquette montre et que le code ne fait pas.** Trois références proches et deux versions d'une formule, la voix, l'import d'un document de brief, la séance en direct côté conseiller.
+**Ce que la maquette montre et que le code ne fait pas.** La voix, l'import d'un document de brief, la séance en direct côté conseiller.
 
 ## Développer
 

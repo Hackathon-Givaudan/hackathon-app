@@ -82,7 +82,20 @@ export function FormulaStep({
         Référence de notre banque ({formula.source}).
       </p>
 
-      {formula.versions && formula.versions.length > 0 && (
+      {/* La règle ne rend qu'une version quand la formule n'a pas de note chaude, ou pas de note fraîche : rien à choisir */}
+      {formula.versions?.length === 1 && (
+        <section aria-label="Une seule version" className="mt-8">
+          <h2 className="text-[20px] font-semibold">
+            Une seule version est possible.
+          </h2>
+          <p className="text-[15px] text-secondary">
+            {formula.versions[0].why} Pas de dosage : les proportions sont
+            fixées par votre {expert}.
+          </p>
+        </section>
+      )}
+
+      {formula.versions && formula.versions.length > 1 && (
         <section aria-label="Deux versions" className="mt-8">
           <h2 className="text-[20px] font-semibold">
             Deux versions. Gardez la vôtre.

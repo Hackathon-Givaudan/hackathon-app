@@ -670,25 +670,90 @@ test('going back from the tray keeps the profile and the same brief', async ({
   expect(await count()).toBe(before);
 });
 
+/* Le parcours de démo du Product (#120), cliqué phrase par phrase, jusqu'au plateau */
+async function reachDemoTray(page: Page) {
+  await enter(page, 'Un parfum');
+  const demo = page.getByRole('group', { name: 'Phrases de la démo' });
+  const phrases = [
+    'On lance notre premier parfum solide, pour une marque née au bord de mer.',
+    'Surtout le soir, après la plage.',
+    "L'impression d'être en vacances, une vraie évasion.",
+  ];
+  for (const [index, phrase] of phrases.entries()) {
+    await demo.getByRole('button', { name: phrase }).click();
+    await talk(page, index + 2);
+  }
+  await page.getByRole('button', { name: 'Voir mon brief' }).click();
+  await page.getByRole('button', { name: /^Établir mon profil/ }).click();
+  await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  await openKit(page);
+}
+
+/* Le plateau, fiole par fiole : la marque garde les notes données et écarte les autres */
+async function keepOnly(page: Page, kept: string[]) {
+  const love = page.getByRole('button', { name: 'Je l’aime', exact: true });
+  const no = page.getByRole('button', { name: 'Pas pour moi', exact: true });
+  const resume = page.getByRole('button', { name: 'C’est reparti' });
+  await expect(love).toBeVisible();
+  while ((await love.isVisible()) || (await resume.isVisible())) {
+    if (await resume.isVisible()) {
+      await resume.click();
+      continue;
+    }
+    const vial = await page.getByRole('heading', { level: 1 }).innerText();
+    await (kept.includes(vial.toLowerCase()) ? love : no).click();
+  }
+}
+
 test('the brand picks one of two versions and sees the nearby references', async ({
   page,
 }) => {
-  await reachTray(page, 'Un parfum', SEASIDE);
-  await smell(page, 'Je l’aime');
+  // Le parcours de jeudi : la marque garde les notes du figuier
+  await reachDemoTray(page);
+  await keepOnly(page, ['feuille de figuier', 'lait de figue', 'bergamote']);
   await compose(page).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Figuier',
+  );
 
   // Jusqu'à trois références proches, la proposée en premier
   const nearby = page.getByRole('region', { name: 'Références proches' });
   await expect(nearby.getByRole('listitem').first()).toContainText('proposée');
   expect(await nearby.getByRole('listitem').count()).toBeLessThanOrEqual(3);
 
-  // Deux versions : la marque garde la plus chaude, et la retrouve dans son suivi
+  // Deux versions : la plus chaude met en avant les notes chaudes de la formule, pas seulement celles gardées
   const versions = page.getByRole('region', { name: 'Deux versions' });
-  await versions
-    .getByRole('button', { name: /Version B, plus chaude/ })
-    .click();
+  const warmer = versions.getByRole('button', {
+    name: /Version B, plus chaude/,
+  });
+  await expect(warmer).toContainText('coco et lait de figue');
+  await warmer.click();
   await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
   await expect(page.getByText(/Version B, plus chaude/)).toBeVisible();
+});
+
+test('a formula without a warm note does not promise two versions', async ({
+  page,
+}) => {
+  // La marque garde les notes marines : la formule est Écume Saline, qui n'a pas de note chaude
+  await reachDemoTray(page);
+  await keepOnly(page, ['sel marin', 'algue', 'menthe aquatique']);
+  await compose(page).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Écume Saline',
+  );
+
+  // Ni titre « Deux versions », ni bouton pour choisir : il n'y a rien à choisir
+  await expect(page.getByText(/Deux versions/)).toHaveCount(0);
+  const single = page.getByRole('region', { name: 'Une seule version' });
+  await expect(single).toContainText('Une seule version est possible.');
+  await expect(single).toContainText('pas de note chaude');
+  await expect(single.getByRole('button')).toHaveCount(0);
+
+  // Le suivi ne parle pas d'une « version A » qui n'a pas de version B en face
+  await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
+  await expect(page.getByText('prend forme.')).toBeVisible();
+  await expect(page.getByText(/Version A/)).toHaveCount(0);
 });
 
 test('the 3D stage appears only when there is something to show', async ({

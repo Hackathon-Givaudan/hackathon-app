@@ -493,8 +493,11 @@ export default function App() {
                 guide={guide}
                 briefId={brief?.id}
                 version={
-                  formula.versions?.find((choice) => choice.id === version)
-                    ?.title
+                  // Une version unique n'a pas de nom à afficher : il n'y a pas d'autre version en face
+                  (formula.versions?.length ?? 0) > 1
+                    ? formula.versions?.find((choice) => choice.id === version)
+                        ?.title
+                    : undefined
                 }
                 onRestart={restart}
               />

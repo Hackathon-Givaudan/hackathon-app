@@ -64,7 +64,7 @@ export type Formula = {
     shared: string[];
     why: string;
   }[];
-  /* Deux versions pour un parfum : plus fraîche, plus chaude. Vide pour un arôme */
+  /* Pour un parfum : la version plus fraîche, la plus chaude, ou une seule des deux. Vide pour un arôme */
   versions?: { id: string; title: string; accent: string[]; why: string }[];
 };
 
