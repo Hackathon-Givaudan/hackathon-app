@@ -2,7 +2,7 @@
    puis relit sa feuille de composition. Les fioles gardées deviennent ses notes validées. */
 import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import type { Note } from '../api';
+import type { Note, ReadingSource } from '../api';
 import {
   cn,
   errorText,
@@ -10,6 +10,7 @@ import {
   primaryButton,
   smallLabel,
 } from '../shared/ui';
+import { SOURCE_LABELS } from '../shared/source';
 import { MaterialSheet } from './MaterialSheet';
 
 export type Opinion = 'love' | 'some' | 'no';
@@ -19,6 +20,8 @@ type Props = {
   opinions: Record<string, Opinion>;
   onOpinion: (noteId: string, opinion: Opinion) => void;
   /* « Une note est une odeur… » : le mot expliqué à la marque */
+  /* D'où vient la lecture du brief qui a donné ces notes */
+  source: ReadingSource;
   noteHelp: string;
   /* Le prénom du guide, qui pose les questions */
   guide: string;
@@ -45,6 +48,7 @@ export function TrayStep({
   notes,
   opinions,
   onOpinion,
+  source,
   noteHelp,
   guide,
   expert,
@@ -108,6 +112,9 @@ export function TrayStep({
               {current.label}
             </h1>
             <p className="mt-3 text-[17px]">{current.reason}.</p>
+            <p className="mt-1 text-[13px] text-muted">
+              {SOURCE_LABELS[source]}
+            </p>
             <MaterialSheet note={current} />
             <p className="mt-4 text-[15px] opacity-85">
               {noteHelp} Dites-nous ce que vous en pensez.

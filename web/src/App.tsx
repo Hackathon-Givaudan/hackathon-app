@@ -446,6 +446,7 @@ export default function App() {
             {step === 'notes' && brief && (
               <TrayStep
                 notes={brief.proposedNotes}
+                source={brief.notesSource}
                 opinions={opinions}
                 onOpinion={(id, opinion) =>
                   setOpinions((all) => ({ ...all, [id]: opinion }))
