@@ -1,7 +1,7 @@
 {
   "modele": "mistral:7b",
   "prompt": "2b0ef5e5196a",
-  "genere_le": "2026-11-30",
+  "genere_le": "2026-12-01",
   "lectures": {
     "eaab0a5e0861341629c3329256ff671b91eb4dd5ba2f705534fde4bd9cd51a1f": {
       "univers": "arome",
@@ -700,6 +700,11 @@
       "univers": "parfum",
       "texte": "En été, sur une terrasse au soleil.",
       "etiquettes": ["été", "terrasse", "apaisement"]
+    },
+    "b33cd76a91ba70ac69fee33861958d12c8086990dc1352ec2ab11f3dc2969800": {
+      "univers": "parfum",
+      "texte": "Je crée un parfum solide.",
+      "etiquettes": ["parfum"]
     },
     "38c8e97ee54cde47601e36eda6058a26d3917008ca1be82a26f30766cb18ac31": {
       "univers": "parfum",

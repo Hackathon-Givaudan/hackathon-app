@@ -47,6 +47,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure. La banque ne donne pas de proportions : l'écran n'en affiche pas.
 - Le guide : Aurore et Victor sont le même service, seul le prénom change. L'échange est écrit, il n'y a pas de voix. Ses questions sont écrites dans le code, pas rédigées par le modèle.
 - Le compte : Léa, de Maison Lumen, est un faux compte. Il n'y a pas de connexion : l'espace de la marque et celui du conseiller montrent tous les briefs enregistrés, et sont ouverts à tous.
+- Le parfum solide : le référentiel ne connaît que l'usage « parfum ». L'écran reconnaît le parfum solide aux mots de la marque, ceux qu'elle écrit ou choisit, et montre alors un boîtier. Le brief que lit le conseiller dit « parfum ».
 - Le conseiller : Karim n'existe pas. Sa validation du kit est un bouton « Démo ».
 - Le kit : aucune fiole n'est envoyée. La livraison et le créneau réservé sont des écrans, et un bouton « Démo » les saute, et l'avis sur chaque note se donne à l'écran.
 - Le devis et la commande : Givaudan n'a donné ni prix ni délai, l'écran dit « À confirmer par Karim ». Accepter le devis ou commander ne transmet rien.

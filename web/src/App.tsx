@@ -35,9 +35,11 @@ import type { Layer } from './bottle/Bottle3D';
 import type { Vial } from './bottle/Tray3D';
 import { VOCABULARY } from './shared/vocabulary';
 import { DemoBanner } from './shared/DemoBanner';
+import { saidSolid } from './shared/product';
 import { cn } from './shared/ui';
 
 const Bottle3D = lazy(() => import('./bottle/Bottle3D'));
+const Compact3D = lazy(() => import('./bottle/Compact3D'));
 const Tray3D = lazy(() => import('./bottle/Tray3D'));
 
 type Step =
@@ -93,6 +95,15 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const panel = useRef<HTMLElement>(null);
+  /* Un parfum solide : la marque l'a choisi à la bienvenue, ou écrit pendant la séance */
+  const solid =
+    universe === 'parfum' &&
+    saidSolid([
+      product,
+      ...(session?.lines ?? [])
+        .filter((line) => line.who === 'brand')
+        .map((line) => line.text),
+    ]);
   const { expert, lid, noteHelp, tiers, profile } = VOCABULARY[universe];
   /* Tant que la marque n'a pas dit ce qu'elle crée, on ne montre ni flacon ni pot */
   /* La scène 3D n'apparaît que lorsqu'il y a quelque chose à montrer : le kit, puis le flacon de la formule.
@@ -348,6 +359,12 @@ export default function App() {
                 <Suspense fallback={null}>
                   {onTray ? (
                     <Tray3D vials={vials} />
+                  ) : solid ? (
+                    <Compact3D
+                      layers={layers}
+                      title={bottleTitle}
+                      sub={bottleCaption}
+                    />
                   ) : (
                     <Bottle3D
                       layers={layers}
@@ -427,6 +444,7 @@ export default function App() {
                 guide={guide}
                 profile={profile}
                 wishes={heardWishes}
+                solid={solid}
                 details={details}
                 onDetails={setDetails}
                 onNext={() => setStep('profile')}
@@ -450,6 +468,7 @@ export default function App() {
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 guide={guide}
+                solid={solid}
                 shown={shownId}
                 onShow={setShownNote}
                 onArrived={() => setStep('notes')}

@@ -395,6 +395,37 @@ test('the brand chooses its product before the session', async ({ page }) => {
   await expect(heard.getByText('bougie', { exact: true })).toBeVisible();
 });
 
+test('a solid perfume keeps its name from the welcome screen to the kit', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Un parfum' }).click();
+  await page
+    .getByRole('button', { name: 'Parfum solide', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Commencer la séance' }).click();
+
+  // Le référentiel n'entend que « parfum » : l'écran reprend les mots de la marque
+  await talk(page, 1);
+  const heard = page.getByRole('region', { name: 'Ce que je retiens' });
+  await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
+
+  await page.getByLabel('Votre réponse').fill('Le matin, au bord de mer.');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await talk(page, 2);
+  await page
+    .getByLabel('Votre réponse')
+    .fill('Une sensation de liberté et de fraîcheur.');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(page.getByText(CLOSING)).toBeVisible();
+  await page.getByRole('button', { name: 'Voir mon brief' }).click();
+  await expect(page.getByText('parfum solide', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Établir mon profil/ }).click();
+  await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  await expect(page.getByText('Votre produit · parfum solide')).toBeVisible();
+});
+
 test('quick replies answer aurore in one click', async ({ page }) => {
   await enter(page, 'Un parfum');
   await page.getByLabel('Votre réponse').fill('Une bougie');
