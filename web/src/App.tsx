@@ -242,11 +242,16 @@ export default function App() {
     ? 'à écrire'
     : step === 'notes'
       ? `${kept.length} retenues`
-      : (formula?.name ?? '');
+      : creationName.trim() || (formula?.name ?? '');
 
   useEffect(() => {
     document.title = 'Givaudan · L’atelier, concept étudiant';
   }, []);
+
+  /* Chaque écran s'ouvre en haut : sans cela, un écran long garde le défilement du précédent */
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step, view]);
 
   /* Entrée douce du titre à chaque écran */
   useLayoutEffect(() => {

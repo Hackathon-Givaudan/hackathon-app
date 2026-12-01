@@ -82,6 +82,10 @@ export function SessionStep({
   const [failure, setFailure] = useState('');
   /* Le guide a de quoi rédiger le brief : la suite est facultative */
   const [done, setDone] = useState(saved?.done ?? false);
+  /* Ce que le guide répond à un retrait. Il s'affiche sous la liste : une ligne de plus dans la conversation
+     décalerait la liste sous le doigt, et un second clic retirerait une autre idée. */
+  const [removed, setRemoved] = useState('');
+  const lastRemoved = useRef(0);
   /* Une séance retrouvée ne se rouvre pas */
   const opened = useRef(Boolean(saved?.lines.length));
 
@@ -93,6 +97,7 @@ export function SessionStep({
   async function say(said: string) {
     setWaiting(true);
     setFailure('');
+    setRemoved('');
     if (said) setLines((all) => [...all, { who: 'brand', text: said }]);
     try {
       const turn = await api.sessionTurn(universe, said, heard);
@@ -165,21 +170,19 @@ export function SessionStep({
     (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind),
   );
 
-  /* La marque retire une idée : le guide le dit, et la conversation reprend s'il lui manque quelque chose */
+  /* La marque retire une idée : le guide le dit sous la liste, et la conversation reprend s'il lui manque quelque chose */
   function remove(label: string) {
+    if (Date.now() - lastRemoved.current < 400) return;
+    lastRemoved.current = Date.now();
     const kept = heard.filter((idea) => idea.label !== label);
     const reopened = missingIn(kept) !== undefined;
     setHeard(kept);
     setDone(!reopened);
-    setLines((all) => [
-      ...all,
-      {
-        who: 'aurore',
-        text: reopened
-          ? 'C’est retiré. Dites-m’en plus, ou choisissez une réponse rapide.'
-          : 'C’est retiré.',
-      },
-    ]);
+    setRemoved(
+      reopened
+        ? 'C’est retiré. Dites-m’en plus, ou choisissez une réponse rapide.'
+        : 'C’est retiré.',
+    );
   }
 
   return (
@@ -304,6 +307,9 @@ export function SessionStep({
             ))}
           </ul>
         )}
+        <p role="status" className="mt-2 min-h-6 text-[15px]">
+          {removed && `${guide} : « ${removed} »`}
+        </p>
       </section>
 
       <div className="mt-6 flex flex-wrap items-center gap-5">

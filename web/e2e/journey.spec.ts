@@ -896,8 +896,10 @@ test('removing an idea reopens the conversation', async ({ page }) => {
   await expect(
     page.getByRole('group', { name: 'Réponses rapides' }),
   ).toBeVisible();
+  // « C'est retiré » se lit sous la liste, pas dans la conversation : la liste ne bouge pas sous le doigt
+  await expect(heard.getByRole('status')).toContainText('retiré');
   await expect(page.locator('[data-who="aurore"]').last()).toContainText(
-    'retiré',
+    CLOSING,
   );
 });
 
