@@ -17,8 +17,15 @@ def note_id(name: str) -> str:
     return slug(re.sub(r"\s*\(.*?\)", "", name))
 
 
-# Une note de nos références qui porte un autre nom que sa fiche : c'est la même matière (data/axes_notes.csv)
-SAME_MATERIAL = {"coco": "noix-de-coco"}
+# Une note de nos références qui porte un autre nom que sa fiche : la Data les déclare « même matière »
+# dans data/axes_notes.csv. « menthe » y est aussi, vers la menthe poivrée : elle attend la confirmation
+# du Product, la menthe d'un arôme pouvant être la menthe verte.
+SAME_MATERIAL = {
+    "coco": "noix-de-coco",
+    "mousse": "mousse-de-chene",
+    "musc": "musc-blanc",
+    "sauge": "sauge-sclaree",
+}
 
 
 def confirmed(note: dict, field: str) -> bool:
@@ -45,7 +52,8 @@ def sheet(note: dict, names: dict[str, str]) -> dict:
         "hold": note.get("tenue") if confirmed(note, "tenue") else None,
         "pairsWith": [names[other] for other in note.get("accords", []) if other in names],
         "vigilance": note.get("vigilance"),
-        "sources": [url for url in (note.get("source_origine"), note.get("source_obtention")) if url],
+        # Une même page documente parfois l'origine et l'obtention : elle n'est citée qu'une fois
+        "sources": list(dict.fromkeys(filter(None, (note.get("source_origine"), note.get("source_obtention"))))),
     }
     return {key: value for key, value in found.items() if value not in ("", None, [])}
 
