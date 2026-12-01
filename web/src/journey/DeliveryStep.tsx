@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { api } from '../api';
+import { noteColor } from '../bottle/colors';
 import type { Material, Note, ReadingSource, Universe } from '../api';
 import { SOURCE_LABELS } from '../shared/source';
 import { firstName, type Visitor } from './WelcomeStep';
@@ -137,8 +138,14 @@ export function DeliveryStep({
                     open && 'bg-selected',
                   )}
                 >
-                  <span className="pt-1 text-[13px] font-semibold text-accent-text">
+                  <span className="flex flex-col items-center gap-1.5 pt-1 text-[13px] font-semibold text-accent-text">
                     {index + 1}
+                    {/* La couleur de sa fiole dans le kit, pour relier la liste à la scène */}
+                    <span
+                      aria-hidden
+                      className="block size-2.5 rounded-full"
+                      style={{ background: noteColor(note.label) }}
+                    />
                   </span>
                   <span>
                     <span className="block text-[20px] font-semibold leading-tight first-letter:uppercase">
