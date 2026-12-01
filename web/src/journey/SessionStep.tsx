@@ -5,7 +5,6 @@ import { ArrowRight, X } from 'lucide-react';
 import { api } from '../api';
 import type { Idea, Universe, ReadingSource } from '../api';
 import { demoPhrases } from '../shared/demo';
-import { SOLID, saidSolid } from '../shared/product';
 import { SOURCE_LABELS } from '../shared/source';
 import {
   cn,
@@ -146,10 +145,6 @@ export function SessionStep({
   }
 
   const started = lines.some((line) => line.who === 'brand');
-  /* Le référentiel n'entend que « parfum » : si la marque a écrit « parfum solide », l'écran reprend ses mots */
-  const solid = saidSolid(
-    lines.filter((line) => line.who === 'brand').map((line) => line.text),
-  );
   /* Les phrases du scénario du Product, celles que le cache connaît */
   const demo = demoPhrases(
     universe,
@@ -277,38 +272,29 @@ export function SessionStep({
           </p>
         ) : (
           <ul className="mt-2 border-t border-line-strong">
-            {shown
-              .map((idea) => ({
-                ...idea,
-                /* Le mot affiché : celui de la marque quand elle a écrit « parfum solide » */
-                shownAs:
-                  solid && idea.kind === 'usage' && idea.label === 'parfum'
-                    ? SOLID
-                    : idea.label,
-              }))
-              .map((idea) => (
-                <li
-                  key={idea.label}
-                  className="flex items-start gap-3 border-b border-line py-2"
-                >
-                  <span className="flex-1">
-                    <span className={smallLabel}>{KINDS[idea.kind]}</span>{' '}
-                    <span className="text-[17px] first-letter:uppercase">
-                      {idea.shownAs}
-                    </span>
-                    <span className="block text-sm opacity-75">
-                      « {idea.quote} »
-                    </span>
+            {shown.map((idea) => (
+              <li
+                key={idea.label}
+                className="flex items-start gap-3 border-b border-line py-2"
+              >
+                <span className="flex-1">
+                  <span className={smallLabel}>{KINDS[idea.kind]}</span>{' '}
+                  <span className="text-[17px] first-letter:uppercase">
+                    {idea.label}
                   </span>
-                  <button
-                    onClick={() => remove(idea.label)}
-                    aria-label={`Retirer ${idea.shownAs}`}
-                    className="grid size-9 place-items-center hover:bg-soft"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </li>
-              ))}
+                  <span className="block text-sm opacity-75">
+                    « {idea.quote} »
+                  </span>
+                </span>
+                <button
+                  onClick={() => remove(idea.label)}
+                  aria-label={`Retirer ${idea.label}`}
+                  className="grid size-9 place-items-center hover:bg-soft"
+                >
+                  <X className="size-4" />
+                </button>
+              </li>
+            ))}
           </ul>
         )}
       </section>

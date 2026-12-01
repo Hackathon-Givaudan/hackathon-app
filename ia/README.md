@@ -169,14 +169,14 @@ Avant, la marque ne recevait jamais que les notes d'une seule référence, et un
 
 Limites : dix envies seulement, écrites par la même personne que le code, pas encore jugées par le Product ; une seule passe par modèle ; 40 références fictives. Pour rejouer : `python evaluation/evaluate.py http://localhost:8000`.
 
-## Mesure du 30 novembre : ce que le modèle change au parcours
+## Mesure du 30 novembre, rejouée le 1er décembre : ce que le modèle change au parcours
 
-En remplissant le cache, nous avons mesuré ce que le modèle change, étape par étape. Rejouée le 1er décembre avec une phrase de plus, « Je crée un parfum solide. » : mêmes résultats, sur 38 phrases. Pour rejouer : `python -m evaluation.model_value`, depuis `ia/`. Avec `--libre` et le modèle allumé, le script mesure aussi les quinze envies de `evaluation/envies.json`.
+En remplissant le cache, nous avons mesuré ce que le modèle change, étape par étape. Les chiffres ci-dessous sont ceux du 1er décembre : le référentiel a gagné l'usage « parfum solide », donc le prompt a changé, et `python -m scripts.fill_cache --tout` a fait relire les 271 textes par `mistral:7b`. Le 30 novembre, avant ce changement : 0 sur 37 et 1 sur 208. Pour rejouer : `python -m evaluation.model_value`, depuis `ia/`. Avec `--libre` et le modèle allumé, le script mesure aussi les quinze envies de `evaluation/envies.json`.
 
 | Où                                                    | Ce que le modèle change |
 | ----------------------------------------------------- | ----------------------- |
 | Ce que le guide entend, sur les 38 phrases de la démo | 0 sur 38                |
-| Le kit, sur les 208 briefs que ces phrases composent  | 1 sur 208               |
+| Le kit, sur les 233 briefs que ces phrases composent  | 2 sur 233               |
 | Ce que le guide entend, sur 15 envies libres          | 0 sur 15                |
 | Le kit, quand une envie libre est envoyée d'un bloc   | 8 sur 15                |
 
