@@ -16,7 +16,7 @@ export type Note = {
   label: string;
   family: string;
   reason?: string;
-  /* Sur une note validée : la marque a dit « Je l'aime », pas « Un peu » */
+  /* Sur une note validée : la marque a dit « J'aime », pas « Neutre » */
   loved?: boolean;
 };
 

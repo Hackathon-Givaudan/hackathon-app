@@ -248,7 +248,7 @@ app.put('/api/briefs/:briefId/notes', async (req, res) => {
   if (unknown !== undefined) {
     return fail(res, 400, `Note inconnue : ${unknown}`);
   }
-  // Les notes aimées, parmi celles gardées : « Je l'aime » pèse plus que « Un peu » dans le choix de la formule
+  // Les notes aimées, parmi celles gardées : « J'aime » pèse plus que « Neutre » dans le choix de la formule
   const loved: unknown[] =
     isRecord(body) && Array.isArray(body.lovedNoteIds) ? body.lovedNoteIds : [];
   if (!loved.every((id) => typeof id === 'string' && noteIds.includes(id))) {

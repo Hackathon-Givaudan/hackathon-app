@@ -136,7 +136,7 @@ test('a perfume brand goes from its project to a sample request', async ({
   await openKit(page);
 
   // Le kit : un avis par fiole
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
   await expect(page.getByText('Pourquoi cette proposition')).toBeVisible();
 
@@ -149,7 +149,7 @@ test('a flavour brand follows the same journey with its own words', async ({
   page,
 }) => {
   await reachTray(page, 'Un arôme alimentaire', 'Un yaourt à la fraise');
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
 
   // Un arôme n'est pas contrôlé comme un parfum : pas d'IFRA, pas de test sur peau
@@ -236,7 +236,7 @@ test('technical words are explained where they appear', async ({ page }) => {
   await reachTray(page, 'Un parfum', SEASIDE);
   await expect(page.getByText('Une note est une odeur')).toBeVisible();
 
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
   await expect(page.getByText('ce que l’on sent en premier')).toBeVisible();
 });
@@ -245,7 +245,7 @@ test('a long title stays whole on a narrow screen', async ({ page }) => {
   // Ticket #57 : l'animation d'entrée laissait un masque sur le titre, qui coupait sa deuxième ligne
   await page.setViewportSize({ width: 390, height: 844 });
   await reachTray(page, 'Un parfum', SEASIDE);
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
 
   const title = page.getByRole('heading', { level: 1 });
@@ -298,7 +298,7 @@ test('the brand names its creation and follows its sample', async ({
   page,
 }) => {
   await reachTray(page, 'Un parfum', SEASIDE);
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
 
   await page.getByLabel('Le nom de votre création').fill('Marée du soir');
@@ -431,10 +431,7 @@ test('the composition sheet fills as vials are kept', async ({ page }) => {
   ).toBeVisible();
 
   const first = await page.getByRole('heading', { level: 1 }).innerText();
-  await react(
-    page,
-    page.getByRole('button', { name: 'Je l’aime', exact: true }),
-  );
+  await react(page, page.getByRole('button', { name: 'J’aime', exact: true }));
   await confirm(page);
   await expect(sheet.getByText(first, { exact: false })).toBeVisible();
 });
@@ -590,7 +587,7 @@ test('a reservation written about a vial does not turn it into a loved note', as
   await expect(sheet.getByText('Aucune fiole gardée')).toBeVisible();
 
   // Le conseiller lit ce qu'elle en a dit, bien que la note soit écartée
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
   await menu(page, 'Espace conseiller');
   await page
@@ -611,11 +608,32 @@ test('a reservation written about a vial does not turn it into a loved note', as
   ).toBeVisible();
 });
 
+test('a neutral vial is kept in the composition, and says so', async ({
+  page,
+}) => {
+  // Décision du Product du 1er décembre : « Neutre » remplace « Un peu », et la note reste gardée
+  await reachTray(page, 'Un parfum', SEASIDE);
+  const first = (
+    await page.getByRole('heading', { level: 1 }).innerText()
+  ).toLowerCase();
+  await react(page, page.getByRole('button', { name: 'Neutre', exact: true }));
+  await expect(
+    page.getByRole('region', { name: 'Reformulation' }),
+  ).toContainText(
+    'cette note vous laisse neutre. Je la garde dans votre composition.',
+  );
+  await confirm(page);
+  const sheet = page.getByRole('region', {
+    name: 'Votre feuille de composition',
+  });
+  await expect(sheet.getByText(first, { exact: false })).toBeVisible();
+});
+
 test('a coffee break rests the nose halfway through the tray', async ({
   page,
 }) => {
   await reachTray(page, 'Un parfum', SEASIDE);
-  const love = page.getByRole('button', { name: 'Je l’aime', exact: true });
+  const love = page.getByRole('button', { name: 'J’aime', exact: true });
   const pause = page.getByRole('heading', { name: 'Pause café.' });
   while (!(await pause.isVisible())) {
     await react(page, love);
@@ -635,7 +653,7 @@ async function orderSample(page: Page) {
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   await openKit(page);
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
   await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
   await expect(page.getByText('prend forme.')).toBeVisible();
@@ -675,7 +693,7 @@ test('the brand space shows only the projects of this browser, and lets the bran
   baseURL,
 }) => {
   await reachTray(page, 'Un parfum', SEASIDE);
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
   await page.getByLabel('Le nom de votre création').fill('Marée du soir');
   await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
@@ -815,7 +833,7 @@ test('nothing overflows on a phone, from the home to the recall', async ({
   await page.getByRole('button', { name: /^Commencer maintenant/ }).click();
   await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
   await expectNothingOverflows(page, 'fioles');
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await expectNothingOverflows(page, 'feuille de composition');
   await compose(page).click();
   await expect(page.getByText('Pourquoi cette proposition')).toBeVisible();
@@ -931,7 +949,7 @@ async function reachDemoTray(page: Page) {
 
 /* Le kit, fiole par fiole : la marque garde les notes données et écarte les autres */
 async function keepOnly(page: Page, kept: string[]) {
-  const love = page.getByRole('button', { name: 'Je l’aime', exact: true });
+  const love = page.getByRole('button', { name: 'J’aime', exact: true });
   const no = page.getByRole('button', { name: 'Pas pour moi', exact: true });
   const resume = page.getByRole('button', { name: 'C’est reparti' });
   await expect(love).toBeVisible();
@@ -1161,7 +1179,7 @@ test('the wording stays true and correct along the demo path', async ({
   await expect(page.getByText(/deux\s+minutes/)).toHaveCount(0);
 
   await reachTray(page, 'Un parfum', SEASIDE);
-  await smell(page, 'Je l’aime');
+  await smell(page, 'J’aime');
   await compose(page).click();
   // « d'Écume Saline », pas « de Écume Saline »
   const sample = page.getByRole('button', { name: /^Recevoir l’échantillon/ });
