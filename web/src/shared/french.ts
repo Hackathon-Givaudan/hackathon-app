@@ -7,6 +7,10 @@ export function of(name: string): string {
     : `de ${name.trim()}`;
 }
 
+/* Une énumération : « algue », « algue et menthe aquatique », « algue, menthe aquatique et sel marin » */
+export const listed = (labels: string[]) =>
+  new Intl.ListFormat('fr', { type: 'conjunction' }).format(labels);
+
 /* Un montant tapé par la marque : des chiffres et un seul séparateur décimal */
 export function cleanNumber(typed: string): string {
   const kept = typed.replace(/[^\d.,]/g, '');
