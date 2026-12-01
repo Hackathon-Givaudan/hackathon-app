@@ -22,11 +22,11 @@ const SIMULATED = [
   'Le modèle en ligne : le serveur n’a pas de carte graphique. Ses lectures sont calculées à l’avance pour les phrases de la démo. Une autre phrase est lue sans modèle, et l’écran le dit sous chaque réponse.',
   'Les comptes : Léa et Karim n’existent pas. Il n’y a pas de connexion, et les deux espaces montrent tous les briefs enregistrés.',
   'Le kit et l’échantillon : rien n’est envoyé. La livraison et la réception sont des écrans.',
-  'Le devis et la commande : ni prix ni délai, l’écran dit « À confirmer par Karim ». Accepter ou commander ne transmet rien.',
+  'Le devis et la commande : ni prix ni date de livraison, l’écran dit « À confirmer par Karim ». Accepter ou commander ne transmet rien.',
 ];
 
 const WHY = [
-  'Givaudan ne nous a transmis ni formule, ni prix, ni délai : nous n’en inventons pas.',
+  'Givaudan ne nous a transmis ni formule, ni prix : nous n’en inventons pas. Les deux délais affichés, un mois environ pour une formule de la banque et six en moyenne pour du sur-mesure, viennent de ses réponses.',
   'Le prototype montre le cœur du parcours : comprendre le projet d’une marque et lui proposer une référence. Les comptes, l’envoi et la commande n’en font pas partie.',
   'Les fiches couvrent 51 des 78 notes de parfum, et les règles du potentiel restent à valider avec Givaudan : le conseiller décide.',
 ];
