@@ -37,7 +37,8 @@ export function Page({
       <header className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line-strong pb-7">
         <div className="min-w-0">
           {label && <p className={smallLabel}>{label}</p>}
-          <h1 className="f-display mt-1 text-[44px] leading-[1.05] md:text-[60px]">
+          {/* Un accent sur une capitale (« À », « É ») monte au-dessus de sa ligne : le libellé lui laisse la place */}
+          <h1 className="f-display mt-2.5 text-[44px] leading-[1.05] md:text-[60px]">
             {title}
           </h1>
           {intro}

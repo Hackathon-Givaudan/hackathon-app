@@ -1,7 +1,7 @@
 /* L'aide : la marque pose une question, son guide répond avec une réponse validée, ou dit qu'elle ne peut pas.
    Une question fréquente se déplie sur place : sa réponse se lit sous elle, pas ailleurs dans la fenêtre. */
 import { useId, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Dialog } from '../shared/Dialog';
 import { answerTo, FAQ } from '../shared/faq';
 import { cn, primaryButton, smallLabel } from '../shared/ui';
@@ -62,12 +62,13 @@ export function HelpDialog({ guide, onClose }: Props) {
                 onClick={() => setOpened(open ? '' : entry.question)}
                 className="flex min-h-12 w-full items-center justify-between gap-4 py-2.5 text-left text-[16px] font-medium hover:text-accent-text"
               >
-                {entry.question}
-                <Plus
+                {/* Sur un téléphone, le point d'interrogation ne part pas seul à la ligne */}
+                <span className="text-balance">{entry.question}</span>
+                <ChevronDown
                   aria-hidden
                   className={cn(
                     'size-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none',
-                    open && 'rotate-45',
+                    open && 'rotate-180',
                   )}
                 />
               </button>
