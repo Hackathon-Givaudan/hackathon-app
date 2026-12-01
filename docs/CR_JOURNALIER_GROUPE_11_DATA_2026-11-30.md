@@ -47,7 +47,7 @@ La journée a porté sur trois chantiers : compléter les fiches des notes qui a
 
 ## 4. Travaux techniques du 30 novembre
 
-Sur les 22 pull requests fusionnées dans `develop` le 30 novembre, 12 relèvent du périmètre Data/IA :
+Sur les 22 pull requests fusionnées le 30 novembre (21 dans `develop`, et la livraison de `develop` vers `main`, [#146](https://github.com/Hackathon-Givaudan/hackathon-app/pull/146)), 12 relèvent du périmètre Data/IA :
 
 | Heure | PR                                                                   | Ticket                                                                 | Objet                                                           |
 | ----- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------- |
