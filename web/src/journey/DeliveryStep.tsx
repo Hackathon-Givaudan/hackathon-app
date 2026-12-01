@@ -75,10 +75,8 @@ export function DeliveryStep({
   const [phase, setPhase] = useState<Phase>('offer');
   const [ready, setReady] = useState([true, false, false, false]);
   const [slot, setSlot] = useState('');
-  /* La fiche de chaque note, pour dire sa famille et la décrire. Une note sans fiche s'affiche sans.
-     Pas d'étage ici : il dépend de la formule, et celle-ci n'est pas encore choisie.
-     Pour un parfum seulement : la route des fiches ne distingue pas les univers, et une fiche écrite
-     pour le parfum (« elle réveille la tête du parfum ») ne décrit pas un arôme. */
+  /* La fiche de chaque note, pour la décrire et, pour un parfum, dire sa famille. Une note sans fiche s'affiche sans.
+     Pas d'étage ici : il dépend de la formule, et celle-ci n'est pas encore choisie. */
   const [sheets, setSheets] = useState<Record<string, Material | null>>({});
   const vials = notes.length;
   const count = `${vials} ${vials > 1 ? 'fioles' : 'fiole'}`;
@@ -90,12 +88,11 @@ export function DeliveryStep({
   }, [phase]);
 
   useEffect(() => {
-    if (universe !== 'parfum') return;
     let current = true;
     void Promise.all(
       notes.map((note) =>
         api
-          .material(note.id)
+          .material(note.id, universe)
           .catch(() => null)
           .then((sheet) => [note.id, sheet] as const),
       ),

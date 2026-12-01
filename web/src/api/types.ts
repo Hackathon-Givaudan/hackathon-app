@@ -107,7 +107,8 @@ export type Api = {
   proposeFormula(briefId: number): Promise<Formula>;
   acceptFormula(briefId: number): Promise<Brief>;
   /* null quand la note n'a pas encore de fiche */
-  material(noteId: string): Promise<Material | null>;
+  /* La fiche d'une note pour un univers : null si elle n'est pas documentée pour lui */
+  material(noteId: string, universe: Universe): Promise<Material | null>;
   completeBrief(briefId: number, details: BriefDetails): Promise<Brief>;
   listBriefs(): Promise<Brief[]>;
   potential(briefId: number): Promise<Potential>;

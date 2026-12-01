@@ -492,6 +492,7 @@ export default function App() {
             )}
             {step === 'notes' && brief && (
               <TrayStep
+                universe={universe}
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 opinions={opinions}
@@ -535,6 +536,7 @@ export default function App() {
             )}
             {step === 'accepted' && formula && (
               <AcceptedStep
+                universe={universe}
                 formula={formula}
                 name={creationName.trim() || formula.name}
                 expert={expert}

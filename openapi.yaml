@@ -347,8 +347,9 @@ paths:
       operationId: getMaterial
       summary: Lire la fiche d'une matière
       description: |
-        La fiche d'une note du kit. Elle ne montre que ce qu'une source
-        confirme : un champ absent n'est pas documenté.
+        La fiche d'une note du kit, pour un univers. Elle ne montre que ce qu'une
+        source confirme : un champ absent n'est pas documenté. Une fiche écrite
+        pour le parfum seulement n'existe pas pour un arôme, et l'inverse.
       parameters:
         - name: noteId
           in: path
@@ -358,6 +359,13 @@ paths:
             type: string
             pattern: '^[a-z0-9-]{1,100}$'
           example: bergamote
+        - name: universe
+          in: query
+          required: true
+          description: L'univers du brief qui contient cette note
+          schema:
+            $ref: '#/components/schemas/Universe'
+          example: parfum
       responses:
         '200':
           description: La fiche
@@ -365,8 +373,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Material'
+        '400':
+          description: L'univers manque, ou n'est ni parfum ni arome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: 'Univers inconnu : parfum ou arome'
         '404':
-          description: Cette note n'a pas de fiche
+          description: Cette note n'a pas de fiche pour cet univers
           content:
             application/json:
               schema:
@@ -562,9 +578,10 @@ components:
           type: string
         family:
           type: string
+          description: La famille olfactive. Pour un parfum seulement.
         tier:
           type: string
-          description: Tête, Cœur ou Fond
+          description: Tête, Cœur ou Fond. Pour un parfum seulement.
         description:
           type: string
         material:
@@ -581,9 +598,10 @@ components:
           description: Le mode d'obtention
         hold:
           type: string
-          description: La tenue
+          description: La tenue. Pour un parfum seulement.
         pairsWith:
           type: array
+          description: Les matières du même univers avec lesquelles celle-ci s'accorde
           items:
             type: string
         vigilance:

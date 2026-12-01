@@ -734,6 +734,10 @@ test('a flavour brand reads flavour words, not perfume words', async ({
   await expect(
     page.getByRole('button', { name: /^Demander mon kit/ }),
   ).toBeVisible();
+  // Les fiches d'un arôme décrivent la note, sans famille olfactive : « fraise, famille florale » est un classement de parfumeur
+  const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  await expect(kit.getByRole('button').first()).toBeVisible();
+  await expect(kit.getByText(/^Famille /)).toHaveCount(0);
   await expect(page.getByText(/parfum|olfacti/i)).toHaveCount(0);
 });
 

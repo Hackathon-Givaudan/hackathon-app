@@ -2,7 +2,7 @@
    et elle confirme. Puis elle relit sa feuille de composition : les fioles gardées deviennent ses notes validées. */
 import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import type { Note, ReadingSource } from '../api';
+import type { Note, ReadingSource, Universe } from '../api';
 import {
   cn,
   errorText,
@@ -17,6 +17,7 @@ import { MaterialSheet } from './MaterialSheet';
 export type Opinion = 'love' | 'some' | 'no';
 
 type Props = {
+  universe: Universe;
   notes: Note[];
   opinions: Record<string, Opinion>;
   onOpinion: (noteId: string, opinion: Opinion) => void;
@@ -49,6 +50,7 @@ const VERDICT: Record<Opinion, string> = {
 };
 
 export function TrayStep({
+  universe,
   notes,
   opinions,
   onOpinion,
@@ -124,7 +126,7 @@ export function TrayStep({
             <p className="mt-1 text-[13px] text-muted">
               {SOURCE_LABELS[source]}
             </p>
-            <MaterialSheet note={current} />
+            <MaterialSheet note={current} universe={universe} />
             {heard && (
               <section aria-label="Reformulation" className="mt-5">
                 <p className={smallLabel}>

@@ -3,11 +3,12 @@
    Aucun échantillon ne part et aucune commande n'est passée : chaque passage simulé le dit. */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { Formula } from '../api';
+import type { Formula, Universe } from '../api';
 import { of } from '../shared/french';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 type Props = {
+  universe: Universe;
   formula: Formula;
   /* Le nom donné par la marque, sinon celui de la référence */
   name: string;
@@ -51,6 +52,7 @@ const pill =
   'min-h-12 rounded-full border border-line-strong px-4 text-[16px] hover:bg-soft';
 
 export function AcceptedStep({
+  universe,
   formula,
   name,
   expert,
@@ -75,7 +77,7 @@ export function AcceptedStep({
     void Promise.all(
       formula.notes.map(({ note }) =>
         api
-          .material(note.id)
+          .material(note.id, universe)
           .catch(() => null)
           .then((sheet) => [note.id, sheet?.origin ?? ''] as const),
       ),
@@ -83,7 +85,7 @@ export function AcceptedStep({
     return () => {
       current = false;
     };
-  }, [formula]);
+  }, [universe, formula]);
 
   function adjust(choice: string) {
     setOrdered(false);

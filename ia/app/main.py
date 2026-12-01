@@ -54,9 +54,9 @@ def formula(request: FormulaRequest) -> dict:
 
 
 @app.get("/materials/{note_id}")
-def material(note_id: str) -> dict:
-    """La fiche matière d'une note : seulement ce qui est documenté."""
-    sheet = find_material(note_id)
+def material(note_id: str, universe: Universe) -> dict:
+    """La fiche matière d'une note, pour un univers : seulement ce qui est documenté pour lui."""
+    sheet = find_material(note_id, universe)
     if not sheet:
         raise HTTPException(404, "Cette note n'a pas encore de fiche")
     return sheet

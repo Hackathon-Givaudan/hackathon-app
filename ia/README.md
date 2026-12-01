@@ -36,14 +36,14 @@ La documentation interactive des routes est sur <http://localhost:8000/docs>.
 
 ## Routes
 
-| Route                     | Entrée                                                          | Sortie                                                                |
-| ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GET /health`             |                                                                 | État et nombre de références                                          |
-| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason` ; et `source`             |
-| `POST /session/turn`      | `universe`, `said`, `heard`                                     | `reply`, `heard`, `done` ; et `source` dès que la marque a parlé      |
-| `POST /formula`           | `universe`, `wishes`, `noteIds`, `rejectedNoteIds` (facultatif) | Une formule au format `Formula` de `openapi.yaml`                     |
-| `GET /materials/{noteId}` |                                                                 | La fiche matière de la note, 404 si elle n'en a pas                   |
-| `POST /potential`         | Les champs du brief, tous facultatifs                           | Les 7 critères du potentiel, chacun avec sa raison, et une suggestion |
+| Route                     | Entrée                                                          | Sortie                                                                                                                         |
+| ------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health`             |                                                                 | État et nombre de références                                                                                                   |
+| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason` ; et `source`                                                                      |
+| `POST /session/turn`      | `universe`, `said`, `heard`                                     | `reply`, `heard`, `done` ; et `source` dès que la marque a parlé                                                               |
+| `POST /formula`           | `universe`, `wishes`, `noteIds`, `rejectedNoteIds` (facultatif) | Une formule au format `Formula` de `openapi.yaml`                                                                              |
+| `GET /materials/{noteId}` | `?universe=parfum` ou `arome`                                   | La fiche matière de la note pour cet univers, 404 si elle n'en a pas. Pour un arôme : ni famille olfactive, ni étage, ni tenue |
+| `POST /potential`         | Les champs du brief, tous facultatifs                           | Les 7 critères du potentiel, chacun avec sa raison, et une suggestion                                                          |
 
 `universe` vaut `parfum` ou `arome`. Une réponse 422 signifie que rien ne correspond.
 

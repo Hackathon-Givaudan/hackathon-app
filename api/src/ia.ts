@@ -212,11 +212,16 @@ export type Material = { noteId: string; name: string } & Record<
   unknown
 >;
 
-/* La fiche d'une note, ou null si la Data ne l'a pas documentée */
-export async function getMaterial(noteId: string): Promise<Material | null> {
+/* La fiche d'une note pour un univers, ou null si la Data ne l'a pas documentée pour lui */
+export async function getMaterial(
+  noteId: string,
+  universe: Universe,
+): Promise<Material | null> {
   let data: unknown;
   try {
-    data = await call(`/materials/${encodeURIComponent(noteId)}`);
+    data = await call(
+      `/materials/${encodeURIComponent(noteId)}?universe=${universe}`,
+    );
   } catch (error) {
     if (error instanceof IaError && error.status === 404) return null;
     throw error;

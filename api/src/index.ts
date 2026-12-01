@@ -139,7 +139,12 @@ app.get('/api/materials/:noteId', async (req, res) => {
   if (!/^[a-z0-9-]{1,100}$/.test(noteId)) {
     return fail(res, 404, 'Cette note n’a pas encore de fiche');
   }
-  const material = await getMaterial(noteId);
+  // Une fiche est écrite pour un univers : « fraise » n'a pas de famille olfactive pour un aromaticien
+  const universe = req.query.universe;
+  if (universe !== 'parfum' && universe !== 'arome') {
+    return fail(res, 400, 'Univers inconnu : parfum ou arome');
+  }
+  const material = await getMaterial(noteId, universe);
   if (!material) return fail(res, 404, 'Cette note n’a pas encore de fiche');
   res.json(material);
 });
