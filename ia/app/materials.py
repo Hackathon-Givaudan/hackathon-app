@@ -17,8 +17,15 @@ def note_id(name: str) -> str:
     return slug(re.sub(r"\s*\(.*?\)", "", name))
 
 
-# Une note de nos références qui porte un autre nom que sa fiche : c'est la même matière (data/axes_notes.csv)
-SAME_MATERIAL = {"coco": "noix-de-coco"}
+# Une note de nos références qui porte un autre nom que sa fiche : la Data les déclare « même matière »
+# dans data/axes_notes.csv. « menthe » y est aussi, vers la menthe poivrée : elle attend la confirmation
+# du Product, la menthe d'un arôme pouvant être la menthe verte.
+SAME_MATERIAL = {
+    "coco": "noix-de-coco",
+    "mousse": "mousse-de-chene",
+    "musc": "musc-blanc",
+    "sauge": "sauge-sclaree",
+}
 
 
 def confirmed(note: dict, field: str) -> bool:
