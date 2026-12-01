@@ -13,6 +13,8 @@ Règle reprise du moteur de l'équipe Data (branche `feature/data-ia-v3`, `propo
 7. **Si les deux accents sont identiques** (toutes les notes ont les mêmes axes), on le dit : une seule version est possible.
 8. **Une version n'existe que si la formule a une note qui la porte** (décision du Product du 30 novembre). Une note est franchement fraîche, ou franchement chaude, à partir de 3 sur 5. Sans note chaude, il n'y a pas de version B : la formule n'a que sa version A, et on le dit. De même, sans note fraîche, il n'y a que la version B. Sur les 20 références : 11 ont deux versions, 7 n'ont que la plus fraîche, 2 n'ont que la plus chaude.
 
+9. **Une note que la marque a écartée ne porte pas une version et n'est pas mise en avant** (décision du Product du 1er décembre, après le test utilisateur : une version cochée par défaut mettait en avant la note que le testeur venait d'écarter). L'accent se choisit parmi les autres notes de la formule. Si la note écartée était la seule à porter la version, cette version n'est plus proposée, et la phrase de l'autre dit pourquoi : « Sans la note que vous avez écartée (framboise), cette formule n'a pas de note fraîche ». Sans note écartée, rien ne change. Sur les 728 façons d'écarter une partie des notes d'une des 20 références : une note écartée était mise en avant dans 627 cas, elle ne l'est plus dans aucun ; une version disparaît dans 260 cas, et il n'en reste aucune dans 29.
+
 Exemple, `DEMO-F-012` (feuille de figuier, bergamote ; lait de figue ; cèdre, coco) :
 
 - version A, plus fraîche : accent **bergamote** (5) et **feuille de figuier** (4) ;

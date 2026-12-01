@@ -245,6 +245,50 @@ def test_no_version_puts_forward_a_note_that_is_not_what_it_says():
             assert AXES[slug(version["accent"][0])][axis] >= MARKED, (reference.name, version["id"])
 
 
+def test_a_version_never_puts_forward_a_note_the_brand_rejected():
+    # Décision du Product du 1er décembre, sur les 20 références et chacune de leurs notes écartée à son tour
+    for reference in REFERENCES["parfum"]:
+        for rejected in reference.notes:
+            for version in versions("parfum", reference, [slug(rejected)]):
+                assert rejected not in version["accent"], (reference.name, rejected)
+                axis = 0 if version["id"] == "A" else 1
+                assert AXES[slug(version["accent"][0])][axis] >= MARKED, (reference.name, rejected)
+
+
+def test_the_accent_moves_to_the_next_note_when_the_first_one_is_rejected():
+    reference = next(reference for reference in REFERENCES["parfum"] if reference.name == "Figuier")
+    fresher, warmer = versions("parfum", reference, ["bergamote"])
+    assert fresher["accent"] == ["feuille de figuier", "cèdre"]
+    assert warmer["accent"] == ["coco", "lait de figue"]
+
+
+def test_a_rejected_note_does_not_carry_a_version():
+    # Le cas du test utilisateur du 1er décembre : dans Cuir Satin, la framboise est la seule note fraîche.
+    # Écartée, il ne reste que la version plus chaude, et la phrase dit pourquoi
+    reference = next(reference for reference in REFERENCES["parfum"] if reference.name == "Cuir Satin")
+    assert [version["id"] for version in versions("parfum", reference)] == ["A", "B"]
+    found = versions("parfum", reference, ["framboise"])
+    assert [version["id"] for version in found] == ["B"]
+    assert found[0]["why"] == (
+        "Sans la note que vous avez écartée (framboise), cette formule n'a pas de note fraîche : "
+        "elle met en avant ambre et cuir."
+    )
+
+
+def test_the_formula_gives_its_rejected_notes_to_its_versions():
+    # La formule proposée contient deux notes écartées : l'avertissement les nomme, aucune version ne les met en avant
+    formula = propose_formula(
+        "parfum",
+        "",
+        ["sel-marin", "bergamote", "feuille-de-figuier", "lait-de-figue"],
+        rejected_note_ids=["algue", "menthe-aquatique"],
+        loved_note_ids=["sel-marin", "bergamote"],
+    )
+    assert formula["name"] == "Écume Saline"
+    assert "algue et menthe aquatique" in formula["warning"]
+    assert [version["accent"] for version in formula["versions"]] == [["bergamote", "bois flotté"]]
+
+
 def test_a_flavour_formula_has_no_versions():
     # Les axes fraîcheur et chaleur n'existent que pour les parfums
     reference = REFERENCES["arome"][0]

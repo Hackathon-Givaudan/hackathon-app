@@ -125,7 +125,7 @@ Ali a construit un moteur complet sur la branche `feature/data-ia-v3` (commit `1
 - `data/notes_atelier.json` : 81 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom. Le champ `usage` dit où sert la matière : `parfum`, `arome` ou `les_deux`. Les champs `naturel`, `vegan` et `durable` valent `null` quand aucune source ne les documente.
 - `data/criteres_potentiel.json` et `data/modele_brief.json` : les 7 critères de l'écran Business 05, les décisions possibles et les valeurs permises du brief. Les règles restent une hypothèse à valider avec Givaudan ; un seuil que Givaudan n'a pas donné se dit dans la raison du critère. Trois ajouts du 1er décembre au modèle de brief, après le test utilisateur : la Suisse dans les pays de vente, un volume en unités vendues que le conseiller convertit, et une précision libre.
 
-Pas encore repris : les deux versions d'une formule, les duels du profil et le « Pourquoi cette note ? ». L'import d'un brief n'est pas repris : le Product l'a écarté.
+Repris depuis : les deux versions d'une formule, dont la règle est dans `data/deux_versions.md`. Pas encore repris : les duels du profil et le « Pourquoi cette note ? ». L'import d'un brief n'est pas repris : le Product l'a écarté.
 
 ## Tester
 
