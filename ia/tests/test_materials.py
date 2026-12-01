@@ -56,6 +56,16 @@ def test_an_origin_the_source_does_not_confirm_is_not_shown():
 def test_a_reference_note_finds_its_sheet_under_another_name():
     # Nos références disent « coco », la fiche de la Data « Noix de coco » : c'est la même matière
     assert materials.find("coco")["name"] == "Noix de coco"
+    assert materials.find("musc")["name"] == "Musc blanc"
+    assert materials.find("mousse")["name"] == "Mousse de chêne"
+    assert materials.find("sauge")["name"] == "Sauge sclarée"
+
+
+def test_every_other_name_is_declared_by_the_data_team():
+    # On ne rapproche deux noms que si data/axes_notes.csv dit « même matière » pour cette note
+    declared = (DATA_DIR / "axes_notes.csv").read_text(encoding="utf-8").splitlines()
+    for other in materials.SAME_MATERIAL:
+        assert any(line.startswith(f"{other},") and "même matière" in line for line in declared), other
 
 
 def test_an_empty_field_is_left_out_rather_than_invented():
