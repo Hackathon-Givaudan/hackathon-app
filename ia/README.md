@@ -87,6 +87,16 @@ Le script lit `data/phrases_demo.json`, les phrases du scénario de démo écrit
 
 Ce que le cache ne couvre pas : une phrase tapée autrement, et un brief complété par le profil. La réponse porte alors `sans_modele`.
 
+Ce que le service lit dans les mots de la marque, avant et sans le modèle (`notes.py`, `session.py`) :
+
+- une étiquette écrite telle quelle, ou un mot de sa famille (« élégant » pour « élégance ») ;
+- pas ce que la marque refuse : dans « pas une bougie, un savon », « sans gourmandise », « ni trop sucré », le mot qui suit la négation n'est pas retenu, que ce soit par la règle ou par le modèle ;
+- pas le nom d'une maison : « Maison Vasseur » ne fait pas entendre « maison » ;
+- un mot courant pour un produit que le référentiel nomme autrement : « baume » donne « parfum solide » (`SYNONYMS`) ;
+- quand la marque répond à côté, le guide repose sa question avec d'autres mots et trois exemples du référentiel (`REPEATED`).
+
+Ce qu'il ne lit pas : une famille olfactive (« boisé », « floral »). Ce ne sont pas des étiquettes du référentiel.
+
 `source` dit d'où vient la lecture des mots de la marque (`ReadingSource` dans `openapi.yaml`) : `direct` quand le modèle vient de répondre, `sans_modele` quand il n'a rien dit d'exploitable et que seuls les mots écrits par la marque sont retenus. `cache` est réservé aux réponses calculées à l'avance.
 
 La formule est la référence qui contient le plus de notes validées ; à égalité, celle dont l'usage est cité dans les envies. Ses parts sont illustratives : entières, égales, de somme 100, tant que la banque ne donne pas de proportions. Dans une formule, `family` porte le niveau de la note (Tête, Cœur, Fond ; Dominante, Secondaires, Finale). L'explication signale toute note de `rejectedNoteIds` que la formule contient.

@@ -163,3 +163,72 @@ def test_a_word_that_is_already_a_label_brings_no_relative():
 )
 def test_a_false_friend_is_not_heard(said, false_friend):
     assert false_friend not in labels("arome", said) + labels("parfum", said)
+
+
+def said_ideas(universe: str, said: str) -> set[str]:
+    return {idea["label"] for idea in turn(universe, said)["heard"]}
+
+
+@pytest.mark.parametrize(
+    ("said", "refused", "kept"),
+    [
+        ("Pas une bougie, plutôt un savon pour un hôtel.", "bougie", "savon"),
+        ("Surtout pas de bougie : un diffuseur pour le salon.", "bougie", "diffuseur"),
+        ("Ni bougie ni savon, un parfum pour le soir.", "savon", "parfum"),
+        ("Un parfum sans gourmandise, pour la plage.", "gourmandise", "plage"),
+    ],
+)
+def test_what_the_brand_refuses_is_not_heard(said, refused, kept):
+    # Retour du test du 1er décembre : « pas une bougie » donnait « bougie »
+    assert refused not in said_ideas("parfum", said)
+    assert kept in said_ideas("parfum", said)
+
+
+def test_a_refusal_does_not_silence_the_same_word_said_plainly():
+    assert "bougie" in said_ideas("parfum", "Pas un savon : une bougie. Une bougie pour le salon.")
+    # « pas seulement » ne refuse rien
+    assert {"bougie", "diffuseur"} <= said_ideas("parfum", "Pas seulement une bougie, aussi un diffuseur.")
+
+
+def test_a_refused_word_is_not_brought_back_by_the_model(monkeypatch):
+    model_says(monkeypatch, ["bougie", "hôtel"])
+    assert said_ideas("parfum", "Pas une bougie, pour un hôtel.") == {"hôtel"}
+
+
+def test_a_flavour_brand_can_refuse_a_sensation():
+    assert "sucré" not in said_ideas("arome", "Une boisson pas trop sucrée, très fruitée.")
+    assert "fruité" in said_ideas("arome", "Une boisson pas trop sucrée, très fruitée.")
+
+
+def test_the_name_of_a_house_is_not_a_place():
+    # « Maison Vasseur » est un nom : la marque n'a pas parlé de sa maison
+    assert "maison" not in said_ideas("parfum", "Maison Vasseur lance un parfum pour le soir.")
+    assert "maison" in said_ideas("parfum", "Un parfum pour la maison, le soir.")
+    assert "jardin" in said_ideas("parfum", "Un parfum qui sent le jardin de ma grand-mère.")
+
+
+def test_a_balm_is_a_solid_perfume():
+    # Un mot courant pour un produit que le référentiel nomme autrement
+    assert "parfum solide" in said_ideas("parfum", "Un baume à glisser dans la poche.")
+    assert said_ideas("parfum", "Un baume parfumé.") == {"parfum solide"}
+
+
+def test_a_question_left_unanswered_is_asked_in_other_words():
+    first = turn("parfum", "On lance notre premier parfum solide, pour une marque née au bord de mer.")
+    assert "que doit-on ressentir" in first["reply"]
+    # La marque répond par un moment, pas par une émotion : le guide ne répète pas sa phrase mot pour mot
+    second = turn("parfum", "Surtout le soir, après la plage.", first["heard"])
+    assert second["done"] is False
+    assert "que doit-on ressentir" not in second["reply"]
+    assert "émotion" in second["reply"]
+    # Puis elle répond : la séance se termine comme avant
+    assert turn("parfum", "L'impression d'être en vacances, une vraie évasion.", second["heard"])["done"] is True
+
+
+def test_the_other_words_only_name_ideas_of_the_referential():
+    # Les exemples donnés dans la question reformulée sont des étiquettes que le guide sait entendre
+    for universe, questions in session.REPEATED.items():
+        for kind, question in questions.items():
+            examples = [word.strip(" ?.") for word in question.split(":")[1].split(",")]
+            for example in examples:
+                assert session.KINDS[universe].get(example) in (kind, "sensation" if kind == "emotion" else kind), example
