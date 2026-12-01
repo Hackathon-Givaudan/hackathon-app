@@ -650,6 +650,10 @@ export default function App() {
                 expert={expert}
                 guide={guide}
                 briefId={brief?.id}
+                kept={brief?.validatedNotes ?? []}
+                rejected={Object.keys(opinions).filter(
+                  (id) => opinions[id] === 'no',
+                )}
                 version={
                   // Une version unique n'a pas de nom à afficher : il n'y a pas d'autre version en face
                   (formula.versions?.length ?? 0) > 1

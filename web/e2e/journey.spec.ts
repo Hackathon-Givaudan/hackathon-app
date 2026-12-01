@@ -929,6 +929,41 @@ test('a formula that holds a rejected note says so before it explains itself', a
   );
 });
 
+test('the follow-up says which material was rejected and which kept note is missing', async ({
+  page,
+}) => {
+  // Test utilisateur du 1er décembre : la note écartée restait listée comme les autres
+  await reachDemoTray(page);
+  // Trois notes aimées sont dans Écume Saline, qui contient aussi la menthe aquatique, écartée
+  await keepOnly(page, [
+    'sel marin',
+    'bergamote',
+    'algue',
+    'feuille de figuier',
+  ]);
+  await compose(page).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Écume Saline',
+  );
+  await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
+
+  const materials = page
+    .getByRole('list')
+    .filter({ hasText: 'Écartée de votre kit' });
+  await expect(
+    materials.getByRole('listitem').filter({ hasText: 'menthe aquatique' }),
+  ).toContainText('Écartée de votre kit : votre parfumeur la retirera.');
+  await expect(
+    materials.getByRole('listitem').filter({ hasText: 'Sel marin' }),
+  ).not.toContainText('Écartée');
+  // La feuille de figuier, gardée, n'est pas dans Écume Saline : l'écran le dit, et dit pourquoi
+  await expect(
+    page.getByText(
+      'Une note que vous avez gardée n’est pas dans cette formule : feuille de figuier.',
+    ),
+  ).toBeVisible();
+});
+
 test('a formula without a warm note does not promise two versions', async ({
   page,
 }) => {

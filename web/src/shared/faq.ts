@@ -21,9 +21,25 @@ export const FAQ: Entry[] = [
   },
   {
     question: 'Combien cela coûte-t-il ?',
-    words: ['prix', 'cout', 'coute', 'tarif', 'payer'],
+    words: [
+      'prix',
+      'cout',
+      'tarif',
+      'payer',
+      'combien',
+      'cher',
+      'budget',
+      'devis',
+      'montant',
+    ],
     answer:
       'Le prix se fixe au kilo et dépend de votre projet. Votre conseiller Givaudan vous l’indique après le contrôle réglementaire de votre formule.',
+  },
+  {
+    question: 'Y a-t-il un minimum de commande ?',
+    words: ['minimum', 'minimal', 'commande', 'quantite'],
+    answer:
+      'Le minimum de commande n’est pas encore fixé. Votre conseiller Givaudan vous l’indique avec le devis.',
   },
   {
     question: 'Puis-je changer d’avis sur ma formule ?',
@@ -61,12 +77,19 @@ const words = (text: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 
+/* Un mot attendu est dit s'il est dans la question, ou si un mot de la question commence par lui :
+   « cout » vaut pour « coûte », « coûter » et « coûtera ». Trois lettres ne suffisent pas à faire une famille. */
+const said = (asked: string[], word: string) =>
+  asked.some(
+    (typed) => typed === word || (word.length >= 4 && typed.startsWith(word)),
+  );
+
 /* La réponse validée dont le plus de mots figurent dans la question, ou le refus */
 export function answerTo(question: string): string {
   const asked = words(question);
   const scored = FAQ.map((entry) => ({
     entry,
-    score: entry.words.filter((word) => asked.includes(word)).length,
+    score: entry.words.filter((word) => said(asked, word)).length,
   })).sort((a, b) => b.score - a.score);
   return scored[0].score > 0 ? scored[0].entry.answer : REFUSAL;
 }
