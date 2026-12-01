@@ -2,7 +2,7 @@ note_id,note,fraicheur,chaleur,source
 aldehydes,aldéhydes,4,1,"estimation : pétillant, savonneux"
 algue,algue,3,1,fiche algue
 amande,amande,1,3,fiche amande
-ambre,ambre,0,5,estimation : accord ambré : résines et vanille
+ambre,ambre,0,5,fiche ambre
 ambre-gris,ambre gris,1,3,fiche ambre_gris
 ambrette,ambrette,1,2,fiche ambrette
 ananas,ananas,3,2,fiche ananas
@@ -24,10 +24,10 @@ citron,citron,5,0,fiche citron
 citron-vert,citron vert,5,0,fiche citron_vert
 coco,coco,1,3,"fiche noix_coco (Noix de coco), même matière"
 coton,coton,3,1,"estimation : propre, doux"
-cuir,cuir,0,4,"estimation : animal, fumé"
+cuir,cuir,0,4,fiche cuir
 cuir-doux,cuir doux,1,3,estimation : cuir adouci
 elemi,élémi,4,1,estimation : résine citronnée
-epices-douces,épices douces,0,4,"estimation : cannelle, muscade"
+epices-douces,épices douces,0,4,fiche epices_douces
 feuille-de-figuier,feuille de figuier,4,1,fiche feuille_de_figuier
 feuille-verte,feuille verte,5,0,"estimation : vert, coupé"
 feve-tonka,fève tonka,0,4,fiche tonka
