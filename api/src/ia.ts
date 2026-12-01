@@ -8,6 +8,8 @@ export type Note = {
   label: string;
   family: string;
   reason?: string;
+  /* Sur une note validée : la marque a dit qu'elle l'aimait */
+  loved?: boolean;
 };
 
 /* D'où vient la lecture des mots de la marque : le modèle en direct, sa réponse calculée à l'avance, ou aucun modèle */
@@ -137,12 +139,14 @@ export async function proposeFormula(
   wishes: string,
   noteIds: string[],
   rejectedNoteIds: string[],
+  lovedNoteIds: string[],
 ): Promise<Formula> {
   const data = await call('/formula', {
     universe,
     wishes,
     noteIds,
     rejectedNoteIds,
+    lovedNoteIds,
   });
   if (!isFormula(data)) throw new IaError(502, UNAVAILABLE);
   return data;

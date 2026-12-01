@@ -30,27 +30,34 @@ def kept_in(reference: Reference, note_ids: list[str]) -> list[str]:
     return [label for label in reference.notes if slug(label) in note_ids]
 
 
-def ranked(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str]) -> list[Reference]:
+def ranked(
+    universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str], loved_note_ids: list[str]
+) -> list[Reference]:
     """Les références qui contiennent une note validée, la plus proche d'abord.
 
     Une référence sans aucune note écartée passe devant : la marque ne doit pas retrouver ce qu'elle a refusé.
-    Ensuite, celle qui contient le plus de notes validées. À égalité, celle dont l'usage est demandé.
+    Ensuite, celle qui contient le plus de notes validées, une note aimée comptant double d'une note
+    gardée « un peu ». À égalité, celle qui a le plus de notes aimées, puis celle dont l'usage est demandé.
     """
 
-    def rank(reference: Reference) -> tuple[bool, int, int]:
+    def rank(reference: Reference) -> tuple[bool, int, int, int]:
+        loved = len(kept_in(reference, loved_note_ids))
         return (
             not kept_in(reference, rejected_note_ids),
-            len(kept_in(reference, note_ids)),
+            len(kept_in(reference, note_ids)) + loved,
+            loved,
             sum(mentions(wishes, use) for use in reference.uses),
         )
 
     return sorted((ref for ref in REFERENCES[universe] if kept_in(ref, note_ids)), key=rank, reverse=True)
 
 
-def nearby(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str]) -> list[dict]:
+def nearby(
+    universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str], loved_note_ids: list[str]
+) -> list[dict]:
     """Jusqu'à trois références proches, la proposée en premier, dans l'ordre de `ranked`.
     Après la proposée, une référence qui contient une note écartée n'est pas montrée."""
-    found = ranked(universe, wishes, note_ids, rejected_note_ids)
+    found = ranked(universe, wishes, note_ids, rejected_note_ids, loved_note_ids)
     shown = [ref for place, ref in enumerate(found) if place == 0 or not kept_in(ref, rejected_note_ids)]
     return [
         {
@@ -113,7 +120,25 @@ def versions(universe: str, reference: Reference) -> list[dict]:
 EXPERTS = {"parfum": "parfumeur", "arome": "aromaticien"}
 
 
-def explain(universe: str, reference: Reference, note_ids: list[str], rejected_note_ids: list[str], passed: bool) -> str:
+def contained(reference: Reference, note_ids: list[str], loved_note_ids: list[str]) -> str:
+    """Les notes validées que la référence contient. Si la marque en aime certaines et d'autres « un peu »,
+    la phrase le dit : « A, que vous aimez, et B, que vous aimez un peu »."""
+    kept = kept_in(reference, note_ids)
+    loved = [label for label in kept if slug(label) in loved_note_ids]
+    liked = [label for label in kept if label not in loved]
+    if not loved or not liked:
+        return listed(kept)
+    return f"{listed(loved)}, que vous aimez, et {listed(liked)}, que vous aimez un peu"
+
+
+def explain(
+    universe: str,
+    reference: Reference,
+    note_ids: list[str],
+    rejected_note_ids: list[str],
+    loved_note_ids: list[str],
+    passed: bool,
+) -> str:
     """La phrase du code : les notes validées retrouvées, et ce que les notes écartées ont changé au choix.
 
     `passed` : une référence a été passée parce qu'elle contenait une note écartée. La phrase le dit, pour que
@@ -121,7 +146,7 @@ def explain(universe: str, reference: Reference, note_ids: list[str], rejected_n
     contenaient : la phrase commence par là.
     """
     rejected = kept_in(reference, rejected_note_ids)
-    contains = f"elle contient {listed(kept_in(reference, note_ids))} (famille {reference.family})"
+    contains = f"elle contient {contained(reference, note_ids, loved_note_ids)} (famille {reference.family})"
     if rejected:
         return (
             "Toutes nos références qui contiennent vos notes contiennent aussi une note que vous avez écartée. "
@@ -150,10 +175,13 @@ def propose_formula(
     note_ids: list[str],
     rejected_note_ids: list[str] | None = None,
     write: Writer | None = None,
+    loved_note_ids: list[str] | None = None,
 ) -> dict | None:
     """Geste 3 : la formule au format Formula de openapi.yaml, ou None si aucune référence ne contient ces notes."""
     rejected_note_ids = rejected_note_ids or []
-    found = ranked(universe, wishes, note_ids, rejected_note_ids)
+    # Une note aimée est d'abord une note gardée : une préférence pour une note retirée ne compte pas
+    loved_note_ids = [note for note in loved_note_ids or [] if note in note_ids]
+    found = ranked(universe, wishes, note_ids, rejected_note_ids, loved_note_ids)
     if not found:
         return None
     reference = found[0]
@@ -168,9 +196,9 @@ def propose_formula(
             {"note": {"id": slug(label), "label": label, "family": tier}, "share": share}
             for (tier, label), share in zip(labels, shares(len(labels)))
         ],
-        "explanation": explain(universe, reference, note_ids, rejected_note_ids, passed),
+        "explanation": explain(universe, reference, note_ids, rejected_note_ids, loved_note_ids, passed),
         "source": reference.source,
-        "nearby": nearby(universe, wishes, note_ids, rejected_note_ids),
+        "nearby": nearby(universe, wishes, note_ids, rejected_note_ids, loved_note_ids),
         "versions": versions(universe, reference),
     }
     written = write(formula) if write else None

@@ -167,7 +167,11 @@ export default function App() {
 
   const validateNotes = () =>
     run(async () => {
-      const updated = await api.validateNotes(brief!.id, keptIds);
+      const updated = await api.validateNotes(
+        brief!.id,
+        keptIds,
+        keptIds.filter((id) => opinions[id] === 'love'),
+      );
       setBrief(updated);
       setFormula(await api.proposeFormula(updated.id));
       setStep('formula');

@@ -224,11 +224,17 @@ app.put('/api/briefs/:briefId/notes', async (req, res) => {
   if (unknown !== undefined) {
     return fail(res, 400, `Note inconnue : ${unknown}`);
   }
+  // Les notes aimées, parmi celles gardées : « Je l'aime » pèse plus que « Un peu » dans le choix de la formule
+  const loved: unknown[] =
+    isRecord(body) && Array.isArray(body.lovedNoteIds) ? body.lovedNoteIds : [];
+  if (!loved.every((id) => typeof id === 'string' && noteIds.includes(id))) {
+    return fail(res, 400, 'Une note aimée doit être une note gardée');
+  }
 
   // Changer les notes rend caduque une formule déjà proposée
-  const validated = brief.proposed_notes.filter((note) =>
-    noteIds.includes(note.id),
-  );
+  const validated = brief.proposed_notes
+    .filter((note) => noteIds.includes(note.id))
+    .map((note) => (loved.includes(note.id) ? { ...note, loved: true } : note));
   const { rows } = await db.query<BriefRow>(
     `UPDATE briefs
      SET validated_notes = $1::jsonb, status = 'notes_validated', formula = NULL
@@ -257,6 +263,7 @@ app.post('/api/briefs/:briefId/formula', async (req, res) => {
     brief.proposed_notes
       .map((note) => note.id)
       .filter((id) => !keptIds.includes(id)),
+    brief.validated_notes.filter((note) => note.loved).map((note) => note.id),
   );
   await db.query(
     `UPDATE briefs SET formula = $1::jsonb, status = 'formula_proposed'

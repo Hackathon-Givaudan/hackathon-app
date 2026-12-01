@@ -28,6 +28,7 @@ class FormulaRequest(BaseModel):
     wishes: str = Field(min_length=3, max_length=2000)
     noteIds: list[str] = Field(min_length=1)
     rejectedNoteIds: list[str] = []
+    lovedNoteIds: list[str] = []
 
 
 @app.get("/health")
@@ -47,7 +48,13 @@ def notes(request: NotesRequest) -> dict:
 @app.post("/formula")
 def formula(request: FormulaRequest) -> dict:
     """Des notes validées à la référence la plus proche de la banque, expliquée."""
-    found = propose_formula(request.universe, request.wishes, request.noteIds, request.rejectedNoteIds)
+    found = propose_formula(
+        request.universe,
+        request.wishes,
+        request.noteIds,
+        request.rejectedNoteIds,
+        loved_note_ids=request.lovedNoteIds,
+    )
     if not found:
         raise HTTPException(422, "Aucune référence ne contient ces notes")
     return found

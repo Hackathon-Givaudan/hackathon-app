@@ -203,3 +203,30 @@ def test_a_flavour_formula_has_no_versions():
     reference = REFERENCES["arome"][0]
     formula = propose_formula("arome", "", [slug(label) for label in reference.notes])
     assert formula["versions"] == []
+
+
+def test_a_loved_note_weighs_more_than_one_liked_a_little():
+    # Retour du test du 1er décembre : « Je l'aime » et « Un peu » donnaient le même résultat
+    kept = ["sel-marin", "feuille-de-figuier"]
+    # Écume Saline et Figuier contiennent chacune une des deux notes : la banque les départageait par son ordre
+    assert propose_formula("parfum", "Produit : bougie.", kept)["name"] == "Écume Saline"
+    loved = propose_formula("parfum", "Produit : bougie.", kept, loved_note_ids=["feuille-de-figuier"])
+    assert loved["name"] == "Figuier"
+
+
+def test_the_explanation_tells_loved_notes_from_the_others():
+    formula = propose_formula(
+        "parfum", "Produit : bougie.", ["feuille-de-figuier", "bergamote"], loved_note_ids=["feuille-de-figuier"]
+    )
+    assert "elle contient feuille de figuier, que vous aimez, et bergamote, que vous aimez un peu" in formula["explanation"]
+    # Quand toutes les notes gardées sont aimées, la phrase ne change pas
+    same = propose_formula(
+        "parfum", "Produit : bougie.", ["feuille-de-figuier", "bergamote"], loved_note_ids=["feuille-de-figuier", "bergamote"]
+    )
+    assert "elle contient feuille de figuier et bergamote (famille Verte)" in same["explanation"]
+
+
+def test_the_route_takes_the_loved_notes():
+    body = {"universe": "parfum", "wishes": "Produit : bougie.", "noteIds": ["sel-marin", "feuille-de-figuier"]}
+    assert client.post("/formula", json=body).json()["name"] == "Écume Saline"
+    assert client.post("/formula", json={**body, "lovedNoteIds": ["feuille-de-figuier"]}).json()["name"] == "Figuier"

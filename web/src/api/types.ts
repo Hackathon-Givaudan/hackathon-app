@@ -16,6 +16,8 @@ export type Note = {
   label: string;
   family: string;
   reason?: string;
+  /* Sur une note validée : la marque a dit « Je l'aime », pas « Un peu » */
+  loved?: boolean;
 };
 
 export type Brief = {
@@ -103,10 +105,14 @@ export type Material = {
 export type Api = {
   sessionTurn(universe: Universe, said: string, heard: Idea[]): Promise<Turn>;
   createBrief(universe: Universe, wishes: string): Promise<Brief>;
-  validateNotes(briefId: number, noteIds: string[]): Promise<Brief>;
+  /* Les notes gardées, et parmi elles celles que la marque aime */
+  validateNotes(
+    briefId: number,
+    noteIds: string[],
+    lovedNoteIds: string[],
+  ): Promise<Brief>;
   proposeFormula(briefId: number): Promise<Formula>;
   acceptFormula(briefId: number): Promise<Brief>;
-  /* null quand la note n'a pas encore de fiche */
   /* La fiche d'une note pour un univers : null si elle n'est pas documentée pour lui */
   material(noteId: string, universe: Universe): Promise<Material | null>;
   completeBrief(briefId: number, details: BriefDetails): Promise<Brief>;

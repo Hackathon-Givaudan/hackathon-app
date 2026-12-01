@@ -267,7 +267,9 @@ paths:
       summary: 'Geste 2 : valider les notes'
       description: |
         La marque garde les notes qui traduisent ses envies et retire les autres.
-        Les identifiants doivent exister dans le référentiel.
+        Les identifiants doivent exister dans le référentiel. Parmi les notes
+        gardées, elle peut dire lesquelles elle aime : la formule proposée ensuite
+        en tient compte.
       parameters:
         - $ref: '#/components/parameters/BriefId'
       requestBody:
@@ -283,8 +285,16 @@ paths:
                   minItems: 1
                   items:
                     type: string
+                lovedNoteIds:
+                  type: array
+                  description: |
+                    Les notes gardées que la marque aime, par opposition à celles
+                    qu'elle garde « un peu ». Chacune doit figurer dans `noteIds`.
+                  items:
+                    type: string
             example:
               noteIds: [iris, cedre]
+              lovedNoteIds: [iris]
       responses:
         '200':
           description: Notes validées
@@ -463,6 +473,11 @@ components:
         reason:
           type: string
           description: Pourquoi cette note traduit les envies de la marque
+        loved:
+          type: boolean
+          description: |
+            Sur une note validée : la marque a dit qu'elle l'aimait. Absent si
+            elle la garde « un peu ».
     Brief:
       type: object
       required:

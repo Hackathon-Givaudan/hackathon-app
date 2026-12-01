@@ -44,8 +44,8 @@ const CHOICES: [Opinion, string][] = [
   ['no', 'Pas pour moi'],
 ];
 const VERDICT: Record<Opinion, string> = {
-  love: 'Gardée',
-  some: 'Gardée',
+  love: 'Aimée',
+  some: 'Gardée, un peu',
   no: 'Écartée',
 };
 
