@@ -4,7 +4,7 @@
 
 export type Reaction = {
   opinion: 'love' | 'some' | 'no';
-  /* Ce que la fiole rappelle à la marque, si elle l'a écrit */
+  /* Ce que la fiole rappelle à la marque. Vide : elle a dit que la fiole lui rappelait quelque chose, sans l'écrire */
   memo?: string;
   /* La marque ne savait pas : elle a répondu à « elle éclaire, ou elle alourdit ? » */
   unsure?: boolean;
@@ -22,6 +22,8 @@ export function reformulate(label: string, reaction: Reaction): string {
       : `${note} : vous hésitiez, mais cette note éclaire votre création. ${KEPT}`;
   }
   if (memo) return `${note} : cette note vous rappelle « ${memo} ». ${KEPT}`;
+  if (reaction.memo !== undefined)
+    return `${note} : cette note vous rappelle quelque chose. ${KEPT}`;
   if (reaction.opinion === 'no')
     return `${note} : cette note n’est pas pour vous. ${LEFT}`;
   return reaction.opinion === 'some'
