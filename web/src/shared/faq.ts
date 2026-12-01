@@ -23,7 +23,7 @@ export const FAQ: Entry[] = [
     question: 'Combien cela coûte-t-il ?',
     words: ['prix', 'cout', 'coute', 'tarif', 'payer'],
     answer:
-      'Le prix dépend de votre projet. Votre conseiller Givaudan vous l’indique.',
+      'Le prix se fixe au kilo et dépend de votre projet. Votre conseiller Givaudan vous l’indique après le contrôle réglementaire de votre formule.',
   },
   {
     question: 'Puis-je changer d’avis sur ma formule ?',
@@ -36,6 +36,19 @@ export const FAQ: Entry[] = [
     words: ['note', 'notes', 'tete', 'coeur', 'fond'],
     answer:
       'Une note est une odeur ou une saveur qui compose votre création. La tête se sent d’abord, le cœur s’installe, le fond reste.',
+  },
+  {
+    question: 'Comment joindre mon conseiller ?',
+    words: [
+      'joindre',
+      'contacter',
+      'contact',
+      'conseiller',
+      'karim',
+      'appeler',
+    ],
+    answer:
+      'Dans le vrai service, votre conseiller Givaudan vous écrit par e-mail à chaque étape, et vous lui répondez. Dans ce prototype, il n’est pas joignable : Karim est un personnage de démonstration.',
   },
 ];
 

@@ -267,7 +267,9 @@ paths:
       summary: 'Geste 2 : valider les notes'
       description: |
         La marque garde les notes qui traduisent ses envies et retire les autres.
-        Les identifiants doivent exister dans le référentiel.
+        Les identifiants doivent exister dans le référentiel. Parmi les notes
+        gardées, elle peut dire lesquelles elle aime : la formule proposée ensuite
+        en tient compte.
       parameters:
         - $ref: '#/components/parameters/BriefId'
       requestBody:
@@ -283,8 +285,16 @@ paths:
                   minItems: 1
                   items:
                     type: string
+                lovedNoteIds:
+                  type: array
+                  description: |
+                    Les notes gardées que la marque aime, par opposition à celles
+                    qu'elle garde « un peu ». Chacune doit figurer dans `noteIds`.
+                  items:
+                    type: string
             example:
               noteIds: [iris, cedre]
+              lovedNoteIds: [iris]
       responses:
         '200':
           description: Notes validées
@@ -304,8 +314,10 @@ paths:
       operationId: proposeFormula
       summary: 'Geste 3 : recevoir une formule'
       description: |
-        L'API propose la formule de la banque la plus proche des notes validées,
-        avec une explication. Rappeler la route renvoie la même formule.
+        L'API propose la formule de la banque la plus proche des notes validées, une note aimée
+        comptant double. Si elle contient une note écartée, `warning` le dit : une formule sans
+        note écartée ne passe devant que si la marque n'y perd aucune note aimée.
+        Rappeler la route renvoie la même formule.
       parameters:
         - $ref: '#/components/parameters/BriefId'
       responses:
@@ -346,8 +358,9 @@ paths:
       operationId: getMaterial
       summary: Lire la fiche d'une matière
       description: |
-        La fiche d'une note du kit. Elle ne montre que ce qu'une source
-        confirme : un champ absent n'est pas documenté.
+        La fiche d'une note du kit, pour un univers. Elle ne montre que ce qu'une
+        source confirme : un champ absent n'est pas documenté. Une fiche écrite
+        pour le parfum seulement n'existe pas pour un arôme, et l'inverse.
       parameters:
         - name: noteId
           in: path
@@ -357,6 +370,13 @@ paths:
             type: string
             pattern: '^[a-z0-9-]{1,100}$'
           example: bergamote
+        - name: universe
+          in: query
+          required: true
+          description: L'univers du brief qui contient cette note
+          schema:
+            $ref: '#/components/schemas/Universe'
+          example: parfum
       responses:
         '200':
           description: La fiche
@@ -364,8 +384,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Material'
+        '400':
+          description: L'univers manque, ou n'est ni parfum ni arome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: 'Univers inconnu : parfum ou arome'
         '404':
-          description: Cette note n'a pas de fiche
+          description: Cette note n'a pas de fiche pour cet univers
           content:
             application/json:
               schema:
@@ -446,6 +474,11 @@ components:
         reason:
           type: string
           description: Pourquoi cette note traduit les envies de la marque
+        loved:
+          type: boolean
+          description: |
+            Sur une note validée : la marque a dit qu'elle l'aimait. Absent si
+            elle la garde « un peu ».
     Brief:
       type: object
       required:
@@ -510,6 +543,12 @@ components:
           type: number
           minimum: 0
           description: Volume annuel, en kilos
+        annualUnits:
+          type: number
+          minimum: 0
+          description: |
+            Volume annuel en unités vendues, pour une marque qui ne compte pas
+            en kilos. Le conseiller fait la conversion : le service n'en fait pas.
         projectType:
           type: string
           enum: [creation, reformulation, extension_gamme]
@@ -521,7 +560,8 @@ components:
           uniqueItems: true
           items:
             type: string
-            enum: [france, union_europeenne, royaume_uni, etats_unis, asie]
+            enum:
+              [france, union_europeenne, royaume_uni, etats_unis, suisse, asie]
         positioning:
           type: string
           enum: [accessible, premium, luxe]
@@ -546,6 +586,11 @@ components:
           items:
             type: string
             enum: [delai_court, reglementation, cout_matieres]
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Une précision libre pour le conseiller. Elle n'entre dans aucun calcul.
     Adjustment:
       type: string
       enum: [plus_de_fraicheur, plus_de_tenue, plus_doux, parfait]
@@ -561,9 +606,10 @@ components:
           type: string
         family:
           type: string
+          description: La famille olfactive. Pour un parfum seulement.
         tier:
           type: string
-          description: Tête, Cœur ou Fond
+          description: Tête, Cœur ou Fond. Pour un parfum seulement.
         description:
           type: string
         material:
@@ -580,9 +626,10 @@ components:
           description: Le mode d'obtention
         hold:
           type: string
-          description: La tenue
+          description: La tenue. Pour un parfum seulement.
         pairsWith:
           type: array
+          description: Les matières du même univers avec lesquelles celle-ci s'accorde
           items:
             type: string
         vigilance:
@@ -650,6 +697,11 @@ components:
         explanation:
           type: string
           description: Lien entre la formule et les notes validées, en une ou deux phrases
+        warning:
+          type: string
+          description: |
+            Présent quand la formule contient une note que la marque a écartée : il les nomme,
+            et se lit avant l'explication.
         source:
           type: string
           description: Origine de la formule, ou « exemple construit »

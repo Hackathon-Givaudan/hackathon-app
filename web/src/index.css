@@ -57,3 +57,59 @@ body {
 .tnum {
   font-variant-numeric: tabular-nums;
 }
+
+/* Sur la scène : un mot que le guide vient d'écrire dans son carnet arrive doucement, et la roue du profil
+   glisse vers sa nouvelle forme à chaque réponse */
+@keyframes written {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.written {
+  animation: written 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.wheel-leans {
+  transition: d 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .written {
+    animation: none;
+  }
+  .wheel-leans {
+    transition: none;
+  }
+}
+
+/* Le menu de l'en-tête se déplie d'un geste court */
+@keyframes menu-opens {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.menu-opens {
+  animation: menu-opens 0.18s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-opens {
+    animation: none;
+  }
+}
+
+/* L'orgue de l'accueil : les fioles se posent une à une sur leurs étagères, de gauche à droite */
+@keyframes vial-settles {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.vial {
+  animation: vial-settles 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 55ms + 150ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vial {
+    animation: none;
+  }
+}

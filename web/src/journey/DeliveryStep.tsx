@@ -1,16 +1,19 @@
 /* Entre l'atelier en ligne et les fioles en main : écrans 07, 07b, 08 et 08b de la maquette finale.
    La marque lit les notes de son kit et pourquoi chacune, le demande, Karim valide, le kit voyage, puis elle se prépare.
    Rien n'est envoyé pour de vrai : chaque passage simulé est un bouton « Démo ». */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { api } from '../api';
+import { noteColor } from '../bottle/colors';
 import type { Material, Note, ReadingSource, Universe } from '../api';
 import { SOURCE_LABELS } from '../shared/source';
+import { firstName, type Visitor } from './WelcomeStep';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 type Phase = 'offer' | 'validation' | 'shipping' | 'back';
 type Props = {
   universe: Universe;
+  visitor: Visitor;
   /* Les notes du kit, dans l'ordre des fioles */
   notes: Note[];
   /* D'où vient la lecture du brief qui a donné ces notes */
@@ -63,6 +66,7 @@ function Timeline({ stages, done }: { stages: string[][]; done: number }) {
 
 export function DeliveryStep({
   universe,
+  visitor,
   notes,
   source,
   guide,
@@ -75,22 +79,24 @@ export function DeliveryStep({
   const [phase, setPhase] = useState<Phase>('offer');
   const [ready, setReady] = useState([true, false, false, false]);
   const [slot, setSlot] = useState('');
-  /* La fiche de chaque note, pour dire sa famille et la décrire. Une note sans fiche s'affiche sans.
-     Pas d'étage ici : il dépend de la formule, et celle-ci n'est pas encore choisie.
-     Pour un parfum seulement : la route des fiches ne distingue pas les univers, et une fiche écrite
-     pour le parfum (« elle réveille la tête du parfum ») ne décrit pas un arôme. */
+  /* La fiche de chaque note, pour la décrire et, pour un parfum, dire sa famille. Une note sans fiche s'affiche sans.
+     Pas d'étage ici : il dépend de la formule, et celle-ci n'est pas encore choisie. */
   const [sheets, setSheets] = useState<Record<string, Material | null>>({});
   const vials = notes.length;
   const count = `${vials} ${vials > 1 ? 'fioles' : 'fiole'}`;
   const kit = `Kit découverte · ${count}`;
 
+  /* Demande, validation, livraison, retour : chaque écran s'ouvre en haut, comme les étapes du parcours */
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [phase]);
+
   useEffect(() => {
-    if (universe !== 'parfum') return;
     let current = true;
     void Promise.all(
       notes.map((note) =>
         api
-          .material(note.id)
+          .material(note.id, universe)
           .catch(() => null)
           .then((sheet) => [note.id, sheet] as const),
       ),
@@ -132,8 +138,14 @@ export function DeliveryStep({
                     open && 'bg-selected',
                   )}
                 >
-                  <span className="pt-1 text-[13px] font-semibold text-accent-text">
+                  <span className="flex flex-col items-center gap-1.5 pt-1 text-[13px] font-semibold text-accent-text">
                     {index + 1}
+                    {/* La couleur de sa fiole dans le kit, pour relier la liste à la scène */}
+                    <span
+                      aria-hidden
+                      className="block size-2.5 rounded-full"
+                      style={{ background: noteColor(note.label) }}
+                    />
                   </span>
                   <span>
                     <span className="block text-[20px] font-semibold leading-tight first-letter:uppercase">
@@ -227,7 +239,11 @@ export function DeliveryStep({
           <dt className="text-muted">Réponse de Karim</dt>
           <dd>Par e-mail, dès qu’il a validé</dd>
           <dt className="text-muted">Adresse</dt>
-          <dd>Atelier Maison Lumen, Biarritz</dd>
+          <dd>
+            {visitor.brand.trim()
+              ? `L’atelier de ${visitor.brand.trim()}`
+              : 'Votre atelier'}
+          </dd>
         </dl>
         <p className="mt-4 max-w-[56ch] text-[16px]">
           Karim vérifie votre brief, le contenu du kit et son coût. Vous recevez
@@ -309,7 +325,9 @@ export function DeliveryStep({
 
   return (
     <div className="mt-auto pb-6 pt-10">
-      <p className={smallLabel}>Bon retour, Léa</p>
+      <p className={smallLabel}>
+        Bon retour{firstName(visitor) && `, ${firstName(visitor)}`}
+      </p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
         Votre kit est arrivé.
       </h1>

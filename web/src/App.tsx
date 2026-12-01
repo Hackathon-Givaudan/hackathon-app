@@ -27,7 +27,14 @@ import { SessionStep, type SavedSession } from './journey/SessionStep';
 import { FormulaStep } from './journey/FormulaStep';
 import { DeliveryStep } from './journey/DeliveryStep';
 import { HelpDialog } from './journey/HelpDialog';
-import { ACCOUNT, WelcomeStep, type Guide } from './journey/WelcomeStep';
+import { Notebook } from './journey/Notebook';
+import {
+  ACCOUNT,
+  firstName,
+  WelcomeStep,
+  type Guide,
+  type Visitor,
+} from './journey/WelcomeStep';
 import { ProfileStep } from './journey/ProfileStep';
 import { TrayStep, type Opinion } from './journey/TrayStep';
 import { UniverseStep } from './journey/UniverseStep';
@@ -35,6 +42,7 @@ import type { Layer } from './bottle/Bottle3D';
 import type { Vial } from './bottle/Tray3D';
 import { VOCABULARY } from './shared/vocabulary';
 import { DemoBanner } from './shared/DemoBanner';
+import { HeaderMenu } from './shared/HeaderMenu';
 import { SOLID } from './shared/product';
 import { cn } from './shared/ui';
 
@@ -76,6 +84,8 @@ export default function App() {
   /* L'avis de la marque sur chaque fiole de son kit */
   const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
   const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
+  /* Les fioles dont la marque a corrigé la reformulation du guide */
+  const [corrected, setCorrected] = useState<string[]>([]);
   /* La note que la marque lit avant de demander son kit : sa fiole se soulève */
   const [shownNote, setShownNote] = useState<string>();
   const [formula, setFormula] = useState<Formula | null>(null);
@@ -85,6 +95,11 @@ export default function App() {
   const [version, setVersion] = useState('A');
   const [help, setHelp] = useState(false);
   const [guide, setGuide] = useState<Guide>('Aurore');
+  /* Le nom et la marque écrits à la bienvenue : par défaut, le compte de démonstration */
+  const [visitor, setVisitor] = useState<Visitor>({
+    name: ACCOUNT.name,
+    brand: ACCOUNT.brand,
+  });
   /* Le produit choisi à la bienvenue, et ce que la marque complète dans son brief */
   const [product, setProduct] = useState('');
   const [details, setDetails] = useState<BriefDetails>({});
@@ -95,6 +110,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const panel = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   /* Un parfum solide : le produit que le guide retient. Si la marque le retire, le boîtier disparaît. */
   const solid =
     universe === 'parfum' &&
@@ -105,9 +122,12 @@ export default function App() {
     );
   const { expert, lid, noteHelp, tiers, profile } = VOCABULARY[universe];
   /* Tant que la marque n'a pas dit ce qu'elle crée, on ne montre ni flacon ni pot */
-  /* La scène 3D n'apparaît que lorsqu'il y a quelque chose à montrer : le kit, puis le flacon de la formule.
-     Avant, un flacon vide prendrait la moitié de l'écran sans rien dire. */
+  /* La scène sombre accompagne la marque dès la séance, avec un objet par étape : le carnet du guide,
+     la roue du profil, le kit, puis le flacon. Les trois premiers sont dessinés par leur écran, qui les
+     pose dans l'emplacement de la scène ; le kit et le flacon sont en 3D. */
+  const paged = step === 'describe' || step === 'brief' || step === 'profile';
   const staged =
+    paged ||
     step === 'delivery' ||
     step === 'notes' ||
     step === 'formula' ||
@@ -146,6 +166,7 @@ export default function App() {
       );
       if (!same) {
         setOpinions({});
+        setCorrected([]);
         setShownNote(undefined);
       }
       setStep('delivery');
@@ -153,7 +174,11 @@ export default function App() {
 
   const validateNotes = () =>
     run(async () => {
-      const updated = await api.validateNotes(brief!.id, keptIds);
+      const updated = await api.validateNotes(
+        brief!.id,
+        keptIds,
+        keptIds.filter((id) => opinions[id] === 'love'),
+      );
       setBrief(updated);
       setFormula(await api.proposeFormula(updated.id));
       setStep('formula');
@@ -169,6 +194,7 @@ export default function App() {
     setBrief(null);
     setFormula(null);
     setOpinions({});
+    setCorrected([]);
     setShownNote(undefined);
     setHeardWishes('');
     setCreationName('');
@@ -222,6 +248,11 @@ export default function App() {
             ? 'left'
             : 'kept',
   }));
+  /* Avant la demande du kit, toucher une fiole ouvre sa note dans la liste */
+  const pickVial =
+    step === 'delivery' && brief
+      ? (index: number) => setShownNote(brief.proposedNotes[index].id)
+      : undefined;
   const waiting =
     step === 'universe' ||
     step === 'welcome' ||
@@ -237,11 +268,16 @@ export default function App() {
     ? 'à écrire'
     : step === 'notes'
       ? `${kept.length} retenues`
-      : (formula?.name ?? '');
+      : creationName.trim() || (formula?.name ?? '');
 
   useEffect(() => {
     document.title = 'Givaudan · L’atelier, concept étudiant';
   }, []);
+
+  /* Chaque écran s'ouvre en haut : sans cela, un écran long garde le défilement du précédent */
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step, view]);
 
   /* Entrée douce du titre à chaque écran */
   useLayoutEffect(() => {
@@ -265,6 +301,34 @@ export default function App() {
     };
   }, [step]);
 
+  /* La scène est aussi haute que la fenêtre, mais l'en-tête la pousse vers le bas tant que la page n'a
+     pas défilé. Ce qui dépasse sous la fenêtre est mesuré, et le contenu de la scène remonte d'autant :
+     il reste centré dans ce qu'on en voit. */
+  useEffect(() => {
+    const aside = stage.current;
+    if (!aside) return;
+    const wide = matchMedia('(min-width: 1024px)');
+    let asked = 0;
+    const measure = () => {
+      asked = 0;
+      const cut = wide.matches
+        ? Math.max(0, aside.getBoundingClientRect().bottom - innerHeight)
+        : 0;
+      aside.style.setProperty('--cut', `${cut}px`);
+    };
+    const ask = () => {
+      asked ||= requestAnimationFrame(measure);
+    };
+    measure();
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    return () => {
+      cancelAnimationFrame(asked);
+      removeEventListener('scroll', ask);
+      removeEventListener('resize', ask);
+    };
+  }, [staged, step, view]);
+
   /* L'attente du kit fait partie de l'étape « Kit » */
   const stepIndex = STEPS.findIndex(
     ([id]) => id === (step === 'delivery' ? 'notes' : step),
@@ -273,8 +337,9 @@ export default function App() {
   return (
     <div className="f-root ink relative isolate flex min-h-svh flex-col overflow-x-clip">
       <DemoBanner />
-      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 border-b border-line bg-card px-5 pt-5 md:px-10">
-        <div className="pb-4">
+      {/* Une ligne sur un grand écran : la marque, le carnet d'atelier, le menu. Plus étroit, le carnet passe dessous */}
+      <header className="flex flex-wrap items-center justify-between gap-x-8 border-b border-line bg-card px-5 pt-4 md:px-10 xl:items-end xl:pt-0">
+        <div className="min-w-0 flex-1 pb-4 xl:flex-none xl:pt-5">
           <p className="text-[22px] font-semibold leading-none tracking-tight">
             Givaudan{' '}
             <span className="font-normal text-accent-text">L’atelier</span>
@@ -283,38 +348,38 @@ export default function App() {
             Concept étudiant, sans lien officiel avec Givaudan
           </p>
         </div>
-        <div className="order-last flex min-h-14 flex-wrap items-center gap-x-4">
-          <button
-            onClick={() => setView('space')}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            {ACCOUNT.name.split(' ')[0]} · Mon espace
-          </button>
-          <button
-            onClick={() => setView('advisor')}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            Espace conseiller
-          </button>
-          <button
-            onClick={() => setHelp(true)}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            Aide
-          </button>
-          <button
-            onClick={() => setView('about')}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            À propos
-          </button>
+        <div className="shrink-0 pb-4 xl:order-last xl:pb-1.5">
+          <HeaderMenu
+            entries={[
+              {
+                label: `${firstName(visitor) || 'Vous'} · Mon espace`,
+                hint: 'Votre projet en cours et vos briefs',
+                onChoose: () => setView('space'),
+              },
+              {
+                label: 'Espace conseiller',
+                hint: 'Ce que Karim reçoit de chaque brief',
+                onChoose: () => setView('advisor'),
+              },
+              {
+                label: 'Aide',
+                hint: 'Les questions fréquentes',
+                onChoose: () => setHelp(true),
+              },
+              {
+                label: 'À propos',
+                hint: 'Ce qui est réel, ce qui est simulé',
+                onChoose: () => setView('about'),
+              },
+            ]}
+          />
         </div>
         {help && <HelpDialog guide={guide} onClose={() => setHelp(false)} />}
         {/* Sur un petit écran, les huit étapes ne tiennent pas en ligne : le carnet dit seulement où l'on est */}
         <p
           role="status"
           aria-label="Carnet d’atelier"
-          className="order-last w-full pb-3 text-sm text-secondary lg:sr-only"
+          className="w-full pb-3 text-sm text-secondary lg:sr-only"
         >
           Carnet d’atelier · étape {stepIndex + 1} sur {STEPS.length} ·{' '}
           <span className="font-medium text-ink">{STEPS[stepIndex][1]}</span>
@@ -322,14 +387,14 @@ export default function App() {
         <ol
           aria-label="Carnet d’atelier"
           title={`Carnet d’atelier · étape ${stepIndex + 1} sur ${STEPS.length}`}
-          className="hidden lg:flex"
+          className="hidden w-full lg:flex xl:w-auto"
         >
           {STEPS.map(([id, label], index) => (
             <li
               key={id}
               aria-current={index === stepIndex ? 'step' : undefined}
               className={cn(
-                'flex h-14 items-center border-b-2 px-3 text-sm md:px-5',
+                'flex h-14 items-center border-b-2 px-3 text-sm min-[1400px]:px-5',
                 index === stepIndex ? 'border-accent' : 'border-transparent',
                 index > stepIndex && 'text-muted',
               )}
@@ -341,7 +406,9 @@ export default function App() {
         </ol>
       </header>
 
-      {view === 'space' && <SpaceView onBack={() => setView('journey')} />}
+      {view === 'space' && (
+        <SpaceView visitor={visitor} onBack={() => setView('journey')} />
+      )}
       {view === 'advisor' && <AdvisorView onBack={() => setView('journey')} />}
       {view === 'about' && <AboutView onBack={() => setView('journey')} />}
       <div
@@ -352,13 +419,50 @@ export default function App() {
         )}
       >
         {staged && (
-          <aside className="stage flex flex-col px-5 pb-6 md:px-10 lg:sticky lg:top-0 lg:h-svh">
-            <div className="relative min-h-[340px] flex-1 bg-[radial-gradient(ellipse_46%_52%_at_50%_46%,rgb(255_236_220/.13),transparent_72%)]">
+          <aside
+            ref={stage}
+            className={cn(
+              'stage relative flex flex-col px-5 pb-6 md:px-10 lg:sticky lg:top-0 lg:h-svh lg:overflow-hidden',
+              /* Sur un téléphone, la conversation passe avant le carnet */
+              step === 'describe' && 'max-lg:order-last',
+            )}
+          >
+            {/* Le kit occupe toute la scène : son fond est celui de la scène, aucun bord ne se voit */}
+            {onTray && (
+              <div className="absolute inset-0">
+                <BottleBoundary>
+                  <Suspense fallback={null}>
+                    <Tray3D vials={vials} onPick={pickVial} />
+                  </Suspense>
+                </BottleBoundary>
+              </div>
+            )}
+            {paged && (
+              <div
+                ref={setSlot}
+                className="flex flex-1 flex-col justify-center py-10 lg:-translate-y-[calc(var(--cut,0px)/2)]"
+              >
+                {step === 'brief' && (
+                  <Notebook
+                    title={`${/^[AEIOUH]/.test(guide) ? 'Ce qu’' : 'Ce que '}${guide} a entendu`}
+                    guide={guide}
+                    ideas={session?.heard ?? []}
+                  />
+                )}
+              </div>
+            )}
+            <div
+              className={cn(
+                'relative min-h-[340px] flex-1',
+                paged && 'hidden',
+                onTray
+                  ? 'pointer-events-none'
+                  : 'bg-[radial-gradient(ellipse_46%_52%_at_50%_46%,rgb(255_236_220/.13),transparent_72%)] lg:-translate-y-[calc(var(--cut,0px)/2)]',
+              )}
+            >
               <BottleBoundary>
                 <Suspense fallback={null}>
-                  {onTray ? (
-                    <Tray3D vials={vials} />
-                  ) : solid ? (
+                  {onTray ? null : solid ? (
                     <Compact3D
                       layers={layers}
                       title={bottleTitle}
@@ -377,7 +481,12 @@ export default function App() {
                 </Suspense>
               </BottleBoundary>
             </div>
-            <p className="text-[13px] opacity-80">
+            <p
+              className={cn(
+                'pointer-events-none relative text-[13px] opacity-80 lg:-translate-y-[var(--cut,0px)]',
+                paged && 'hidden',
+              )}
+            >
               {step === 'notes'
                 ? 'Votre kit, une fiole à la fois.'
                 : step === 'delivery'
@@ -397,7 +506,7 @@ export default function App() {
               staged
                 ? 'max-w-2xl'
                 : step === 'universe'
-                  ? 'mx-auto w-full max-w-5xl'
+                  ? 'mx-auto w-full max-w-6xl'
                   : 'mx-auto w-full max-w-3xl',
             )}
           >
@@ -413,6 +522,8 @@ export default function App() {
             {step === 'welcome' && (
               <WelcomeStep
                 universe={universe}
+                visitor={visitor}
+                onVisitor={setVisitor}
                 product={product}
                 onProduct={setProduct}
                 guide={guide}
@@ -436,13 +547,13 @@ export default function App() {
                   setStep('brief');
                 }}
                 onBack={() => setStep('universe')}
+                stage={slot}
               />
             )}
             {step === 'brief' && (
               <BriefStep
                 guide={guide}
                 profile={profile}
-                wishes={heardWishes}
                 details={details}
                 onDetails={setDetails}
                 onNext={() => setStep('profile')}
@@ -459,11 +570,13 @@ export default function App() {
                 error={error}
                 onSubmit={sendWishes}
                 onBack={() => setStep('brief')}
+                stage={slot}
               />
             )}
             {step === 'delivery' && brief && (
               <DeliveryStep
                 universe={universe}
+                visitor={visitor}
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 guide={guide}
@@ -476,11 +589,16 @@ export default function App() {
             )}
             {step === 'notes' && brief && (
               <TrayStep
+                universe={universe}
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 opinions={opinions}
                 onOpinion={(id, opinion) =>
                   setOpinions((all) => ({ ...all, [id]: opinion }))
+                }
+                corrected={corrected}
+                onCorrect={(id) =>
+                  setCorrected((all) => (all.includes(id) ? all : [...all, id]))
                 }
                 noteHelp={noteHelp}
                 guide={guide}
@@ -515,6 +633,7 @@ export default function App() {
             )}
             {step === 'accepted' && formula && (
               <AcceptedStep
+                universe={universe}
                 formula={formula}
                 name={creationName.trim() || formula.name}
                 expert={expert}

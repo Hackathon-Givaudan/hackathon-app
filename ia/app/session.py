@@ -27,6 +27,20 @@ QUESTIONS = {
         ("emotion", "Et quelle sensation doit-il laisser en bouche ?"),
     ],
 }
+# La même question, dite autrement, quand la marque a répondu à côté : le guide ne répète pas sa phrase.
+# Les exemples sont des étiquettes du référentiel, que le guide sait entendre.
+REPEATED = {
+    "parfum": {
+        "usage": "Et le produit : bougie, savon, parfum solide ?",
+        "ambiance": "Et le décor : plage, jardin, hiver ?",
+        "emotion": "Et l'émotion, en un mot : évasion, réconfort, joie ?",
+    },
+    "arome": {
+        "usage": "Et le produit : boisson, yaourt, glace ?",
+        "ambiance": "Et le moment : goûter, petit-déjeuner, pause ?",
+        "emotion": "Et la sensation, en un mot : gourmand, rafraîchissant, acidulé ?",
+    },
+}
 OPENING = "Racontez-moi votre projet."
 NOT_UNDERSTOOD = "Je n'ai pas saisi. Dites-le-moi autrement : un produit, un lieu, une émotion."
 CLOSING = "Merci. J'ai ce qu'il me faut pour rédiger votre brief."
@@ -67,11 +81,14 @@ def heard_in(universe: str, said: str) -> tuple[list[str], Source]:
     Avec elles, d'où vient la lecture du modèle."""
     tags = all_tags(universe)
     written = notes.written_tags(universe, said)
+    # Ce que la marque refuse (« pas une bougie ») ou le nom de sa maison ne font rien entendre
+    wanted = notes.affirmed(said)
     # « gourmand » écrit tel quel ne fait pas entendre aussi « gourmandise », ni « glace » « glacé »
     taken = {word for tag in written for word in slug(tag).split("-")}
-    related = [tag for tag in tags if tag not in written and said_by_the_brand(said, tag, taken)]
+    related = [tag for tag in tags if tag not in written and said_by_the_brand(wanted, tag, taken)]
+    # Le modèle lit le texte tel que la marque l'a écrit : c'est aussi la clé du cache
     chosen, source = notes.pick_tags(said, tags)
-    added = [tag for tag in chosen or [] if tag not in written + related and said_by_the_brand(said, tag)]
+    added = [tag for tag in chosen or [] if tag not in written + related and said_by_the_brand(wanted, tag)]
     found = written + related + added
     # « boisson » s'efface devant « boisson protéinée »
     kept = [tag for tag in found if not any(slug(tag) != slug(other) and mentions(other, tag) for other in found)]
@@ -96,6 +113,8 @@ def next_turn(universe: str, said: str, heard: list[dict]) -> dict:
         return {"reply": OPENING, "heard": heard, "done": False}
 
     labels = {idea["label"] for idea in heard}
+    # Ce que le guide venait de demander, s'il avait déjà entendu quelque chose
+    asked = next((kind for kind, _ in QUESTIONS[universe] if heard and not known(heard, kind)), None)
     tags, source = heard_in(universe, said)
     new = [
         {"kind": KINDS[universe][tag], "label": tag, "quote": said.strip()[:MAX_QUOTE]}
@@ -103,12 +122,15 @@ def next_turn(universe: str, said: str, heard: list[dict]) -> dict:
         if tag not in labels
     ]
     heard = heard + new
-    missing = [question for kind, question in QUESTIONS[universe] if not known(heard, kind)]
+    missing = [(kind, question) for kind, question in QUESTIONS[universe] if not known(heard, kind)]
 
     if not missing:
         return {"reply": CLOSING, "heard": heard, "done": True, "source": source}
+    kind, question = missing[0]
+    if kind == asked:  # la marque a répondu à côté : la même question, dite autrement
+        question = REPEATED[universe][kind]
     if not new:
-        return {"reply": f"{NOT_UNDERSTOOD} {missing[0]}", "heard": heard, "done": False, "source": source}
+        return {"reply": f"{NOT_UNDERSTOOD} {question}", "heard": heard, "done": False, "source": source}
     # Aurore reprend le mot qu'elle vient d'entendre, s'il est dans la phrase, puis pose sa question
     echoed = next((idea["label"] for idea in new if mentions(said, idea["label"])), new[0]["label"])
-    return {"reply": f"J'entends « {echoed} ». {missing[0]}", "heard": heard, "done": False, "source": source}
+    return {"reply": f"J'entends « {echoed} ». {question}", "heard": heard, "done": False, "source": source}

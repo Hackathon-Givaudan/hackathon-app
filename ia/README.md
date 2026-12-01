@@ -38,14 +38,14 @@ Une adresse vide éteint le modèle : le service lit le cache, puis seulement le
 
 ## Routes
 
-| Route                     | Entrée                                                          | Sortie                                                                |
-| ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GET /health`             |                                                                 | État et nombre de références                                          |
-| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason` ; et `source`             |
-| `POST /session/turn`      | `universe`, `said`, `heard`                                     | `reply`, `heard`, `done` ; et `source` dès que la marque a parlé      |
-| `POST /formula`           | `universe`, `wishes`, `noteIds`, `rejectedNoteIds` (facultatif) | Une formule au format `Formula` de `openapi.yaml`                     |
-| `GET /materials/{noteId}` |                                                                 | La fiche matière de la note, 404 si elle n'en a pas                   |
-| `POST /potential`         | Les champs du brief, tous facultatifs                           | Les 7 critères du potentiel, chacun avec sa raison, et une suggestion |
+| Route                     | Entrée                                                          | Sortie                                                                                                                         |
+| ------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health`             |                                                                 | État et nombre de références                                                                                                   |
+| `POST /notes`             | `universe`, `wishes`                                            | `notes` : `id`, `label`, `family`, `reason` ; et `source`                                                                      |
+| `POST /session/turn`      | `universe`, `said`, `heard`                                     | `reply`, `heard`, `done` ; et `source` dès que la marque a parlé                                                               |
+| `POST /formula`           | `universe`, `wishes`, `noteIds`, `rejectedNoteIds` (facultatif) | Une formule au format `Formula` de `openapi.yaml`                                                                              |
+| `GET /materials/{noteId}` | `?universe=parfum` ou `arome`                                   | La fiche matière de la note pour cet univers, 404 si elle n'en a pas. Pour un arôme : ni famille olfactive, ni étage, ni tenue |
+| `POST /potential`         | Les champs du brief, tous facultatifs                           | Les 7 critères du potentiel, chacun avec sa raison, et une suggestion                                                          |
 
 `universe` vaut `parfum` ou `arome`. Une réponse 422 signifie que rien ne correspond.
 
@@ -89,9 +89,19 @@ Le script lit `data/phrases_demo.json`, les phrases du scénario de démo écrit
 
 Ce que le cache ne couvre pas : une phrase tapée autrement, et un brief complété par le profil. La réponse porte alors `sans_modele`.
 
+Ce que le service lit dans les mots de la marque, avant et sans le modèle (`notes.py`, `session.py`) :
+
+- une étiquette écrite telle quelle, ou un mot de sa famille (« élégant » pour « élégance ») ;
+- pas ce que la marque refuse : dans « pas une bougie, un savon », « sans gourmandise », « ni trop sucré », le mot qui suit la négation n'est pas retenu, que ce soit par la règle ou par le modèle ;
+- pas le nom d'une maison : « Maison Vasseur » ne fait pas entendre « maison » ;
+- un mot courant pour un produit que le référentiel nomme autrement : « baume » donne « parfum solide » (`SYNONYMS`) ;
+- quand la marque répond à côté, le guide repose sa question avec d'autres mots et trois exemples du référentiel (`REPEATED`).
+
+Ce qu'il ne lit pas : une famille olfactive (« boisé », « floral »). Ce ne sont pas des étiquettes du référentiel.
+
 `source` dit d'où vient la lecture des mots de la marque (`ReadingSource` dans `openapi.yaml`) : `direct` quand le modèle vient de répondre, `sans_modele` quand il n'a rien dit d'exploitable et que seuls les mots écrits par la marque sont retenus. `cache` est réservé aux réponses calculées à l'avance.
 
-La formule est la référence qui contient le plus de notes validées ; à égalité, celle dont l'usage est cité dans les envies. Ses parts sont illustratives : entières, égales, de somme 100, tant que la banque ne donne pas de proportions. Dans une formule, `family` porte le niveau de la note (Tête, Cœur, Fond ; Dominante, Secondaires, Finale). L'explication signale toute note de `rejectedNoteIds` que la formule contient.
+La formule est la référence la plus proche des notes validées : celle qui en contient le plus, une note que la marque aime comptant double d'une note gardée « un peu ». À égalité, celle qui a le plus de notes aimées, puis celle dont l'usage est cité dans les envies. Si la plus proche contient une note écartée, la plus proche de celles qui n'en ont aucune ne passe devant que si la marque n'y perd rien de ce qu'elle préfère : autant de notes aimées, ou autant de notes validées quand la plus proche n'en a aucune d'aimée. Sinon la plus proche reste proposée, et `warning` nomme les notes écartées qu'elle contient (décision du Product du 1er décembre : la marque doit d'abord reconnaître son projet). Ses parts sont illustratives : entières, égales, de somme 100, tant que la banque ne donne pas de proportions. Dans une formule, `family` porte le niveau de la note (Tête, Cœur, Fond ; Dominante, Secondaires, Finale). `warning` signale toute note de `rejectedNoteIds` que la formule contient ; il est absent sinon.
 
 ## Où est quoi
 
@@ -113,7 +123,7 @@ La formule est la référence qui contient le plus de notes validées ; à égal
 Ali a construit un moteur complet sur la branche `feature/data-ia-v3` (commit `137fa93`). Plutôt que d'ajouter un deuxième service, on reprend ici ses données et ses règles, dans notre format :
 
 - `data/notes_atelier.json` : 81 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom. Le champ `usage` dit où sert la matière : `parfum`, `arome` ou `les_deux`. Les champs `naturel`, `vegan` et `durable` valent `null` quand aucune source ne les documente.
-- `data/criteres_potentiel.json` et `data/modele_brief.json` : les 7 critères de l'écran Business 05, les décisions possibles et les valeurs permises du brief. Les règles restent une hypothèse à valider avec Givaudan ; un seuil inconnu s'écrit `[X]`.
+- `data/criteres_potentiel.json` et `data/modele_brief.json` : les 7 critères de l'écran Business 05, les décisions possibles et les valeurs permises du brief. Les règles restent une hypothèse à valider avec Givaudan ; un seuil que Givaudan n'a pas donné se dit dans la raison du critère. Trois ajouts du 1er décembre au modèle de brief, après le test utilisateur : la Suisse dans les pays de vente, un volume en unités vendues que le conseiller convertit, et une précision libre.
 
 Pas encore repris : les deux versions d'une formule, les duels du profil et le « Pourquoi cette note ? ». L'import d'un brief n'est pas repris : le Product l'a écarté.
 

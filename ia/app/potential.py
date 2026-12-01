@@ -26,6 +26,7 @@ def evaluate(brief: dict) -> dict:
     target = brief.get("target")
     countries = brief.get("salesCountries") or []
     volume = brief.get("annualVolumeKg")
+    units = brief.get("annualUnits")
     budget = brief.get("budgetPerKg")
     competition = brief.get("competition")
     reference = brief.get("closestReference")
@@ -50,10 +51,14 @@ def evaluate(brief: dict) -> dict:
     else:
         found["pays_vente"] = ("favorable", "Vente en France ou dans l'Union européenne.")
 
-    if volume is None:
+    # Une marque compte souvent en unités vendues : on ne convertit pas à sa place, le conseiller le fera
+    if volume is None and units is None:
         found["volume"] = ("a_completer", "Volume non précisé.")
+    elif volume is None:
+        found["volume"] = ("a_verifier", f"{units:.0f} unités par an, à convertir en kilos par le conseiller.")
     else:
-        found["volume"] = ("a_verifier", f"{volume:.0f} kg par an. Givaudan ne nous a pas donné son seuil.")
+        also = f" ({units:.0f} unités)" if units is not None else ""
+        found["volume"] = ("a_verifier", f"{volume:.0f} kg par an{also}. Givaudan ne nous a pas donné son seuil.")
 
     if not competition:
         found["mise_en_concurrence"] = ("a_completer", "Non précisé.")

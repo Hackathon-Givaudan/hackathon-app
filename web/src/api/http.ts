@@ -27,20 +27,21 @@ export const httpApi: Api = {
     call<Turn>('POST', '/session/turn', { universe, said, heard }),
   createBrief: (universe, wishes) =>
     call<Brief>('POST', '/briefs', { universe, wishes }),
-  validateNotes: (briefId, noteIds) =>
-    call<Brief>('PUT', `/briefs/${briefId}/notes`, { noteIds }),
+  validateNotes: (briefId, noteIds, lovedNoteIds) =>
+    call<Brief>('PUT', `/briefs/${briefId}/notes`, { noteIds, lovedNoteIds }),
   proposeFormula: (briefId) =>
     call<Formula>('POST', `/briefs/${briefId}/formula`),
   acceptFormula: (briefId) =>
     call<Brief>('POST', `/briefs/${briefId}/formula/acceptance`),
-  material: (noteId) =>
-    call<Material>('GET', `/materials/${encodeURIComponent(noteId)}`).catch(
-      (error: Error & { status?: number }) => {
-        // Une note sans fiche n'est pas une panne : l'écran dit « fiche à venir »
-        if (error.status === 404) return null;
-        throw error;
-      },
-    ),
+  material: (noteId, universe) =>
+    call<Material>(
+      'GET',
+      `/materials/${encodeURIComponent(noteId)}?universe=${universe}`,
+    ).catch((error: Error & { status?: number }) => {
+      // Une note sans fiche n'est pas une panne : l'écran dit « fiche à venir »
+      if (error.status === 404) return null;
+      throw error;
+    }),
   completeBrief: (briefId, details) =>
     call<Brief>('PUT', `/briefs/${briefId}/details`, details),
   listBriefs: () =>

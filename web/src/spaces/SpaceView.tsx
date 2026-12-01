@@ -2,7 +2,7 @@
    ses formules et les matières qu'elle a découvertes. Tout vient de la liste des briefs de l'API :
    le prototype n'a pas de comptes, la liste est donc la même pour tous. */
 import type { Brief } from '../api';
-import { ACCOUNT } from '../journey/WelcomeStep';
+import { firstName, type Visitor } from '../journey/WelcomeStep';
 import { errorText, linkButton, primaryButton, smallLabel } from '../shared/ui';
 import { useBriefs } from './useBriefs';
 
@@ -17,7 +17,13 @@ export const STATUS: Record<Brief['status'], string> = {
 export const day = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
-export function SpaceView({ onBack }: { onBack: () => void }) {
+export function SpaceView({
+  visitor,
+  onBack,
+}: {
+  visitor: Visitor;
+  onBack: () => void;
+}) {
   const { briefs, failed, loading, retry } = useBriefs();
 
   const current = briefs?.[0];
@@ -34,10 +40,12 @@ export function SpaceView({ onBack }: { onBack: () => void }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pb-10 pt-10 md:px-10">
       <p className={smallLabel}>
-        {ACCOUNT.name} · {ACCOUNT.brand}
+        {[visitor.name.trim(), visitor.brand.trim()]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
-        Bonjour Léa.
+        Bonjour{firstName(visitor) && ` ${firstName(visitor)}`}.
       </h1>
       <p className="mt-2 text-sm text-secondary">
         Prototype : pas de comptes, cet espace montre tous les projets

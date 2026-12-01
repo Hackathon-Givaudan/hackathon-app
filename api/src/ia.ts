@@ -8,6 +8,8 @@ export type Note = {
   label: string;
   family: string;
   reason?: string;
+  /* Sur une note validée : la marque a dit qu'elle l'aimait */
+  loved?: boolean;
 };
 
 /* D'où vient la lecture des mots de la marque : le modèle en direct, sa réponse calculée à l'avance, ou aucun modèle */
@@ -24,6 +26,8 @@ export type Formula = {
   name: string;
   notes: { note: Note; share: number }[];
   explanation: string;
+  /* La formule contient une note écartée : à lire avant l'explication */
+  warning?: string;
   source: string;
   /* Jusqu'à trois références proches, la proposée en premier */
   nearby?: {
@@ -70,6 +74,7 @@ function isFormula(value: unknown): value is Formula {
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.explanation === 'string' &&
+    (value.warning === undefined || typeof value.warning === 'string') &&
     typeof value.source === 'string' &&
     Array.isArray(value.notes) &&
     value.notes.every(
@@ -137,12 +142,14 @@ export async function proposeFormula(
   wishes: string,
   noteIds: string[],
   rejectedNoteIds: string[],
+  lovedNoteIds: string[],
 ): Promise<Formula> {
   const data = await call('/formula', {
     universe,
     wishes,
     noteIds,
     rejectedNoteIds,
+    lovedNoteIds,
   });
   if (!isFormula(data)) throw new IaError(502, UNAVAILABLE);
   return data;
@@ -212,11 +219,16 @@ export type Material = { noteId: string; name: string } & Record<
   unknown
 >;
 
-/* La fiche d'une note, ou null si la Data ne l'a pas documentée */
-export async function getMaterial(noteId: string): Promise<Material | null> {
+/* La fiche d'une note pour un univers, ou null si la Data ne l'a pas documentée pour lui */
+export async function getMaterial(
+  noteId: string,
+  universe: Universe,
+): Promise<Material | null> {
   let data: unknown;
   try {
-    data = await call(`/materials/${encodeURIComponent(noteId)}`);
+    data = await call(
+      `/materials/${encodeURIComponent(noteId)}?universe=${universe}`,
+    );
   } catch (error) {
     if (error instanceof IaError && error.status === 404) return null;
     throw error;

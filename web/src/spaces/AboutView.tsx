@@ -14,7 +14,7 @@ const REAL = [
 
 const SIMULATED = [
   'La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes. Aucune formule de Givaudan.',
-  'La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure.',
+  'La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure. Si elle contient une note que vous avez écartée, l’écran le dit avant l’explication.',
   'Le guide : Aurore et Victor sont le même service, seul le prénom change. Leurs questions sont écrites dans le code.',
   'Le modèle en ligne : le serveur n’a pas de carte graphique. Ses lectures sont calculées à l’avance pour les phrases de la démo. Une autre phrase est lue sans modèle, et l’écran le dit sous chaque réponse.',
   'Les comptes : Léa et Karim n’existent pas. Il n’y a pas de connexion, et les deux espaces montrent tous les briefs enregistrés.',

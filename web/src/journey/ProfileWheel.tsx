@@ -2,6 +2,7 @@
    Elle montre où penchent le brief et les réponses du profil : ce sont ces mots qui orientent le kit.
    Pas de réglage à la main : un bouton qui ne changerait rien au kit n'a pas sa place. */
 import type { Universe } from '../api';
+import { OnStage } from '../shared/OnStage';
 import { VOCABULARY } from '../shared/vocabulary';
 
 /* Les six axes de la maquette pour chaque univers, avec ce qu'ils veulent dire */
@@ -62,9 +63,32 @@ type Props = {
   universe: Universe;
   /* Le brief et les réponses du profil, en un seul texte */
   words: string;
+  /* La scène, où la roue se dessine en grand */
+  stage: HTMLElement | null;
 };
 
-export function ProfileWheel({ universe, words }: Props) {
+/* Le centre et le rayon de la roue, dans les unités du dessin */
+const CENTER = 120;
+const RADIUS = 100;
+/* Le bronze du laiton des scènes : l'accent du design system est trop sombre sur l'encre */
+const BRASS = '#C9A66B';
+
+function at(index: number, radius: number): [number, number] {
+  const angle = -Math.PI / 2 + (index * Math.PI) / 3;
+  return [CENTER + radius * Math.cos(angle), CENTER + radius * Math.sin(angle)];
+}
+
+const outline = (radii: number[]) =>
+  `${radii
+    .map(
+      (radius, index) =>
+        `${index ? 'L' : 'M'}${at(index, radius)
+          .map((value) => value.toFixed(1))
+          .join(',')}`,
+    )
+    .join(' ')} Z`;
+
+export function ProfileWheel({ universe, words, stage }: Props) {
   const axes = AXES[universe];
   const said = (word: string) =>
     new RegExp(`(^|[^\\p{L}])${word}([^\\p{L}]|$)`, 'iu').test(words);
@@ -84,54 +108,87 @@ export function ProfileWheel({ universe, words }: Props) {
     .filter(([, value]) => value > BASE)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 2)
-    .map(([name]) => name.toLowerCase());
+    .map(([name]) => name);
+  const leaning = top.length
+    ? `Votre profil penche vers : ${top.map((name) => name.toLowerCase()).join(' et ')}.`
+    : 'Votre profil est encore neutre : répondez aux questions pour le préciser.';
 
-  const point = (index: number, radius: number) => {
-    const angle = -Math.PI / 2 + (index * Math.PI) / 3;
-    return `${(120 + radius * Math.cos(angle)).toFixed(1)},${(120 + radius * Math.sin(angle)).toFixed(1)}`;
-  };
   return (
     <section aria-label={VOCABULARY[universe].wheel} className="mt-8">
       <h2 className="text-[20px] font-semibold">
         {VOCABULARY[universe].wheel}
       </h2>
       <p role="status" className="mt-1 text-[16px]">
-        {top.length
-          ? `Votre profil penche vers : ${top.join(' et ')}.`
-          : 'Votre profil est encore neutre : répondez aux questions pour le préciser.'}
+        {leaning}
       </p>
-      <div className="mt-3 grid items-center gap-6 sm:grid-cols-[240px_1fr]">
-        <svg viewBox="0 0 240 240" role="img" aria-label="Roue à six axes">
-          {[100, 66, 33].map((radius) => (
-            <polygon
-              key={radius}
-              points={axes.map((_, index) => point(index, radius)).join(' ')}
-              fill="none"
-              stroke="var(--color-line-strong)"
+      {/* La roue est sur la scène, en grand, et bouge à chaque réponse. Un lecteur d'écran a la phrase
+          ci-dessus et la liste ci-dessous : le dessin ne lui apprendrait rien de plus. */}
+      <OnStage slot={stage}>
+        <figure aria-hidden className="mx-auto w-full max-w-[600px]">
+          <svg viewBox="-72 -14 384 268" className="w-full">
+            {[1, 0.66, 0.33].map((share) => (
+              <path
+                key={share}
+                d={outline(axes.map(() => RADIUS * share))}
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.16"
+              />
+            ))}
+            {axes.map(([name], index) => {
+              const [x, y] = at(index, RADIUS);
+              const [labelX, labelY] = at(index, RADIUS + 14);
+              const side = Math.round(x - CENTER);
+              return (
+                <g key={name}>
+                  <line
+                    x1={CENTER}
+                    y1={CENTER}
+                    x2={x}
+                    y2={y}
+                    stroke="currentColor"
+                    strokeOpacity="0.1"
+                  />
+                  <text
+                    x={labelX}
+                    y={labelY}
+                    dy={side ? '0.35em' : index ? '0.9em' : '-0.2em'}
+                    textAnchor={
+                      side > 0 ? 'start' : side < 0 ? 'end' : 'middle'
+                    }
+                    fontSize="13"
+                    fontWeight={top.includes(name) ? 600 : 400}
+                    fill={top.includes(name) ? BRASS : 'currentColor'}
+                    fillOpacity={top.includes(name) ? 1 : 0.7}
+                  >
+                    {name}
+                  </text>
+                </g>
+              );
+            })}
+            <path
+              className="wheel-leans"
+              d={outline(values)}
+              fill={BRASS}
+              fillOpacity="0.26"
+              stroke={BRASS}
+              strokeWidth="1.6"
+              strokeLinejoin="round"
             />
-          ))}
-          <polygon
-            points={values.map((value, index) => point(index, value)).join(' ')}
-            fill="var(--color-accent)"
-            fillOpacity="0.28"
-            stroke="var(--color-accent)"
-            strokeWidth="2"
-          />
-        </svg>
-        <ul className="border-t border-line-strong">
-          {axes.map(([name, meaning]) => (
-            <li
-              key={name}
-              className="flex items-center gap-3 border-b border-line py-2"
-            >
-              <span className="flex-1">
-                <span className="block font-semibold">{name}</span>
-                <span className="block text-sm text-secondary">{meaning}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+          </svg>
+          <figcaption className="f-display mt-3 text-center text-[26px] leading-tight">
+            {leaning}
+          </figcaption>
+        </figure>
+      </OnStage>
+      <ul className="mt-3 border-t border-line-strong">
+        {axes.map(([name, meaning]) => (
+          <li key={name} className="border-b border-line py-2">
+            <span className="block font-semibold">{name}</span>
+            <span className="block text-sm text-secondary">{meaning}</span>
+          </li>
+        ))}
+      </ul>
       <p className="mt-3 max-w-[60ch] text-sm text-secondary">
         La roue montre où penchent les mots de votre brief et vos réponses. Ce
         sont eux qui orientent votre kit.
