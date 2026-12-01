@@ -69,6 +69,7 @@ class PotentialRequest(BaseModel):
     target: str | None = None
     salesCountries: list[str] = Field(default=[], max_length=10)
     annualVolumeKg: float | None = Field(default=None, ge=0)
+    annualUnits: float | None = Field(default=None, ge=0)
     budgetPerKg: float | None = Field(default=None, ge=0)
     competition: str | None = None
     constraints: list[str] = Field(default=[], max_length=10)

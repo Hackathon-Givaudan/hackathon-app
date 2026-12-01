@@ -481,12 +481,12 @@ test('the brief says what is left to complete', async ({ page }) => {
   await describe(page, 'Un parfum', SEASIDE);
 
   const progress = page.getByRole('status', { name: 'Précisions données' });
-  await expect(progress).toHaveText(/0 sur 11/);
+  await expect(progress).toHaveText(/0 sur 13/);
   await page.getByLabel('Budget visé au kilo').fill('120');
   await page.getByRole('button', { name: 'Grand public' }).click();
   await page.getByRole('button', { name: 'France', exact: true }).click();
   await page.getByRole('button', { name: 'Asie', exact: true }).click();
-  await expect(progress).toHaveText(/3 sur 11/);
+  await expect(progress).toHaveText(/3 sur 13/);
 });
 
 test('the brand can hesitate on a vial, or say what it reminds her of', async ({

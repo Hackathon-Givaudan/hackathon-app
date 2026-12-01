@@ -527,6 +527,12 @@ components:
           type: number
           minimum: 0
           description: Volume annuel, en kilos
+        annualUnits:
+          type: number
+          minimum: 0
+          description: |
+            Volume annuel en unités vendues, pour une marque qui ne compte pas
+            en kilos. Le conseiller fait la conversion : le service n'en fait pas.
         projectType:
           type: string
           enum: [creation, reformulation, extension_gamme]
@@ -538,7 +544,8 @@ components:
           uniqueItems: true
           items:
             type: string
-            enum: [france, union_europeenne, royaume_uni, etats_unis, asie]
+            enum:
+              [france, union_europeenne, royaume_uni, etats_unis, suisse, asie]
         positioning:
           type: string
           enum: [accessible, premium, luxe]
@@ -563,6 +570,11 @@ components:
           items:
             type: string
             enum: [delai_court, reglementation, cout_matieres]
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Une précision libre pour le conseiller. Elle n'entre dans aucun calcul.
     Adjustment:
       type: string
       enum: [plus_de_fraicheur, plus_de_tenue, plus_doux, parfait]

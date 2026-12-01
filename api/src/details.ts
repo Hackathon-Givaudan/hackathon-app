@@ -17,12 +17,15 @@ const MANY: Record<string, string[]> = {
     'union_europeenne',
     'royaume_uni',
     'etats_unis',
+    'suisse',
     'asie',
   ],
   commitments: ['naturel', 'vegan', 'sans_allergenes', 'matieres_durables'],
   constraints: ['delai_court', 'reglementation', 'cout_matieres'],
 };
-const NUMBERS = ['budgetPerKg', 'annualVolumeKg'];
+const NUMBERS = ['budgetPerKg', 'annualVolumeKg', 'annualUnits'];
+/* Une précision libre pour le conseiller : du texte, jamais lu par un calcul */
+const NOTE_LENGTH = 500;
 
 export type BriefDetails = Record<string, number | string | string[]>;
 
@@ -38,6 +41,12 @@ export function readDetails(body: unknown): BriefDetails | string {
         return `Nombre invalide : ${field}`;
       }
       details[field] = value;
+    } else if (field === 'note') {
+      const note = typeof value === 'string' ? value.trim() : '';
+      if (!note || note.length > NOTE_LENGTH) {
+        return `Précision invalide : 1 à ${NOTE_LENGTH} caractères`;
+      }
+      details[field] = note;
     } else if (Object.hasOwn(ONE, field)) {
       if (typeof value !== 'string' || !ONE[field].includes(value)) {
         return `Valeur inconnue pour ${field}`;

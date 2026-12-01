@@ -29,6 +29,7 @@ const FEEDBACK: Record<string, string> = {
 const NUMBERS: [string, string, string][] = [
   ['budgetPerKg', 'Budget visé au kilo', '€ / kg'],
   ['annualVolumeKg', 'Volume annuel', 'kg / an'],
+  ['annualUnits', 'Volume annuel en unités', 'unités / an'],
 ];
 
 export function AdvisorView({ onBack }: { onBack: () => void }) {
@@ -65,6 +66,7 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
             .join(', '),
         ],
       ),
+      ...(details.note ? [['Précision libre', String(details.note)]] : []),
     ];
     return (
       <div className="mx-auto w-full max-w-4xl px-5 pb-10 pt-10 md:px-10">
