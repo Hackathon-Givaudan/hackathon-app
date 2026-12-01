@@ -22,20 +22,33 @@ function useBalm(layers: Layer[]) {
     texture.colorSpace = THREE.SRGBColorSpace;
     return { canvas, texture };
   }, []);
+  /* Les parts et les couleurs en une chaîne : la liste est recréée à chaque rendu de l'écran,
+     la chaîne ne change que si le baume change. Sans elle, il serait repeint à chaque lettre tapée. */
+  const recipe = layers.map((layer) => `${layer.p}@${layer.c}`).join('|');
   useEffect(() => {
+    const parts = recipe
+      .split('|')
+      .filter(Boolean)
+      .map((part) => {
+        const at = part.indexOf('@');
+        return { share: Number(part.slice(0, at)), color: part.slice(at + 1) };
+      });
     const paint = balm.canvas.getContext('2d')!;
-    const total = layers.reduce((sum, layer) => sum + layer.p, 0) || 1;
+    const total = parts.reduce((sum, part) => sum + part.share, 0) || 1;
     const fill = paint.createRadialGradient(256, 256, 0, 256, 256, 256);
     let reached = 0;
-    layers.forEach((layer) => {
-      fill.addColorStop(Math.min(1, (reached + layer.p / 2) / total), layer.c);
-      reached += layer.p;
+    parts.forEach((part) => {
+      fill.addColorStop(
+        Math.min(1, (reached + part.share / 2) / total),
+        part.color,
+      );
+      reached += part.share;
     });
-    if (layers.length === 0) fill.addColorStop(0, '#D8D0C4');
+    if (parts.length === 0) fill.addColorStop(0, '#D8D0C4');
     paint.fillStyle = fill;
     paint.fillRect(0, 0, 512, 512);
     balm.texture.needsUpdate = true;
-  }, [balm, layers]);
+  }, [balm, recipe]);
   return balm.texture;
 }
 
@@ -65,7 +78,11 @@ function useLabel(title: string, sub: string) {
       g.textAlign = 'center';
       g.font = "600 150px 'Bodoni Moda Variable', Didot, serif";
       g.fillText(title, 512, 520);
+      /* Un nom long rétrécit pour tenir dans l'étiquette ronde */
       g.font = "500 54px 'Hanken Grotesk Variable', sans-serif";
+      const wide = g.measureText(sub).width;
+      if (wide > 720)
+        g.font = `500 ${Math.floor((54 * 720) / wide)}px 'Hanken Grotesk Variable', sans-serif`;
       g.fillText(sub, 512, 620);
       label.texture.needsUpdate = true;
     };
