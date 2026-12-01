@@ -203,7 +203,7 @@ def test_three_nearby_references_start_with_the_proposed_one():
 def test_two_versions_follow_the_rule_of_the_data_team():
     # L'exemple de ia/data/deux_versions.md : DEMO-F-012
     kept = ["feuille-de-figuier", "bergamote", "lait-de-figue", "cedre", "coco"]
-    formula = propose_formula("parfum", "", kept)
+    formula = propose_formula("parfum", "", kept, loved_note_ids=kept)
     assert formula["id"] == "DEMO-F-012"
     fresher, warmer = formula["versions"]
     assert fresher["accent"] == ["bergamote", "feuille de figuier"]
@@ -213,7 +213,8 @@ def test_two_versions_follow_the_rule_of_the_data_team():
 def test_the_accent_comes_from_the_whole_formula_not_from_the_kept_notes():
     # Décision du Product du 30 novembre : la marque n'a gardé que des notes fraîches,
     # la version chaude met quand même en avant les notes chaudes de la formule
-    formula = propose_formula("parfum", "", ["feuille-de-figuier", "bergamote", "lait-de-figue"])
+    kept = ["feuille-de-figuier", "bergamote", "lait-de-figue"]
+    formula = propose_formula("parfum", "", kept, loved_note_ids=kept)
     assert formula["id"] == "DEMO-F-012"
     fresher, warmer = formula["versions"]
     assert fresher["accent"] == ["bergamote", "feuille de figuier"]
@@ -223,7 +224,8 @@ def test_the_accent_comes_from_the_whole_formula_not_from_the_kept_notes():
 def test_a_formula_without_a_warm_note_has_a_single_version():
     # Le kit du parcours de démo mène à Écume Saline, dont la note la plus chaude vaut 2 sur 5 :
     # pas de version « plus chaude » qui mettrait en avant l'algue et la bergamote
-    formula = propose_formula("parfum", "", ["sel-marin", "bergamote", "algue", "menthe-aquatique"])
+    kept = ["sel-marin", "bergamote", "algue", "menthe-aquatique"]
+    formula = propose_formula("parfum", "", kept, loved_note_ids=kept)
     assert formula["name"] == "Écume Saline"
     assert [version["id"] for version in formula["versions"]] == ["A"]
     assert formula["versions"][0]["accent"] == ["bergamote", "menthe aquatique"]
@@ -289,6 +291,39 @@ def test_the_formula_gives_its_rejected_notes_to_its_versions():
     assert [version["accent"] for version in formula["versions"]] == [["bergamote", "bois flotté"]]
 
 
+def test_a_neutral_note_is_kept_for_the_formula_but_never_put_forward():
+    # Décision du Product du 1er décembre au soir. La marque aime la feuille de figuier ; la bergamote la laisse neutre
+    formula = propose_formula(
+        "parfum", "", ["feuille-de-figuier", "bergamote"], loved_note_ids=["feuille-de-figuier"]
+    )
+    # La bergamote compte toujours pour choisir la formule…
+    assert formula["name"] == "Figuier"
+    # … mais la version plus fraîche ne la met plus en avant
+    fresher = formula["versions"][0]
+    assert fresher["id"] == "A"
+    assert fresher["accent"] == ["feuille de figuier", "cèdre"]
+
+
+def test_a_neutral_note_does_not_carry_a_version():
+    # Dans Cuir Satin, la framboise est la seule note fraîche. Neutre, elle ne suffit pas à faire une version
+    reference = next(reference for reference in REFERENCES["parfum"] if reference.name == "Cuir Satin")
+    found = versions("parfum", reference, [], ["framboise"])
+    assert [version["id"] for version in found] == ["B"]
+    assert found[0]["why"] == (
+        "La seule note fraîche de cette formule (framboise) vous laisse neutre : elle met en avant ambre et cuir."
+    )
+
+
+def test_no_version_puts_forward_a_neutral_note():
+    # Sur les 20 références et chacune de leurs notes rendue neutre à son tour
+    for reference in REFERENCES["parfum"]:
+        for neutral in reference.notes:
+            for version in versions("parfum", reference, [], [slug(neutral)]):
+                assert neutral not in version["accent"], (reference.name, neutral)
+                axis = 0 if version["id"] == "A" else 1
+                assert AXES[slug(version["accent"][0])][axis] >= MARKED, (reference.name, neutral)
+
+
 def test_a_flavour_formula_has_no_versions():
     # Les axes fraîcheur et chaleur n'existent que pour les parfums
     reference = REFERENCES["arome"][0]
@@ -297,7 +332,7 @@ def test_a_flavour_formula_has_no_versions():
 
 
 def test_a_loved_note_weighs_more_than_one_liked_a_little():
-    # Retour du test du 1er décembre : « Je l'aime » et « Un peu » donnaient le même résultat
+    # Retour du test du 1er décembre : une note aimée et une note gardée sans plus donnaient le même résultat
     kept = ["sel-marin", "feuille-de-figuier"]
     # Écume Saline et Figuier contiennent chacune une des deux notes : la banque les départageait par son ordre
     assert propose_formula("parfum", "Produit : bougie.", kept)["name"] == "Écume Saline"
@@ -309,7 +344,7 @@ def test_the_explanation_tells_loved_notes_from_the_others():
     formula = propose_formula(
         "parfum", "Produit : bougie.", ["feuille-de-figuier", "bergamote"], loved_note_ids=["feuille-de-figuier"]
     )
-    assert "elle contient feuille de figuier, que vous aimez, et bergamote, que vous aimez un peu" in formula["explanation"]
+    assert "elle contient feuille de figuier, que vous aimez, et bergamote, qui vous laisse neutre" in formula["explanation"]
     # Quand toutes les notes gardées sont aimées, la phrase ne change pas
     same = propose_formula(
         "parfum", "Produit : bougie.", ["feuille-de-figuier", "bergamote"], loved_note_ids=["feuille-de-figuier", "bergamote"]

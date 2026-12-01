@@ -65,7 +65,7 @@ export function reformulate(label: string, reaction: Reaction): string {
   } else {
     said.push(
       reaction.opinion === 'some'
-        ? 'cette note vous plaît un peu.'
+        ? 'cette note vous laisse neutre.'
         : 'cette note n’est pas pour vous.',
     );
     if (side) said.push(`Vous lui trouvez ${side}.`);

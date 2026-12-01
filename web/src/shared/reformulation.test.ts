@@ -7,7 +7,7 @@ test('a kept note is said to be kept, a rejected one to be left out', () => {
     'Bergamote : vous aimez cette note. Je la garde dans votre composition.',
   );
   expect(reformulate('sel marin', { opinion: 'some' })).toBe(
-    'Sel marin : cette note vous plaît un peu. Je la garde dans votre composition.',
+    'Sel marin : cette note vous laisse neutre. Je la garde dans votre composition.',
   );
   expect(reformulate('algue', { opinion: 'no' })).toBe(
     'Algue : cette note n’est pas pour vous. Je l’écarte.',
@@ -53,7 +53,7 @@ test('for a note that is not loved, the words are a remark, not a reason to like
       intensity: 'trop_discrete',
     }),
   ).toBe(
-    'Sel marin : cette note vous plaît un peu. Vous lui trouvez un côté salé. Vous la trouvez trop discrète. Je la garde dans votre composition.',
+    'Sel marin : cette note vous laisse neutre. Vous lui trouvez un côté salé. Vous la trouvez trop discrète. Je la garde dans votre composition.',
   );
 });
 
@@ -73,7 +73,7 @@ test('what the brand adds when it corrects the guide is passed on as it is', () 
   expect(
     reformulate('algue', { opinion: 'some', comment: 'Oui, mais pas trop' }),
   ).toBe(
-    'Algue : cette note vous plaît un peu. Vous précisez : “Oui, mais pas trop”. Je le transmets tel quel à votre conseiller. Je la garde dans votre composition.',
+    'Algue : cette note vous laisse neutre. Vous précisez : “Oui, mais pas trop”. Je le transmets tel quel à votre conseiller. Je la garde dans votre composition.',
   );
 });
 

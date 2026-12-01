@@ -50,13 +50,14 @@ type Props = {
 
 /* L'avis, puis ce qu'il devient dans la composition */
 const CHOICES: [Opinion, string, string][] = [
-  ['love', 'Je l’aime', 'Je la garde'],
-  ['some', 'Un peu', 'Je la garde, sans plus'],
+  ['love', 'J’aime', 'Je la garde'],
+  /* « Neutre » est gardée : elle compte pour la formule, sans jamais porter une version (Product, 1er décembre) */
+  ['some', 'Neutre', 'Je la garde, sans plus'],
   ['no', 'Pas pour moi', 'On l’écarte'],
 ];
 const VERDICT: Record<Opinion, string> = {
   love: 'Aimée',
-  some: 'Gardée, un peu',
+  some: 'Neutre',
   no: 'Écartée',
 };
 /* Les longueurs du contrat. La première phrase d'une testeuse avait été coupée à 80 caractères. */
