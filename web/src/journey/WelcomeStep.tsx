@@ -115,8 +115,13 @@ export function WelcomeStep({
             className={field}
           />
         </dd>
-        <dt className="text-muted">Rôle</dt>
-        <dd>{ACCOUNT.role}</dd>
+        {/* Le rôle est celui de Léa : un visiteur qui écrit son nom n'est pas « Fondatrice » pour autant */}
+        {visitor.name.trim() === ACCOUNT.name && (
+          <>
+            <dt className="text-muted">Rôle</dt>
+            <dd>{ACCOUNT.role}</dd>
+          </>
+        )}
       </dl>
       <p className="mt-2 max-w-[52ch] text-sm text-secondary">
         Un compte de démonstration est proposé. Mettez votre nom et votre marque

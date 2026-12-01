@@ -103,9 +103,20 @@ paths:
       operationId: listBriefs
       summary: Lister les briefs
       description: |
-        Les cinquante briefs les plus récents, le plus récent d'abord.
-        Le prototype n'a pas de comptes : la liste est la même pour la marque
-        et pour le conseiller.
+        Les cinquante briefs les plus récents, le plus récent d'abord : la liste
+        du conseiller. Avec `ids`, seulement ces briefs-là : le prototype n'a pas
+        de comptes, l'espace de la marque ne demande donc que les briefs créés
+        depuis son navigateur. Ce n'est pas une protection : sans `ids`, la route
+        rend tous les briefs à qui la demande.
+      parameters:
+        - name: ids
+          in: query
+          required: false
+          description: Les identifiants des briefs voulus, séparés par des virgules, 50 au plus
+          schema:
+            type: string
+            pattern: '^[1-9][0-9]*(,[1-9][0-9]*){0,49}$'
+          example: '12,15'
       responses:
         '200':
           description: Les briefs
@@ -120,6 +131,8 @@ paths:
                     maxItems: 50
                     items:
                       $ref: '#/components/schemas/Brief'
+        '400':
+          $ref: '#/components/responses/BadRequest'
     post:
       tags: [Parcours]
       operationId: createBrief
@@ -292,9 +305,18 @@ paths:
                     qu'elle garde « un peu ». Chacune doit figurer dans `noteIds`.
                   items:
                     type: string
+                reactions:
+                  $ref: '#/components/schemas/KitReactions'
             example:
               noteIds: [iris, cedre]
               lovedNoteIds: [iris]
+              reactions:
+                iris:
+                  intensity: juste
+                  words: [poudre, doux]
+                vanille:
+                  intensity: trop_forte
+                  memo: Les résines oui, mais pas la vanille
       responses:
         '200':
           description: Notes validées
@@ -490,6 +512,7 @@ components:
           proposedNotes,
           notesSource,
           validatedNotes,
+          reactions,
           details,
           createdAt,
         ]
@@ -515,6 +538,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Note'
+        reactions:
+          $ref: '#/components/schemas/KitReactions'
         details:
           $ref: '#/components/schemas/BriefDetails'
         formulaName:
@@ -528,6 +553,54 @@ components:
         createdAt:
           type: string
           format: date-time
+    KitReactions:
+      type: object
+      description: |
+        Ce que la marque a dit de chaque fiole de son kit en plus de son avis, par identifiant de note.
+        Une note gardée comme une note écartée peut en avoir une. Le conseiller les lit :
+        aucun calcul ne s'en sert, le choix de la formule ne dépend que des notes gardées et aimées.
+      additionalProperties:
+        $ref: '#/components/schemas/KitReaction'
+    KitReaction:
+      type: object
+      additionalProperties: false
+      description: Tous les champs sont facultatifs. Une réaction vide ne s'enregistre pas.
+      properties:
+        intensity:
+          type: string
+          enum: [trop_discrete, juste, trop_forte]
+          description: Comment la marque trouve l'intensité de la fiole
+        words:
+          type: array
+          uniqueItems: true
+          description: Les mots que la marque choisit pour la fiole, dans une liste fermée
+          items:
+            type: string
+            enum:
+              [
+                frais,
+                lumineux,
+                doux,
+                sale,
+                vert,
+                sucre,
+                propre,
+                boise,
+                chaud,
+                poudre,
+              ]
+        memo:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: Ce que la fiole lui rappelle, avec ses mots. Transmis tel quel, jamais interprété.
+        comment:
+          type: string
+          minLength: 1
+          maxLength: 300
+          description: |
+            Ce qu'elle précise quand elle corrige la reformulation du guide.
+            Transmis tel quel au conseiller, jamais interprété.
     BriefDetails:
       type: object
       additionalProperties: false
@@ -734,7 +807,9 @@ components:
             Les versions de la formule, pour un parfum : `A`, plus fraîche, et `B`, plus chaude.
             Chacune met en avant deux notes de la formule, sans dosage. Une version n'est proposée
             que si la formule a une note qui la porte : sans note chaude, `B` est absente.
-            Une ou deux versions pour un parfum, vide pour un arôme.
+            Une note que la marque a écartée ne porte pas une version et n'est pas mise en avant.
+            Une ou deux versions pour un parfum, aucune si la marque a écarté toutes les notes
+            qui les portaient, vide pour un arôme.
             La règle est écrite dans `ia/data/deux_versions.md`.
           items:
             type: object

@@ -3,8 +3,8 @@
    Aucun échantillon ne part et aucune commande n'est passée : chaque passage simulé le dit. */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { Formula, Universe } from '../api';
-import { of } from '../shared/french';
+import type { Formula, Note, Universe } from '../api';
+import { listed, of } from '../shared/french';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 type Props = {
@@ -18,6 +18,9 @@ type Props = {
   briefId?: number;
   /* « Version A, plus fraîche », si la marque en a gardé une */
   version?: string;
+  /* Les notes que la marque a gardées, et celles qu'elle a écartées de son kit */
+  kept: Note[];
+  rejected: string[];
   onRestart: () => void;
 };
 
@@ -59,6 +62,8 @@ export function AcceptedStep({
   guide,
   briefId,
   version,
+  kept,
+  rejected,
   onRestart,
 }: Props) {
   const [received, setReceived] = useState(false);
@@ -71,6 +76,10 @@ export function AcceptedStep({
   /* L'origine de chaque matière, quand sa fiche la donne */
   const [origins, setOrigins] = useState<Record<string, string>>({});
   const reached = adjustments.length ? 3 : received ? 2 : 1;
+  /* La formule est une référence existante : elle peut ne pas contenir tout ce que la marque a gardé */
+  const absent = kept
+    .filter((note) => !formula.notes.some((part) => part.note.id === note.id))
+    .map((note) => note.label);
 
   useEffect(() => {
     let current = true;
@@ -172,11 +181,23 @@ export function AcceptedStep({
                   {note.label}
                 </span>
                 <span className="text-secondary">
-                  {origins[note.id] || 'Origine non documentée'}
+                  {rejected.includes(note.id)
+                    ? `Écartée de votre kit : votre ${expert} la retirera.`
+                    : origins[note.id] || 'Origine non documentée'}
                 </span>
               </li>
             ))}
           </ul>
+          {absent.length > 0 && (
+            <p className="mt-3 max-w-[60ch] text-[15px] text-secondary">
+              {absent.length === 1
+                ? 'Une note que vous avez gardée n’est pas'
+                : 'Des notes que vous avez gardées ne sont pas'}{' '}
+              dans cette formule : {listed(absent)}. {formula.name} est la
+              référence la plus proche de vos choix, pas une composition sur
+              mesure.
+            </p>
+          )}
 
           <button
             onClick={() => setReceived(true)}

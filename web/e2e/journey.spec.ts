@@ -60,15 +60,13 @@ async function describe(page: Page, universe: string, example: string) {
 const confirm = (page: Page) =>
   page.getByRole('button', { name: 'Oui, c’est ça' }).click();
 
-/* Donne un avis sur la fiole en cours, jusqu'à ce que le guide le reformule.
-   L'écran ignore un clic donné dans les 350 ms qui suivent le précédent, pour qu'un double clic
-   ne note pas deux fioles : un robot clique plus vite qu'une main, il recommence donc. */
+/* Donne un avis sur la fiole en cours et le valide : le guide le reformule */
 async function react(page: Page, choice: Locator) {
-  const heard = page.getByRole('region', { name: 'Reformulation' });
-  await expect(async () => {
-    if (!(await heard.isVisible())) await choice.click();
-    await expect(heard).toBeVisible({ timeout: 500 });
-  }).toPass();
+  await choice.click();
+  await page.getByRole('button', { name: 'Valider ma réaction' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Reformulation' }),
+  ).toBeVisible();
 }
 
 /* Le kit : donne le même avis sur chaque fiole, jusqu'à la dernière */
@@ -499,7 +497,7 @@ test('a solid perfume keeps its name from the welcome screen to the kit', async 
   await menu(page, 'Espace conseiller');
   const briefs = page.getByRole('list', { name: 'Briefs reçus' });
   await expect(
-    briefs.getByText(/Produit : parfum solide\./).first(),
+    briefs.getByText('parfum solide', { exact: true }).first(),
   ).toBeVisible();
 });
 
@@ -526,40 +524,91 @@ test('the brief says what is left to complete', async ({ page }) => {
   await expect(progress).toHaveText(/3 sur 13/);
 });
 
-test('the brand can hesitate on a vial, or say what it reminds her of', async ({
+test('the brand can hesitate on a vial, then correct the guide with her own words', async ({
   page,
 }) => {
   await reachTray(page, 'Un parfum', SEASIDE);
+  const validate = page.getByRole('button', { name: 'Valider ma réaction' });
+  const no = page.getByRole('button', { name: 'Pas pour moi', exact: true });
 
-  // « Je ne sais pas » : le guide repose la question autrement
+  // Sans avis, rien à valider : l'avis est la seule réponse obligatoire
+  await expect(validate).toBeDisabled();
+  // « Je ne sais pas » : le guide repose la question autrement, et la réponse devient un avis
   await page.getByRole('button', { name: 'Je ne sais pas' }).click();
   await page.getByRole('button', { name: 'Elle alourdit' }).click();
+  await expect(no).toHaveAttribute('aria-pressed', 'true');
+  await validate.click();
   // Le guide redit ce qu'il a compris : rien n'est enregistré avant « Oui, c'est ça »
   const heard = page.getByRole('region', { name: 'Reformulation' });
   await expect(heard).toContainText('vous hésitiez, et cette note alourdit');
   await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
-  // « Corriger » revient aux choix de la même fiole
+
+  // « Corriger » rouvre la même fiole avec ses réponses, et un champ pour le dire avec ses mots
   await heard.getByRole('button', { name: 'Corriger' }).click();
   await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
+  await expect(no).toHaveAttribute('aria-pressed', 'true');
+  await page
+    .getByLabel('Dites-le avec vos mots')
+    .fill('Trop marin pour une bougie');
+  // Choisir soi-même, c'est ne plus hésiter
+  await react(page, no);
+  await expect(heard).toContainText(
+    'cette note n’est pas pour vous. Vous précisez : “Trop marin pour une bougie”. Je le transmets tel quel à votre conseiller. Je l’écarte.',
+  );
+  await confirm(page);
+  await expect(page.getByText(/fiole 2 sur/)).toBeVisible();
+});
+
+test('a reservation written about a vial does not turn it into a loved note', async ({
+  page,
+}) => {
+  // Test utilisateur du 1er décembre : « les résines oui, mais pas la vanille » faisait passer la note en « Aimée »
+  await reachTray(page, 'Un parfum', SEASIDE);
+  const first = (
+    await page.getByRole('heading', { level: 1 }).innerText()
+  ).toLowerCase();
+  await page.getByRole('button', { name: 'Trop forte' }).click();
+  await page.getByRole('button', { name: 'sucré', exact: true }).click();
+  await page.getByRole('button', { name: 'chaud', exact: true }).click();
+  await page
+    .getByLabel('Ça me rappelle…')
+    .fill('Les résines oui, mais pas la vanille');
   await react(
     page,
     page.getByRole('button', { name: 'Pas pour moi', exact: true }),
   );
-  await expect(heard).toContainText('cette note n’est pas pour vous');
+  await expect(
+    page.getByRole('region', { name: 'Reformulation' }),
+  ).toContainText(
+    'cette note n’est pas pour vous. Vous lui trouvez un côté sucré et chaud. Vous la trouvez trop forte. Elle vous rappelle “Les résines oui, mais pas la vanille”. Je l’écarte.',
+  );
   await confirm(page);
-  await expect(page.getByText(/fiole 2 sur/)).toBeVisible();
-
-  // « Ça me rappelle… » : la marque dit quoi, et la fiole est gardée
-  const second = await page.getByRole('heading', { level: 1 }).innerText();
-  await page.getByRole('button', { name: 'Ça me rappelle…' }).click();
-  await page.getByLabel('Ce que cette fiole vous rappelle').fill('Un jardin');
-  await react(page, page.getByRole('button', { name: 'Je la garde' }));
-  await expect(heard).toContainText('cette note vous rappelle « Un jardin »');
-  await confirm(page);
+  // La fiole n'est pas gardée : le souvenir n'a pas décidé de l'avis
   const sheet = page.getByRole('region', {
     name: 'Votre feuille de composition',
   });
-  await expect(sheet.getByText(second, { exact: false })).toBeVisible();
+  await expect(sheet.getByText('Aucune fiole gardée')).toBeVisible();
+
+  // Le conseiller lit ce qu'elle en a dit, bien que la note soit écartée
+  await smell(page, 'Je l’aime');
+  await compose(page).click();
+  await menu(page, 'Espace conseiller');
+  await page
+    .getByRole('button', { name: /^Ouvrir le brief/ })
+    .first()
+    .click();
+  const opinion = page.getByRole('region', {
+    name: 'Avis de la marque sur son kit',
+  });
+  // Le nom de la note en tête de ligne, puis ce qu'elle en a dit
+  await expect(
+    opinion.getByRole('term').filter({ hasText: first }),
+  ).toBeVisible();
+  await expect(
+    opinion.getByText(
+      'trop forte · sucré, chaud · rappelle « Les résines oui, mais pas la vanille »',
+    ),
+  ).toBeVisible();
 });
 
 test('a coffee break rests the nose halfway through the tray', async ({
@@ -618,6 +667,42 @@ test('the brand finds its briefs and formulas in its space', async ({
   await expect(formulas.getByRole('listitem').first()).toBeVisible();
   await page.getByRole('button', { name: 'Revenir à l’atelier' }).click();
   await expect(page.getByText('prend forme.')).toBeVisible();
+});
+
+test('the brand space shows only the projects of this browser, and lets the brand resume', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await reachTray(page, 'Un parfum', SEASIDE);
+  await smell(page, 'Je l’aime');
+  await compose(page).click();
+  await page.getByLabel('Le nom de votre création').fill('Marée du soir');
+  await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
+  await menu(page, 'Léa · Mon espace');
+
+  // Son projet en tête, sous le nom qu'elle lui a donné, avec ce qui vient ensuite
+  const project = page.getByRole('region', { name: 'Votre projet en cours' });
+  await expect(project.getByText('Marée du soir')).toBeVisible();
+  await expect(
+    project.getByText('Le rappel d’Aurore, l’échantillon en main.'),
+  ).toBeVisible();
+  // Un seul brief : le sien, pas ceux que les autres tests ont laissés en base
+  await expect(
+    page.getByRole('region', { name: 'Mes briefs' }).getByRole('listitem'),
+  ).toHaveCount(1);
+  await project.getByRole('button', { name: 'Reprendre mon projet' }).click();
+  await expect(page.getByText('prend forme.')).toBeVisible();
+
+  // Un autre navigateur ne voit pas ce projet
+  const elsewhere = await browser.newContext({ baseURL });
+  const visitor = await elsewhere.newPage();
+  await visitor.goto('/');
+  await menu(visitor, 'Léa · Mon espace');
+  await expect(
+    visitor.getByText(/Aucun projet pour l’instant\./),
+  ).toBeVisible();
+  await elsewhere.close();
 });
 
 test('the advisor reads the brief and its potential in seven criteria', async ({
@@ -929,6 +1014,41 @@ test('a formula that holds a rejected note says so before it explains itself', a
   );
 });
 
+test('the follow-up says which material was rejected and which kept note is missing', async ({
+  page,
+}) => {
+  // Test utilisateur du 1er décembre : la note écartée restait listée comme les autres
+  await reachDemoTray(page);
+  // Trois notes aimées sont dans Écume Saline, qui contient aussi la menthe aquatique, écartée
+  await keepOnly(page, [
+    'sel marin',
+    'bergamote',
+    'algue',
+    'feuille de figuier',
+  ]);
+  await compose(page).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Écume Saline',
+  );
+  await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
+
+  const materials = page
+    .getByRole('list')
+    .filter({ hasText: 'Écartée de votre kit' });
+  await expect(
+    materials.getByRole('listitem').filter({ hasText: 'menthe aquatique' }),
+  ).toContainText('Écartée de votre kit : votre parfumeur la retirera.');
+  await expect(
+    materials.getByRole('listitem').filter({ hasText: 'Sel marin' }),
+  ).not.toContainText('Écartée');
+  // La feuille de figuier, gardée, n'est pas dans Écume Saline : l'écran le dit, et dit pourquoi
+  await expect(
+    page.getByText(
+      'Une note que vous avez gardée n’est pas dans cette formule : feuille de figuier.',
+    ),
+  ).toBeVisible();
+});
+
 test('a formula without a warm note does not promise two versions', async ({
   page,
 }) => {
@@ -1111,7 +1231,7 @@ test('the about page says what is real, what is simulated and why', async ({
 });
 
 /* Met une route de l'API en panne : elle fait attendre, puis répond une erreur, jusqu'à ce qu'on la répare */
-async function breakRoute(page: Page, url: string, error: string) {
+async function breakRoute(page: Page, url: string | RegExp, error: string) {
   let broken = true;
   await page.route(url, async (route) => {
     if (!broken) return route.continue();
@@ -1126,9 +1246,11 @@ async function breakRoute(page: Page, url: string, error: string) {
 test('the brand space says it is loading, then lets the brand retry', async ({
   page,
 }) => {
+  // L'espace ne demande que les briefs créés depuis ce navigateur : il lui en faut un pour avoir à charger
+  await page.addInitScript(() => localStorage.setItem('atelier.briefs', '[1]'));
   const repair = await breakRoute(
     page,
-    '**/api/briefs',
+    /\/api\/briefs\?ids=/,
     'Service indisponible, réessayez',
   );
   await page.goto('/');

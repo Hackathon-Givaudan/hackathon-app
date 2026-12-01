@@ -11,7 +11,7 @@ import {
 import gsap from 'gsap';
 import { api } from './api';
 import { BottleBoundary } from './bottle/BottleBoundary';
-import type { Brief, Formula, Universe } from './api';
+import type { Brief, Formula, KitReaction, Universe } from './api';
 import { noteColor } from './bottle/colors';
 import { AcceptedStep } from './journey/AcceptedStep';
 import {
@@ -22,6 +22,7 @@ import {
 } from './journey/BriefStep';
 import { AboutView } from './spaces/AboutView';
 import { AdvisorView } from './spaces/AdvisorView';
+import { mine, remember } from './spaces/mine';
 import { SpaceView } from './spaces/SpaceView';
 import { SessionStep, type SavedSession } from './journey/SessionStep';
 import { FormulaStep } from './journey/FormulaStep';
@@ -83,6 +84,8 @@ export default function App() {
   const [heardWishes, setHeardWishes] = useState('');
   /* L'avis de la marque sur chaque fiole de son kit */
   const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
+  /* Ce qu'elle a dit de chaque fiole en plus de son avis : l'intensité, des mots, un souvenir */
+  const [reactions, setReactions] = useState<Record<string, KitReaction>>({});
   const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
   /* Les fioles dont la marque a corrigé la reformulation du guide */
   const [corrected, setCorrected] = useState<string[]>([]);
@@ -107,6 +110,8 @@ export default function App() {
   const [session, setSession] = useState<SavedSession>();
   /* Les réponses du profil, gardées si la marque revient en arrière */
   const [profileAnswers, setProfileAnswers] = useState<string[]>([]);
+  /* Les briefs créés depuis ce navigateur : faute de comptes, ce sont ceux que « Mon espace » montre */
+  const [mineIds, setMineIds] = useState(mine);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const panel = useRef<HTMLElement>(null);
@@ -157,6 +162,11 @@ export default function App() {
       /* Revenir en arrière puis repartir sans rien changer ne crée pas un deuxième brief */
       const same = brief?.wishes === wishes.trim() ? brief : null;
       const created = same ?? (await api.createBrief(universe, wishes));
+      if (!mineIds.includes(created.id)) {
+        const known = [...mineIds, created.id];
+        setMineIds(known);
+        remember(known);
+      }
       /* Les précisions données à l'écran du brief partent avec lui : le conseiller les lit */
       const sent = toApiDetails(details);
       setBrief(
@@ -166,6 +176,7 @@ export default function App() {
       );
       if (!same) {
         setOpinions({});
+        setReactions({});
         setCorrected([]);
         setShownNote(undefined);
       }
@@ -178,6 +189,7 @@ export default function App() {
         brief!.id,
         keptIds,
         keptIds.filter((id) => opinions[id] === 'love'),
+        reactions,
       );
       setBrief(updated);
       setFormula(await api.proposeFormula(updated.id));
@@ -194,6 +206,7 @@ export default function App() {
     setBrief(null);
     setFormula(null);
     setOpinions({});
+    setReactions({});
     setCorrected([]);
     setShownNote(undefined);
     setHeardWishes('');
@@ -375,39 +388,56 @@ export default function App() {
           />
         </div>
         {help && <HelpDialog guide={guide} onClose={() => setHelp(false)} />}
-        {/* Sur un petit écran, les huit étapes ne tiennent pas en ligne : le carnet dit seulement où l'on est */}
-        <p
-          role="status"
-          aria-label="Carnet d’atelier"
-          className="w-full pb-3 text-sm text-secondary lg:sr-only"
-        >
-          Carnet d’atelier · étape {stepIndex + 1} sur {STEPS.length} ·{' '}
-          <span className="font-medium text-ink">{STEPS[stepIndex][1]}</span>
-        </p>
-        <ol
-          aria-label="Carnet d’atelier"
-          title={`Carnet d’atelier · étape ${stepIndex + 1} sur ${STEPS.length}`}
-          className="hidden w-full lg:flex xl:w-auto"
-        >
-          {STEPS.map(([id, label], index) => (
-            <li
-              key={id}
-              aria-current={index === stepIndex ? 'step' : undefined}
-              className={cn(
-                'flex h-14 items-center border-b-2 px-3 text-sm min-[1400px]:px-5',
-                index === stepIndex ? 'border-accent' : 'border-transparent',
-                index > stepIndex && 'text-muted',
-              )}
+        {/* Le carnet d'atelier ne dit où l'on est que dans le parcours : dans un espace, il mentirait */}
+        {view === 'journey' && (
+          <>
+            {/* Sur un petit écran, les huit étapes ne tiennent pas en ligne : le carnet dit seulement où l'on est */}
+            <p
+              role="status"
+              aria-label="Carnet d’atelier"
+              className="w-full pb-3 text-sm text-secondary lg:sr-only"
             >
-              <span className="mr-2 text-[12px] text-muted">{index + 1}</span>
-              {label}
-            </li>
-          ))}
-        </ol>
+              Carnet d’atelier · étape {stepIndex + 1} sur {STEPS.length} ·{' '}
+              <span className="font-medium text-ink">
+                {STEPS[stepIndex][1]}
+              </span>
+            </p>
+            <ol
+              aria-label="Carnet d’atelier"
+              title={`Carnet d’atelier · étape ${stepIndex + 1} sur ${STEPS.length}`}
+              className="hidden w-full lg:flex xl:w-auto"
+            >
+              {STEPS.map(([id, label], index) => (
+                <li
+                  key={id}
+                  aria-current={index === stepIndex ? 'step' : undefined}
+                  className={cn(
+                    'flex h-14 items-center border-b-2 px-3 text-sm min-[1400px]:px-5',
+                    index === stepIndex
+                      ? 'border-accent'
+                      : 'border-transparent',
+                    index > stepIndex && 'text-muted',
+                  )}
+                >
+                  <span className="mr-2 text-[12px] text-muted">
+                    {index + 1}
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
       </header>
 
       {view === 'space' && (
-        <SpaceView visitor={visitor} onBack={() => setView('journey')} />
+        <SpaceView
+          visitor={visitor}
+          guide={guide}
+          ids={mineIds}
+          live={brief ? { id: brief.id, name: creationName.trim() } : undefined}
+          onBack={() => setView('journey')}
+        />
       )}
       {view === 'advisor' && <AdvisorView onBack={() => setView('journey')} />}
       {view === 'about' && <AboutView onBack={() => setView('journey')} />}
@@ -593,9 +623,12 @@ export default function App() {
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 opinions={opinions}
-                onOpinion={(id, opinion) =>
-                  setOpinions((all) => ({ ...all, [id]: opinion }))
-                }
+                reactions={reactions}
+                onOpinion={(id, opinion, reaction) => {
+                  setOpinions((all) => ({ ...all, [id]: opinion }));
+                  if (reaction)
+                    setReactions((all) => ({ ...all, [id]: reaction }));
+                }}
                 corrected={corrected}
                 onCorrect={(id) =>
                   setCorrected((all) => (all.includes(id) ? all : [...all, id]))
@@ -639,6 +672,10 @@ export default function App() {
                 expert={expert}
                 guide={guide}
                 briefId={brief?.id}
+                kept={brief?.validatedNotes ?? []}
+                rejected={Object.keys(opinions).filter(
+                  (id) => opinions[id] === 'no',
+                )}
                 version={
                   // Une version unique n'a pas de nom à afficher : il n'y a pas d'autre version en face
                   (formula.versions?.length ?? 0) > 1

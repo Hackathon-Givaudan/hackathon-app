@@ -31,7 +31,7 @@ Pour que le modèle de langage lise les envies, installez [Ollama](https://ollam
 ollama pull mistral:7b
 ```
 
-Si vous aviez déjà lancé une version précédente, supprimez d'abord le dossier `db/data/` : la table des briefs a gagné des colonnes depuis, la dernière étant `notes_source`, et une ancienne base fait échouer le brief.
+Si vous aviez déjà lancé une version précédente, supprimez d'abord le dossier `db/data/` : la table des briefs a gagné des colonnes depuis, la dernière étant `reactions`, et une ancienne base fait échouer l'avis sur le kit.
 
 Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors les mots de la marque dans le référentiel. Les phrases de la démo, elles, sortent du cache du modèle, avec ou sans Ollama. Sous Linux, Ollama doit écouter sur toutes les interfaces (`OLLAMA_HOST=0.0.0.0`).
 
@@ -39,17 +39,17 @@ Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors 
 
 Le parcours suit la maquette du Product : la marque échange par écrit avec son guide, relit son brief, précise son profil, donne son avis sur un kit de notes, reçoit une formule, puis suit son échantillon. En face, le conseiller lit les briefs et leur potentiel.
 
-**Ce qui est réel.** Le front, l'API, PostgreSQL, le service `ia/` et l'appel au modèle. La séance : le modèle ne retient que des étiquettes de notre référentiel, et le code jette ce que la marque n'a pas dit. Le brief, ses précisions et le retour après essai, enregistrés en base. Les fiches matières, tirées des données de l'équipe Data, avec leurs sources. Le potentiel d'un brief : sept critères calculés par des règles écrites, sans modèle. Jusqu'à trois références proches, et pour un parfum une ou deux versions de la formule, plus fraîche ou plus chaude : calculées par des règles écrites, sans modèle.
+**Ce qui est réel.** Le front, l'API, PostgreSQL, le service `ia/` et l'appel au modèle. La séance : le modèle ne retient que des étiquettes de notre référentiel, et le code jette ce que la marque n'a pas dit. Le brief, ses précisions, ce que la marque dit de chaque fiole (son avis, l'intensité, des mots, un souvenir) et le retour après essai, enregistrés en base. Les fiches matières, tirées des données de l'équipe Data, avec leurs sources. Le potentiel d'un brief : sept critères calculés par des règles écrites, sans modèle. Jusqu'à trois références proches, et pour un parfum une ou deux versions de la formule, plus fraîche ou plus chaude : calculées par des règles écrites, sans modèle.
 
 **Ce qui est simulé, et dit à l'écran.**
 
 - La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes, marquées « fictif démo » dans `ia/data/`. Aucune formule de Givaudan. L'usage « parfum solide », celui du scénario de démo, a été ajouté aux sept références de parfum qui portaient déjà l'usage « parfum ».
 - La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure. Si elle contient une note écartée, l'écran le dit avant l'explication ; une référence sans note écartée ne passe devant que si la marque n'y perd aucune note aimée. La banque ne donne pas de proportions : l'écran n'en affiche pas.
 - Le guide : Aurore et Victor sont le même service, seul le prénom change. L'échange est écrit, il n'y a pas de voix. Ses questions, et ses reformulations à l'atelier, sont écrites dans le code, pas rédigées par le modèle.
-- Le compte : Léa, de Maison Lumen, est un compte de démonstration proposé par défaut. Le visiteur peut écrire son nom et sa marque à la bienvenue : ils ne quittent pas son écran, rien n'est enregistré. Il n'y a pas de connexion : l'espace de la marque et celui du conseiller montrent tous les briefs enregistrés, et sont ouverts à tous.
+- Le compte : Léa, de Maison Lumen, est un compte de démonstration proposé par défaut. Le visiteur peut écrire son nom et sa marque à la bienvenue : ils ne quittent pas son écran, rien n'est enregistré. Il n'y a pas de connexion : l'espace de la marque ne montre que les projets créés depuis le même navigateur, et celui du conseiller, ouvert à tous, montre tous les briefs. Ce tri n'est pas une protection : la route qui liste les briefs les rend tous à qui les demande.
 - Le conseiller : Karim n'existe pas. Sa validation du kit est un bouton « Démo ».
 - Le kit : aucune fiole n'est envoyée. La livraison et le créneau réservé sont des écrans, et un bouton « Démo » les saute, et l'avis sur chaque note se donne à l'écran.
-- Le devis et la commande : Givaudan n'a donné ni prix ni délai, l'écran dit « À confirmer par Karim ». Accepter le devis ou commander ne transmet rien.
+- Le devis et la commande : Givaudan n'a donné ni prix ni date de livraison, l'écran dit « À confirmer par Karim ». Les deux seuls délais affichés, environ un mois pour une formule de la banque et six mois en moyenne pour du sur-mesure, viennent de ses réponses citées dans la maquette (`ia/data/criteres_potentiel.json`). Accepter le devis ou commander ne transmet rien.
 - L'échantillon : rien n'est envoyé, sa réception est un bouton.
 - Les versions d'une formule de parfum : la version que la marque garde n'est pas enregistrée. Elle s'affiche dans son suivi, et le conseiller ne la voit pas.
 - La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le kit, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.

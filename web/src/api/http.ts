@@ -27,8 +27,12 @@ export const httpApi: Api = {
     call<Turn>('POST', '/session/turn', { universe, said, heard }),
   createBrief: (universe, wishes) =>
     call<Brief>('POST', '/briefs', { universe, wishes }),
-  validateNotes: (briefId, noteIds, lovedNoteIds) =>
-    call<Brief>('PUT', `/briefs/${briefId}/notes`, { noteIds, lovedNoteIds }),
+  validateNotes: (briefId, noteIds, lovedNoteIds, reactions) =>
+    call<Brief>('PUT', `/briefs/${briefId}/notes`, {
+      noteIds,
+      lovedNoteIds,
+      reactions,
+    }),
   proposeFormula: (briefId) =>
     call<Formula>('POST', `/briefs/${briefId}/formula`),
   acceptFormula: (briefId) =>
@@ -44,8 +48,11 @@ export const httpApi: Api = {
     }),
   completeBrief: (briefId, details) =>
     call<Brief>('PUT', `/briefs/${briefId}/details`, details),
-  listBriefs: () =>
-    call<{ briefs: Brief[] }>('GET', '/briefs').then(({ briefs }) => briefs),
+  listBriefs: (ids) =>
+    call<{ briefs: Brief[] }>(
+      'GET',
+      ids ? `/briefs?ids=${ids.join(',')}` : '/briefs',
+    ).then(({ briefs }) => briefs),
   potential: (briefId) =>
     call<Potential>('GET', `/briefs/${briefId}/potential`),
   giveFeedback: (briefId, adjustments) =>

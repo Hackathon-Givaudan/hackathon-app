@@ -95,35 +95,52 @@ AXES = load_axes()
 MARKED = 3
 
 
-def versions(universe: str, reference: Reference) -> list[dict]:
+def versions(universe: str, reference: Reference, rejected_note_ids: list[str] | None = None) -> list[dict]:
     """Les versions de la formule : plus fraîche, plus chaude. La règle est dans data/deux_versions.md.
 
     Chaque version met en avant deux notes de la formule : les plus fraîches, ou les plus chaudes.
     À égalité, l'ordre alphabétique de l'identifiant. Une version n'existe que si la formule a une note
     qui la porte : sans note chaude, pas de version « plus chaude ». Les notes gardées par la marque ne
-    changent rien ici. Pas de dosage : les proportions sont fixées par le parfumeur. Les arômes n'ont pas ces axes.
+    changent rien ici. Une note qu'elle a écartée ne porte pas une version et n'est pas mise en avant :
+    le parfumeur la retirera. Pas de dosage : les proportions sont fixées par le parfumeur.
+    Les arômes n'ont pas ces axes.
     """
     if universe != "parfum":
         return []
+    rejected = set(rejected_note_ids or [])
+    # Décision du Product du 1er décembre : la marque ne retrouve pas en avant une note qu'elle vient d'écarter
+    notes = [label for label in reference.notes if slug(label) not in rejected]
+
+    def axis_of(label: str, axis: int) -> int:
+        return AXES.get(slug(label), (0, 0))[axis]
 
     def accent(axis: int) -> list[str]:
-        return sorted(reference.notes, key=lambda label: (-AXES.get(slug(label), (0, 0))[axis], slug(label)))[:2]
+        return sorted(notes, key=lambda label: (-axis_of(label, axis), slug(label)))[:2]
 
     def marked(labels: list[str], axis: int) -> bool:
-        return AXES.get(slug(labels[0]), (0, 0))[axis] >= MARKED
+        return bool(labels) and axis_of(labels[0], axis) >= MARKED
+
+    def lacks(axis: int, word: str) -> str:
+        """« Cette formule n'a pas de note chaude », ou pourquoi : la note qui portait la version est écartée."""
+        gone = [label for label in reference.notes if slug(label) in rejected and axis_of(label, axis) >= MARKED]
+        if not gone:
+            return f"Cette formule n'a pas de note {word}"
+        one = len(gone) == 1
+        left = "la note que vous avez écartée" if one else "les notes que vous avez écartées"
+        return f"Sans {left} ({listed(gone)}), cette formule n'a pas de note {word}"
 
     fresher, warmer = accent(0), accent(1)
-    if set(fresher) == set(warmer):
+    fresh, warm = marked(fresher, 0), marked(warmer, 1)
+    if fresh and warm and set(fresher) == set(warmer):
         # Les mêmes notes sont les plus fraîches et les plus chaudes : une seule version est possible
         return [{"id": "A", "title": "Version A, plus fraîche", "accent": fresher, "why": f"Met en avant {listed(fresher)}."}]
 
-    fresh, warm = marked(fresher, 0), marked(warmer, 1)
     found = []
     if fresh:
-        why = f"Met en avant {listed(fresher)}." if warm else f"Cette formule n'a pas de note chaude : elle met en avant {listed(fresher)}."
+        why = f"Met en avant {listed(fresher)}." if warm else f"{lacks(1, 'chaude')} : elle met en avant {listed(fresher)}."
         found.append({"id": "A", "title": "Version A, plus fraîche", "accent": fresher, "why": why})
     if warm:
-        why = f"Met en avant {listed(warmer)}." if fresh else f"Cette formule n'a pas de note fraîche : elle met en avant {listed(warmer)}."
+        why = f"Met en avant {listed(warmer)}." if fresh else f"{lacks(0, 'fraîche')} : elle met en avant {listed(warmer)}."
         found.append({"id": "B", "title": "Version B, plus chaude", "accent": warmer, "why": why})
     return found
 
@@ -215,7 +232,7 @@ def propose_formula(
         "explanation": explain(universe, found, note_ids, rejected_note_ids, loved_note_ids),
         "source": reference.source,
         "nearby": nearby(universe, wishes, note_ids, rejected_note_ids, loved_note_ids),
-        "versions": versions(universe, reference),
+        "versions": versions(universe, reference, rejected_note_ids),
     }
     warning = warn(universe, reference, rejected_note_ids)
     if warning:

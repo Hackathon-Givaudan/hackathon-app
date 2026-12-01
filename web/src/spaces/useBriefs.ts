@@ -5,16 +5,20 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Brief } from '../api';
 
-export function useBriefs() {
+export function useBriefs(ids?: number[]) {
   const [briefs, setBriefs] = useState<Brief[]>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  /* L'espace de la marque ne demande que ses briefs. Sans aucun, il n'y a rien à demander. */
+  const asked = ids?.join(',');
+  const none = asked === '';
 
   useEffect(() => {
+    if (none) return;
     /* Une réponse arrivée après un nouvel essai ne compte plus */
     let current = true;
     api
-      .listBriefs()
+      .listBriefs(asked?.split(',').map(Number))
       .then((found) => {
         if (current) setBriefs(found);
       })
@@ -24,12 +28,12 @@ export function useBriefs() {
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [attempt, asked, none]);
 
   return {
-    briefs,
+    briefs: none ? [] : briefs,
     failed,
-    loading: !briefs && !failed,
+    loading: !none && !briefs && !failed,
     retry: () => {
       setFailed(false);
       setAttempt((count) => count + 1);

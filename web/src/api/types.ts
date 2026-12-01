@@ -20,6 +20,16 @@ export type Note = {
   loved?: boolean;
 };
 
+/* Ce que la marque dit d'une fiole en plus de son avis : KitReaction dans openapi.yaml.
+   Le conseiller le lit ; aucun calcul ne s'en sert. */
+export type KitReaction = {
+  intensity?: 'trop_discrete' | 'juste' | 'trop_forte';
+  words?: string[];
+  /* Ce que la fiole lui rappelle, et ce qu'elle précise en corrigeant le guide : cités, jamais interprétés */
+  memo?: string;
+  comment?: string;
+};
+
 export type Brief = {
   id: number;
   universe: Universe;
@@ -28,6 +38,8 @@ export type Brief = {
   proposedNotes: Note[];
   notesSource: ReadingSource;
   validatedNotes: Note[];
+  /* Par identifiant de note, gardée ou écartée */
+  reactions?: Record<string, KitReaction>;
   /* Les précisions du brief : budget, cible, pays… toutes facultatives */
   details?: BriefDetails;
   /* Absents tant qu'il n'y a ni formule ni retour après essai */
@@ -107,18 +119,20 @@ export type Material = {
 export type Api = {
   sessionTurn(universe: Universe, said: string, heard: Idea[]): Promise<Turn>;
   createBrief(universe: Universe, wishes: string): Promise<Brief>;
-  /* Les notes gardées, et parmi elles celles que la marque aime */
+  /* Les notes gardées, parmi elles celles que la marque aime, et ce qu'elle a dit de chaque fiole */
   validateNotes(
     briefId: number,
     noteIds: string[],
     lovedNoteIds: string[],
+    reactions?: Record<string, KitReaction>,
   ): Promise<Brief>;
   proposeFormula(briefId: number): Promise<Formula>;
   acceptFormula(briefId: number): Promise<Brief>;
   /* La fiche d'une note pour un univers : null si elle n'est pas documentée pour lui */
   material(noteId: string, universe: Universe): Promise<Material | null>;
   completeBrief(briefId: number, details: BriefDetails): Promise<Brief>;
-  listBriefs(): Promise<Brief[]>;
+  /* Sans `ids`, la liste du conseiller ; avec, seulement ces briefs-là */
+  listBriefs(ids?: number[]): Promise<Brief[]>;
   potential(briefId: number): Promise<Potential>;
   giveFeedback(briefId: number, adjustments: string[]): Promise<Brief>;
 };
