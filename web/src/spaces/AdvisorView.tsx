@@ -1,9 +1,9 @@
 /* L'espace du conseiller Givaudan (écrans business de la V3) : le tableau de bord des briefs reçus,
-   puis, pour un brief, ce que la marque a dit, ses précisions, son retour et le potentiel estimé.
+   puis, pour un brief, ce que la marque a dit, son avis sur le kit, ses précisions, son retour et le potentiel estimé.
    Le potentiel est une hypothèse calculée par des règles écrites : le conseiller décide. */
 import { useState } from 'react';
 import { api } from '../api';
-import type { Brief, Potential } from '../api';
+import type { Brief, Formula, Potential } from '../api';
 import { FIELDS, labelOf } from '../journey/BriefStep';
 import {
   cn,
@@ -26,6 +26,10 @@ const FEEDBACK: Record<string, string> = {
   plus_doux: 'plus doux',
   parfait: 'parfait comme ça',
 };
+/* « algue et menthe aquatique » */
+const listed = (labels: string[]) =>
+  new Intl.ListFormat('fr', { type: 'conjunction' }).format(labels);
+
 const NUMBERS: [string, string, string][] = [
   ['budgetPerKg', 'Budget visé au kilo', '€ / kg'],
   ['annualVolumeKg', 'Volume annuel', 'kg / an'],
@@ -38,11 +42,20 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
   const [potential, setPotential] = useState<Potential>();
   /* Le potentiel du brief ouvert n'a pas pu être calculé */
   const [failed, setFailed] = useState(false);
+  /* La formule du brief ouvert, pour dire au conseiller ce qu'elle contient et que la marque a écarté */
+  const [formula, setFormula] = useState<Formula>();
 
   function open(brief: Brief) {
     setOpened(brief);
     setPotential(undefined);
     setFailed(false);
+    setFormula(undefined);
+    /* La route de la formule renvoie celle qui est déjà enregistrée : elle n'en crée pas une autre */
+    if (brief.formulaName)
+      api
+        .proposeFormula(brief.id)
+        .then(setFormula)
+        .catch(() => setFormula(undefined));
     api
       .potential(brief.id)
       .then(setPotential)
@@ -68,6 +81,33 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
       ),
       ...(details.note ? [['Précision libre', String(details.note)]] : []),
     ];
+    /* L'avis de la marque sur chaque fiole : il existe dès qu'elle a composé sa feuille */
+    const kept = opened.validatedNotes;
+    const rejected = opened.proposedNotes.filter(
+      (note) => !kept.some((other) => other.id === note.id),
+    );
+    const opinions =
+      opened.status === 'notes_proposed'
+        ? []
+        : [
+            ['Aimées', kept.filter((note) => note.loved)],
+            ['Gardées, un peu', kept.filter((note) => !note.loved)],
+            ['Écartées', rejected],
+          ].flatMap(([label, notes]) =>
+            notes.length
+              ? [
+                  [
+                    label as string,
+                    (notes as typeof kept).map((note) => note.label).join(', '),
+                  ],
+                ]
+              : [],
+          );
+    /* L'écran de la formule a dit à la marque que son parfumeur pourra retirer ces notes : le conseiller le lit ici */
+    const toRemove = (formula?.notes ?? [])
+      .map(({ note }) => note)
+      .filter((note) => rejected.some((other) => other.id === note.id))
+      .map((note) => note.label);
     return (
       <div className="mx-auto w-full max-w-4xl px-5 pb-10 pt-10 md:px-10">
         <p className={smallLabel}>
@@ -88,6 +128,40 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
             <span className={smallLabel}>Retour après essai</span>{' '}
             {opened.feedback.map((item) => FEEDBACK[item] ?? item).join(', ')}
           </p>
+        )}
+        {toRemove.length > 0 && (
+          <p
+            role="note"
+            aria-label="Notes à retirer de la formule"
+            className="mt-4 max-w-[60ch] border-l-2 border-accent py-0.5 pl-4 text-[16px] leading-snug"
+          >
+            <span className={cn(smallLabel, 'block')}>
+              À retirer de la formule
+            </span>
+            {opened.formulaName} contient{' '}
+            {toRemove.length === 1
+              ? 'une note que la marque a écartée'
+              : 'des notes que la marque a écartées'}{' '}
+            : {listed(toRemove)}. L’écran lui a dit que son{' '}
+            {opened.universe === 'arome' ? 'aromaticien' : 'parfumeur'} pourra{' '}
+            {toRemove.length === 1 ? 'la' : 'les'} retirer.
+          </p>
+        )}
+
+        {opinions.length > 0 && (
+          <section aria-label="Avis de la marque sur son kit" className="mt-6">
+            <h2 className="text-[20px] font-semibold">
+              Avis de la marque sur son kit
+            </h2>
+            <dl className="mt-2 grid max-w-xl grid-cols-[190px_1fr] gap-y-1 border-t border-line-strong pt-3 text-[16px]">
+              {opinions.map(([label, notes]) => (
+                <div key={label} className="contents">
+                  <dt className="text-muted">{label}</dt>
+                  <dd>{notes}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         )}
 
         <section aria-label="Précisions du brief" className="mt-6">

@@ -911,6 +911,22 @@ test('a formula that holds a rejected note says so before it explains itself', a
     'Écume Saline',
   );
   await expect(nearby.getByText('Figuier')).toHaveCount(0);
+
+  // Le conseiller lit l'avis de la marque sur son kit, et ce qu'il faudra retirer de la formule
+  await menu(page, 'Espace conseiller');
+  await page
+    .getByRole('button', { name: /^Ouvrir le brief/ })
+    .first()
+    .click();
+  const opinion = page.getByRole('region', {
+    name: 'Avis de la marque sur son kit',
+  });
+  await expect(opinion.getByText('sel marin, bergamote')).toBeVisible();
+  await expect(
+    page.getByRole('note', { name: 'Notes à retirer de la formule' }),
+  ).toContainText(
+    'Écume Saline contient des notes que la marque a écartées : algue et menthe aquatique.',
+  );
 });
 
 test('a formula without a warm note does not promise two versions', async ({
