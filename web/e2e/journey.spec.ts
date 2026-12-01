@@ -1155,9 +1155,7 @@ test('the demo phrases are offered near the field, and one click sends them', as
   await talk(page, 2);
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
   // La phrase dit « parfum solide » : l'écran reprend les mots de la marque
-  await expect(
-    heard.getByText('parfum solide', { exact: true }),
-  ).toBeVisible();
+  await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
   await expect(heard.getByText('bord de mer', { exact: true })).toBeVisible();
 
   // La phrase dite n'est plus proposée ; la suite du scénario l'est
