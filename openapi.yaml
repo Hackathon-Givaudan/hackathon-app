@@ -612,7 +612,7 @@ components:
                 enum: [favorable, a_verifier, a_completer]
               reason:
                 type: string
-                description: La raison, tirée du brief. Une valeur inconnue s'écrit « [X] ».
+                description: La raison, tirée du brief. Quand Givaudan n'a pas donné un seuil, la raison le dit.
         favorable:
           type: integer
           minimum: 0
