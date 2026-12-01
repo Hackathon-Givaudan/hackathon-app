@@ -15,14 +15,14 @@ export function Dialog({ title, onClose, children }: Props) {
         aria-modal="true"
         aria-label={title}
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[90svh] w-full max-w-xl overflow-auto rounded-xl border border-line bg-card p-6 shadow-xl"
+        className="max-h-[90svh] w-full max-w-xl overflow-auto rounded-2xl border border-line bg-card p-6 shadow-[0_30px_70px_-24px_rgb(29_27_24/0.45)] md:p-8"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 className="font-semibold text-[30px] leading-tight">{title}</h2>
+          <h2 className="f-display text-[36px] leading-tight">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Fermer"
-            className="grid size-10 shrink-0 place-items-center hover:bg-soft"
+            className="-mr-2 -mt-1 grid size-11 shrink-0 place-items-center rounded-full hover:bg-soft"
           >
             <X className="size-5" />
           </button>

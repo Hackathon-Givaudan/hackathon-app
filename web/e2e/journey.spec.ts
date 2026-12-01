@@ -499,7 +499,7 @@ test('a solid perfume keeps its name from the welcome screen to the kit', async 
   await menu(page, 'Espace conseiller');
   const briefs = page.getByRole('list', { name: 'Briefs reçus' });
   await expect(
-    briefs.getByText(/Produit : parfum solide\./).first(),
+    briefs.getByText('parfum solide', { exact: true }).first(),
   ).toBeVisible();
 });
 
