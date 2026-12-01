@@ -49,7 +49,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - Le compte : Léa, de Maison Lumen, est un compte de démonstration proposé par défaut. Le visiteur peut écrire son nom et sa marque à la bienvenue : ils ne quittent pas son écran, rien n'est enregistré. Il n'y a pas de connexion : l'espace de la marque et celui du conseiller montrent tous les briefs enregistrés, et sont ouverts à tous.
 - Le conseiller : Karim n'existe pas. Sa validation du kit est un bouton « Démo ».
 - Le kit : aucune fiole n'est envoyée. La livraison et le créneau réservé sont des écrans, et un bouton « Démo » les saute, et l'avis sur chaque note se donne à l'écran.
-- Le devis et la commande : Givaudan n'a donné ni prix ni délai, l'écran dit « À confirmer par Karim ». Accepter le devis ou commander ne transmet rien.
+- Le devis et la commande : Givaudan n'a donné ni prix ni date de livraison, l'écran dit « À confirmer par Karim ». Les deux seuls délais affichés, environ un mois pour une formule de la banque et six mois en moyenne pour du sur-mesure, viennent de ses réponses citées dans la maquette (`ia/data/criteres_potentiel.json`). Accepter le devis ou commander ne transmet rien.
 - L'échantillon : rien n'est envoyé, sa réception est un bouton.
 - Les versions d'une formule de parfum : la version que la marque garde n'est pas enregistrée. Elle s'affiche dans son suivi, et le conseiller ne la voit pas.
 - La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le kit, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.
