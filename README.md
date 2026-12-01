@@ -54,7 +54,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - Les versions d'une formule de parfum : la version que la marque garde n'est pas enregistrée. Elle s'affiche dans son suivi, et le conseiller ne la voit pas.
 - La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le kit, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.
 
-**Ce qui reste une hypothèse.** Les fiches couvrent 48 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide. Les axes de fraîcheur et de chaleur qui donnent les versions d'une formule sont des estimations de l'équipe Data, à faire valider par un parfumeur.
+**Ce qui reste une hypothèse.** Les fiches couvrent 49 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide. Les axes de fraîcheur et de chaleur qui donnent les versions d'une formule sont des estimations de l'équipe Data, à faire valider par un parfumeur.
 
 **En ligne : un cache, pas de modèle.** Le serveur n'a pas de carte graphique : `mistral:7b` n'y tourne pas ([ADR 0015](docs/adr/0015-cache-des-reponses-du-modele.md)). Le service `ia/` rend à la place les lectures que ce modèle a données à l'avance, enregistrées dans `ia/data/cache_modele.json` par un script, jamais à la main. Trois chemins, dans cet ordre :
 
