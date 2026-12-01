@@ -280,31 +280,38 @@ export function SessionStep({
           </p>
         ) : (
           <ul className="mt-2 border-t border-line-strong">
-            {shown.map((idea) => (
-              <li
-                key={idea.label}
-                className="flex items-start gap-3 border-b border-line py-2"
-              >
-                <span className="flex-1">
-                  <span className={smallLabel}>{KINDS[idea.kind]}</span>{' '}
-                  <span className="text-[17px] first-letter:uppercase">
-                    {solid && idea.kind === 'usage' && idea.label === 'parfum'
-                      ? SOLID
-                      : idea.label}
-                  </span>
-                  <span className="block text-sm opacity-75">
-                    « {idea.quote} »
-                  </span>
-                </span>
-                <button
-                  onClick={() => remove(idea.label)}
-                  aria-label={`Retirer ${idea.label}`}
-                  className="grid size-9 place-items-center hover:bg-soft"
+            {shown
+              .map((idea) => ({
+                ...idea,
+                /* Le mot affiché : celui de la marque quand elle a écrit « parfum solide » */
+                shownAs:
+                  solid && idea.kind === 'usage' && idea.label === 'parfum'
+                    ? SOLID
+                    : idea.label,
+              }))
+              .map((idea) => (
+                <li
+                  key={idea.label}
+                  className="flex items-start gap-3 border-b border-line py-2"
                 >
-                  <X className="size-4" />
-                </button>
-              </li>
-            ))}
+                  <span className="flex-1">
+                    <span className={smallLabel}>{KINDS[idea.kind]}</span>{' '}
+                    <span className="text-[17px] first-letter:uppercase">
+                      {idea.shownAs}
+                    </span>
+                    <span className="block text-sm opacity-75">
+                      « {idea.quote} »
+                    </span>
+                  </span>
+                  <button
+                    onClick={() => remove(idea.label)}
+                    aria-label={`Retirer ${idea.shownAs}`}
+                    className="grid size-9 place-items-center hover:bg-soft"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </li>
+              ))}
           </ul>
         )}
         <p role="status" className="mt-2 min-h-6 text-[15px]">

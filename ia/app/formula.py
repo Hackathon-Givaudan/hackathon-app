@@ -47,13 +47,8 @@ def ranked(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: l
     return sorted((ref for ref in REFERENCES[universe] if kept_in(ref, note_ids)), key=rank, reverse=True)
 
 
-def closest(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str]) -> Reference | None:
-    """La référence proposée, ou None si aucune ne contient une note validée."""
-    return next(iter(ranked(universe, wishes, note_ids, rejected_note_ids)), None)
-
-
 def nearby(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str]) -> list[dict]:
-    """Jusqu'à trois références proches, la proposée en premier. Même classement que `closest`.
+    """Jusqu'à trois références proches, la proposée en premier, dans l'ordre de `ranked`.
     Après la proposée, une référence qui contient une note écartée n'est pas montrée."""
     found = ranked(universe, wishes, note_ids, rejected_note_ids)
     shown = [ref for place, ref in enumerate(found) if place == 0 or not kept_in(ref, rejected_note_ids)]
@@ -118,20 +113,24 @@ def versions(universe: str, reference: Reference) -> list[dict]:
 EXPERTS = {"parfum": "parfumeur", "arome": "aromaticien"}
 
 
-def explain(universe: str, reference: Reference, note_ids: list[str], rejected_note_ids: list[str]) -> str:
-    """La phrase du code : les notes validées retrouvées. Si la référence contient une note écartée,
-    c'est qu'aucune autre ne convenait : la phrase commence par le dire."""
+def explain(universe: str, reference: Reference, note_ids: list[str], rejected_note_ids: list[str], passed: bool) -> str:
+    """La phrase du code : les notes validées retrouvées, et ce que les notes écartées ont changé au choix.
+
+    `passed` : une référence a été passée parce qu'elle contenait une note écartée. La phrase le dit, pour que
+    « la plus proche » reste vrai. Si la référence proposée en contient une elle-même, c'est que toutes en
+    contenaient : la phrase commence par là.
+    """
     rejected = kept_in(reference, rejected_note_ids)
-    text = (
-        f"Parmi nos références existantes, {reference.name} est la plus proche de vos choix : "
-        f"elle contient {listed(kept_in(reference, note_ids))} (famille {reference.family})."
-    )
-    if not rejected:
-        return text
-    return (
-        f"Aucune référence de notre banque ne contient vos notes sans {' ni '.join(rejected)} : "
-        f"votre {EXPERTS[universe]} pourra {'la' if len(rejected) == 1 else 'les'} retirer. {text}"
-    )
+    contains = f"elle contient {listed(kept_in(reference, note_ids))} (famille {reference.family})"
+    if rejected:
+        return (
+            "Toutes nos références qui contiennent vos notes contiennent aussi une note que vous avez écartée. "
+            f"{reference.name} est la plus proche de vos choix : {contains}. "
+            f"Elle contient aussi {listed(rejected)} : "
+            f"votre {EXPERTS[universe]} pourra {'la' if len(rejected) == 1 else 'les'} retirer."
+        )
+    among = "Parmi nos références sans note écartée" if passed else "Parmi nos références existantes"
+    return f"{among}, {reference.name} est la plus proche de vos choix : {contains}."
 
 
 def cites_only(text: str, reference: Reference, universe: str) -> bool:
@@ -154,9 +153,11 @@ def propose_formula(
 ) -> dict | None:
     """Geste 3 : la formule au format Formula de openapi.yaml, ou None si aucune référence ne contient ces notes."""
     rejected_note_ids = rejected_note_ids or []
-    reference = closest(universe, wishes, note_ids, rejected_note_ids)
-    if reference is None:
+    found = ranked(universe, wishes, note_ids, rejected_note_ids)
+    if not found:
         return None
+    reference = found[0]
+    passed = any(kept_in(other, rejected_note_ids) for other in found)
 
     # Le niveau (Tête, Cœur, Fond…) tient lieu de famille : c'est ce que l'écran de la formule affiche
     labels = [(tier, label) for tier, tier_labels in reference.tiers.items() for label in tier_labels]
@@ -167,7 +168,7 @@ def propose_formula(
             {"note": {"id": slug(label), "label": label, "family": tier}, "share": share}
             for (tier, label), share in zip(labels, shares(len(labels)))
         ],
-        "explanation": explain(universe, reference, note_ids, rejected_note_ids),
+        "explanation": explain(universe, reference, note_ids, rejected_note_ids, passed),
         "source": reference.source,
         "nearby": nearby(universe, wishes, note_ids, rejected_note_ids),
         "versions": versions(universe, reference),

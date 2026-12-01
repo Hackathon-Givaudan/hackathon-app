@@ -65,7 +65,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 
 La source s'affiche sous chaque réponse du guide et sur le kit : elle vient de l'API, l'écran ne la devine pas. Un bandeau le rappelle sur chaque page, et la page « À propos » le résume. Hors du cache, donc lus sans modèle en ligne : une phrase tapée autrement que celles proposées, les réponses rapides, et un brief complété par les questions du profil.
 
-**Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 37 phrases de la démo, il ne change pas ce que le guide entend, et il change un kit sur 208. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
+**Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 38 phrases de la démo, il ne change pas ce que le guide entend, et il change un kit sur 208. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
 
 **Ce que la maquette montre et que le code ne fait pas.** La voix, l'import d'un document de brief, la séance en direct côté conseiller.
 

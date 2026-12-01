@@ -17,6 +17,7 @@ const SIMULATED = [
   'La formule proposée : la référence existante la plus proche des notes gardées, sans note écartée quand la banque le permet, jamais une composition sur mesure.',
   'Le guide : Aurore et Victor sont le même service, seul le prénom change. Leurs questions sont écrites dans le code.',
   'Le modèle en ligne : le serveur n’a pas de carte graphique. Ses lectures sont calculées à l’avance pour les phrases de la démo. Une autre phrase est lue sans modèle, et l’écran le dit sous chaque réponse.',
+  'Le parfum solide : notre référentiel ne connaît que l’usage « parfum ». L’écran reprend vos mots et montre un boîtier, mais le brief que lit le conseiller dit « parfum ».',
   'Les comptes : Léa et Karim n’existent pas. Il n’y a pas de connexion, et les deux espaces montrent tous les briefs enregistrés.',
   'Le kit et l’échantillon : rien n’est envoyé. La livraison et la réception sont des écrans.',
   'Le devis et la commande : ni prix ni délai, l’écran dit « À confirmer par Karim ». Accepter ou commander ne transmet rien.',

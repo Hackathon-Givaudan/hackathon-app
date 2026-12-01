@@ -2,7 +2,7 @@
   "version": "1.0",
   "source": "liste des 7 critères : maquette V3 (écran Business 05) ; règles : hypothèse équipe Data, à valider avec Givaudan",
   "date_source": "2026-11-12",
-  "seuils_inconnus": "Givaudan n'a pas donné de seuil de volume ni de budget : ils restent à [X].",
+  "seuils_inconnus": "Givaudan n'a pas donné de seuil de volume ni de budget : la raison d'un critère le dit, sans en inventer.",
   "criteres": [
     {
       "id": "cible",
