@@ -734,7 +734,9 @@ components:
             Les versions de la formule, pour un parfum : `A`, plus fraîche, et `B`, plus chaude.
             Chacune met en avant deux notes de la formule, sans dosage. Une version n'est proposée
             que si la formule a une note qui la porte : sans note chaude, `B` est absente.
-            Une ou deux versions pour un parfum, vide pour un arôme.
+            Une note que la marque a écartée ne porte pas une version et n'est pas mise en avant.
+            Une ou deux versions pour un parfum, aucune si la marque a écarté toutes les notes
+            qui les portaient, vide pour un arôme.
             La règle est écrite dans `ia/data/deux_versions.md`.
           items:
             type: object
