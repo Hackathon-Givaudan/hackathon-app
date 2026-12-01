@@ -22,6 +22,12 @@ test('a memory is quoted with the words of the brand', () => {
   );
 });
 
+test('a memory left unwritten is not turned into « vous aimez »', () => {
+  expect(reformulate('algue', { opinion: 'love', memo: '' })).toBe(
+    'Algue : cette note vous rappelle quelque chose. Je la garde dans votre composition.',
+  );
+});
+
 test('a hesitation is said, with the answer that settled it', () => {
   expect(reformulate('algue', { opinion: 'no', unsure: true })).toBe(
     'Algue : vous hésitiez, et cette note alourdit votre création. Je l’écarte.',
