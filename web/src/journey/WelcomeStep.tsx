@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Universe } from '../api';
+import { SOLID } from '../shared/product';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 import { VOCABULARY } from '../shared/vocabulary';
 
@@ -22,9 +23,11 @@ const GUIDES: [Guide, string][] = [
   ['Victor', 'la même méthode, sous un autre prénom.'],
 ];
 
-/* Les produits de la maquette V3, avec leur contenant. Le choix est facultatif. */
+/* Les produits de la maquette, avec leur contenant. Le choix est facultatif.
+   Le parfum solide ouvre la liste : c'est le produit du scénario de démo. */
 export const PRODUCTS: Record<Universe, [string, string, string][]> = {
   parfum: [
+    ['Parfum solide', 'Boîtier de poche', `un ${SOLID}`],
     ['Parfum', 'Flacon', 'un parfum'],
     ['Bougie', 'Verre', 'une bougie'],
     ['Lessive', 'Flacon', 'une lessive'],
@@ -117,7 +120,7 @@ export function WelcomeStep({
       <p className="mt-1 text-[15px] text-secondary">
         Pas sûre ? {guide} le déduira de votre récit.
       </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {PRODUCTS[universe].map(([name, container, said]) => (
           <button
             key={name}
