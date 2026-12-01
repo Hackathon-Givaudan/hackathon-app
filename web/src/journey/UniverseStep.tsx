@@ -58,9 +58,8 @@ export function UniverseStep({
         De votre idée à un échantillon.
       </h1>
       <p className="mt-4 max-w-[46ch] text-[18px] leading-snug">
-        Racontez votre projet avec vos mots. Aurore, parfumeuse et
-        aromaticienne IA, les traduit en notes et vous guide jusqu’à votre
-        première formule.
+        Racontez votre projet avec vos mots. Aurore, parfumeuse et aromaticienne
+        IA, les traduit en notes et vous guide jusqu’à votre première formule.
       </p>
 
       <button onClick={() => setGuide(true)} className={`${linkButton} mt-3`}>
