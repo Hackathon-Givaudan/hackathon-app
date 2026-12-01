@@ -37,7 +37,7 @@ Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors 
 
 ## Ce qui est simulé
 
-Le parcours suit la maquette du Product : la marque échange par écrit avec son guide, relit son brief, précise son profil, donne son avis sur un plateau de notes, reçoit une formule, puis suit son échantillon. En face, le conseiller lit les briefs et leur potentiel.
+Le parcours suit la maquette du Product : la marque échange par écrit avec son guide, relit son brief, précise son profil, donne son avis sur un kit de notes, reçoit une formule, puis suit son échantillon. En face, le conseiller lit les briefs et leur potentiel.
 
 **Ce qui est réel.** Le front, l'API, PostgreSQL, le service `ia/` et l'appel au modèle. La séance : le modèle ne retient que des étiquettes de notre référentiel, et le code jette ce que la marque n'a pas dit. Le brief, ses précisions et le retour après essai, enregistrés en base. Les fiches matières, tirées des données de l'équipe Data, avec leurs sources. Le potentiel d'un brief : sept critères calculés par des règles écrites, sans modèle. Jusqu'à trois références proches, et pour un parfum une ou deux versions de la formule, plus fraîche ou plus chaude : calculées par des règles écrites, sans modèle.
 
@@ -47,14 +47,14 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure. La banque ne donne pas de proportions : l'écran n'en affiche pas.
 - Le guide : Aurore et Victor sont le même service, seul le prénom change. L'échange est écrit, il n'y a pas de voix. Ses questions sont écrites dans le code, pas rédigées par le modèle.
 - Le compte : Léa, de Maison Lumen, est un faux compte. Il n'y a pas de connexion : l'espace de la marque et celui du conseiller montrent tous les briefs enregistrés, et sont ouverts à tous.
-- Le conseiller : Karim n'existe pas. Sa validation du plateau est un bouton « Démo ».
-- Le plateau : aucune fiole n'est envoyée. La livraison, le kit atelier et le créneau réservé sont des écrans, et l'avis sur chaque note se donne à l'écran.
-- Le devis et la commande : Givaudan n'a donné ni prix ni délai, ils s'écrivent `[X]`. Accepter le devis ou commander ne transmet rien.
+- Le conseiller : Karim n'existe pas. Sa validation du kit est un bouton « Démo ».
+- Le kit : aucune fiole n'est envoyée. La livraison, le coffret atelier et le créneau réservé sont des écrans, et l'avis sur chaque note se donne à l'écran.
+- Le devis et la commande : Givaudan n'a donné ni prix ni délai, l'écran dit « À confirmer par Karim ». Accepter le devis ou commander ne transmet rien.
 - L'échantillon : rien n'est envoyé, sa réception est un bouton.
 - Les versions d'une formule de parfum : la version que la marque garde n'est pas enregistrée. Elle s'affiche dans son suivi, et le conseiller ne la voit pas.
-- La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le plateau, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.
+- La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le kit, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.
 
-**Ce qui reste une hypothèse.** Les fiches couvrent 44 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide. Les axes de fraîcheur et de chaleur qui donnent les versions d'une formule sont des estimations de l'équipe Data, à faire valider par un parfumeur.
+**Ce qui reste une hypothèse.** Les fiches couvrent 48 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide. Les axes de fraîcheur et de chaleur qui donnent les versions d'une formule sont des estimations de l'équipe Data, à faire valider par un parfumeur.
 
 **En ligne : un cache, pas de modèle.** Le serveur n'a pas de carte graphique : `mistral:7b` n'y tourne pas ([ADR 0015](docs/adr/0015-cache-des-reponses-du-modele.md)). Le service `ia/` rend à la place les lectures que ce modèle a données à l'avance, enregistrées dans `ia/data/cache_modele.json` par un script, jamais à la main. Trois chemins, dans cet ordre :
 
@@ -62,7 +62,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - le modèle en direct, s'il y en a un à joindre, comme en local avec Ollama : « Lecture par le modèle, en direct » ;
 - sinon, le chemin sans modèle, où seuls les mots du référentiel que la marque a dits sont retenus : « Lecture sans modèle ».
 
-La source s'affiche sous chaque réponse du guide et sur le plateau : elle vient de l'API, l'écran ne la devine pas. Un bandeau le rappelle sur chaque page, et la page « À propos » le résume. Hors du cache, donc lus sans modèle en ligne : une phrase tapée autrement que celles proposées, les réponses rapides, les exemples de « Besoin d'inspiration ? », et un brief complété par les questions du profil.
+La source s'affiche sous chaque réponse du guide et sur le kit : elle vient de l'API, l'écran ne la devine pas. Un bandeau le rappelle sur chaque page, et la page « À propos » le résume. Hors du cache, donc lus sans modèle en ligne : une phrase tapée autrement que celles proposées, les réponses rapides, et un brief complété par les questions du profil.
 
 **Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 37 phrases de la démo, il ne change pas ce que le guide entend, et il change un kit sur 208. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
 

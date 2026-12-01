@@ -53,7 +53,7 @@ def evaluate(brief: dict) -> dict:
     if volume is None:
         found["volume"] = ("a_completer", "Volume non précisé.")
     else:
-        found["volume"] = ("a_verifier", f"{volume:.0f} kg par an, à comparer au seuil Givaudan [X].")
+        found["volume"] = ("a_verifier", f"{volume:.0f} kg par an. Givaudan ne nous a pas donné son seuil.")
 
     if not competition:
         found["mise_en_concurrence"] = ("a_completer", "Non précisé.")

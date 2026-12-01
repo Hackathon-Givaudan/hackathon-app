@@ -31,7 +31,7 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
 }
-/* La scène sombre du flacon et du plateau 3D */
+/* La scène sombre du flacon et du kit 3D */
 .stage {
   background:
     radial-gradient(

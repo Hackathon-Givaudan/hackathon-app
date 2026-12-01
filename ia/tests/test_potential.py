@@ -44,8 +44,8 @@ def test_selling_outside_europe_asks_for_a_check():
 
 
 def test_the_volume_threshold_stays_unknown():
-    # Givaudan n'a pas donné de seuil : il s'affiche [X], comme dans la maquette
-    assert "[X]" in by_id(evaluate(STRONG))["volume"]["reason"]
+    # Givaudan n'a pas donné de seuil : la raison le dit, sans en inventer un
+    assert "Givaudan ne nous a pas donné son seuil" in by_id(evaluate(STRONG))["volume"]["reason"]
 
 
 def test_an_empty_brief_is_put_on_hold():

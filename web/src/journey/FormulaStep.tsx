@@ -187,7 +187,7 @@ export function FormulaStep({
           ],
           [
             'Contrôlée pour vos pays de vente',
-            `${flavour ? 'Réglementation alimentaire' : 'Normes IFRA et réglementation'} : ${countries.join(', ') || '[X]'}`,
+            `${flavour ? 'Réglementation alimentaire' : 'Normes IFRA et réglementation'} : ${countries.join(', ') || 'pays à préciser dans votre brief'}`,
           ],
         ].map(([check, detail]) => (
           <li key={check} className="border-b border-line py-2">

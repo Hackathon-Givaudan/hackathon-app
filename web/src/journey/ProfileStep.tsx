@@ -117,7 +117,7 @@ export function ProfileStep({
           disabled={added.length === 0}
           className={primaryButton}
         >
-          Voir mon plateau
+          Voir mon kit
           <ArrowRight className="size-4" />
         </button>
         <button onClick={() => onSubmit(wishes)} className={linkButton}>

@@ -26,7 +26,7 @@ const STAGES = [
     'Le brief',
     'Vous relisez ce qu’il a compris, et précisez vos goûts en quelques questions.',
   ],
-  ['Le plateau', 'Vous donnez votre avis sur chaque fiole proposée.'],
+  ['Le kit', 'Vous donnez votre avis sur chaque fiole proposée.'],
   [
     'La formule',
     'Vous recevez une proposition expliquée, et vous lui donnez un nom.',
@@ -58,7 +58,8 @@ export function UniverseStep({
         De votre idée à un échantillon.
       </h1>
       <p className="mt-4 max-w-[46ch] text-[18px] leading-snug">
-        Décrivez votre projet avec vos mots, sans aucun terme technique.
+        Racontez votre projet avec vos mots. Aurore, parfumeuse et aromaticienne
+        IA, les traduit en notes et vous guide jusqu’à votre première formule.
       </p>
 
       <button onClick={() => setGuide(true)} className={`${linkButton} mt-3`}>

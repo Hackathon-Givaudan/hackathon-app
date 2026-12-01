@@ -8,7 +8,7 @@ import { useBriefs } from './useBriefs';
 
 /* Où en est un brief, dit avec les mots de la marque */
 export const STATUS: Record<Brief['status'], string> = {
-  notes_proposed: 'Plateau proposé',
+  notes_proposed: 'Kit proposé',
   notes_validated: 'Notes validées',
   formula_proposed: 'Formule proposée',
   formula_accepted: 'Échantillon demandé',
@@ -22,7 +22,7 @@ export function SpaceView({ onBack }: { onBack: () => void }) {
 
   const current = briefs?.[0];
   const formulas = briefs?.filter((brief) => brief.formulaName) ?? [];
-  /* Le carnet de senteurs : chaque matière gardée dans un plateau, une seule fois */
+  /* Le carnet de senteurs : chaque matière gardée dans un kit, une seule fois */
   const scents = [
     ...new Set(
       (briefs ?? []).flatMap((brief) =>
@@ -123,7 +123,7 @@ export function SpaceView({ onBack }: { onBack: () => void }) {
           <section aria-label="Carnet de senteurs" className="mt-8">
             <h2 className="text-[22px] font-semibold">Carnet de senteurs</h2>
             <p className="text-[15px] text-secondary">
-              {scents.length} matières gardées dans vos plateaux.
+              {scents.length} matières gardées dans vos kits.
             </p>
             <p className="mt-2 text-[16px] first-letter:uppercase">
               {scents.join(' · ')}

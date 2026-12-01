@@ -174,7 +174,11 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
       </h1>
       <p className="mt-2 max-w-[60ch] text-sm text-secondary">
         Prototype : pas de connexion, cet espace est ouvert à tous. Les briefs
-        arrivent ici dès que la marque a vu son plateau.
+        arrivent ici dès que la marque a vu son kit.
+      </p>
+      <p className="mt-1 max-w-[60ch] text-sm text-secondary">
+        Cible : cet espace relié au CRM des commerciaux (Salesforce…), pour ne
+        rien ressaisir. Ce lien n’est pas codé dans le prototype.
       </p>
       {loading && (
         <p role="status" className="mt-6 text-[17px] text-secondary">
