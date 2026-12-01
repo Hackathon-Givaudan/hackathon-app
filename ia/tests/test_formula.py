@@ -46,8 +46,8 @@ def test_a_reference_without_a_rejected_note_comes_first():
     # Écume Saline contient deux notes gardées, mais aussi l'algue écartée : Figuier, sans elle, passe devant
     formula = propose_formula("parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"])
     assert formula["name"] == "Figuier"
-    assert "écartée" not in formula["explanation"]
-    assert "Aucune référence" not in formula["explanation"]
+    # « La plus proche » ne serait pas vrai sans le dire : Écume Saline a été passée
+    assert formula["explanation"].startswith("Parmi nos références sans note écartée, Figuier est la plus proche")
 
 
 def test_nearby_references_leave_out_those_with_a_rejected_note():
@@ -61,14 +61,15 @@ def test_when_every_reference_has_a_rejected_note_the_explanation_opens_with_it(
     formula = propose_formula("parfum", "Une bougie", ["sel-marin"], ["algue"])
     assert formula["name"] == "Écume Saline"
     assert formula["explanation"].startswith(
-        "Aucune référence de notre banque ne contient vos notes sans algue : votre parfumeur pourra la retirer."
+        "Toutes nos références qui contiennent vos notes contiennent aussi une note que vous avez écartée."
     )
+    assert formula["explanation"].endswith("Elle contient aussi algue : votre parfumeur pourra la retirer.")
     assert formula["nearby"][0]["name"] == "Écume Saline"
 
 
 def test_several_rejected_notes_are_all_named():
     formula = propose_formula("parfum", "Une bougie", ["sel-marin"], ["algue", "bois-flotte"])
-    assert "sans algue ni bois flotté : votre parfumeur pourra les retirer." in formula["explanation"]
+    assert "Elle contient aussi algue et bois flotté : votre parfumeur pourra les retirer." in formula["explanation"]
 
 
 def test_a_flavour_brand_reads_about_its_flavourist():
@@ -88,6 +89,18 @@ def test_a_flavour_brand_reads_about_its_flavourist():
 def test_no_rejected_note_no_warning():
     formula = propose_formula("parfum", "Une bougie", ["sel-marin", "algue"])
     assert "écartée" not in formula["explanation"]
+
+
+def test_a_rejected_note_no_reference_contains_changes_nothing_to_the_sentence():
+    # Le lait de figue écarté n'est dans aucune référence qui contient le sel marin : rien n'a été passé
+    formula = propose_formula("parfum", "Une bougie", ["sel-marin"], ["lait-de-figue"])
+    assert formula["explanation"].startswith("Parmi nos références existantes, Écume Saline")
+
+
+def test_the_opening_sentence_stays_true_when_several_references_are_tied():
+    # Vanille gardée, cardamome écartée : d'autres références ont la vanille sans la cardamome, l'une d'elles est proposée
+    formula = propose_formula("parfum", "Produit : parfum.", ["vanille"], ["cardamome"])
+    assert "cardamome" not in [slug(item["note"]["label"]) for item in formula["notes"]]
 
 
 def test_a_written_explanation_that_cites_an_absent_note_is_replaced():

@@ -305,7 +305,8 @@ paths:
       summary: 'Geste 3 : recevoir une formule'
       description: |
         L'API propose la formule de la banque la plus proche des notes validées,
-        avec une explication. Rappeler la route renvoie la même formule.
+        sans note écartée quand la banque le permet, avec une explication qui le dit.
+        Rappeler la route renvoie la même formule.
       parameters:
         - $ref: '#/components/parameters/BriefId'
       responses:
