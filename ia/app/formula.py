@@ -35,8 +35,8 @@ def ranked(
 ) -> list[Reference]:
     """Les références qui contiennent une note validée : celle à proposer, puis les autres, la plus proche d'abord.
 
-    La plus proche contient le plus de notes validées, une note aimée comptant double d'une note gardée
-    « un peu ». À égalité, celle qui a le plus de notes aimées, puis celle dont l'usage est demandé.
+    La plus proche contient le plus de notes validées, une note aimée comptant double d'une note qui laisse
+    la marque neutre. À égalité, celle qui a le plus de notes aimées, puis celle dont l'usage est demandé.
 
     Si la plus proche contient une note écartée, la plus proche de celles qui n'en ont aucune ne passe devant
     que si la marque n'y perd rien de ce qu'elle préfère : autant de notes aimées, ou autant de notes validées
@@ -95,21 +95,28 @@ AXES = load_axes()
 MARKED = 3
 
 
-def versions(universe: str, reference: Reference, rejected_note_ids: list[str] | None = None) -> list[dict]:
+def versions(
+    universe: str,
+    reference: Reference,
+    rejected_note_ids: list[str] | None = None,
+    neutral_note_ids: list[str] | None = None,
+) -> list[dict]:
     """Les versions de la formule : plus fraîche, plus chaude. La règle est dans data/deux_versions.md.
 
     Chaque version met en avant deux notes de la formule : les plus fraîches, ou les plus chaudes.
     À égalité, l'ordre alphabétique de l'identifiant. Une version n'existe que si la formule a une note
-    qui la porte : sans note chaude, pas de version « plus chaude ». Les notes gardées par la marque ne
-    changent rien ici. Une note qu'elle a écartée ne porte pas une version et n'est pas mise en avant :
-    le parfumeur la retirera. Pas de dosage : les proportions sont fixées par le parfumeur.
-    Les arômes n'ont pas ces axes.
+    qui la porte : sans note chaude, pas de version « plus chaude ».
+
+    Une note que la marque a écartée ne porte pas une version et n'est pas mise en avant : le parfumeur
+    la retirera. Une note qui la laisse neutre non plus : elle la garde, elle ne la veut pas en avant.
+    Pas de dosage : les proportions sont fixées par le parfumeur. Les arômes n'ont pas ces axes.
     """
     if universe != "parfum":
         return []
     rejected = set(rejected_note_ids or [])
-    # Décision du Product du 1er décembre : la marque ne retrouve pas en avant une note qu'elle vient d'écarter
-    notes = [label for label in reference.notes if slug(label) not in rejected]
+    neutral = set(neutral_note_ids or [])
+    # Décisions du Product du 1er décembre : ni une note écartée, ni une note neutre ne passe en avant
+    notes = [label for label in reference.notes if slug(label) not in rejected | neutral]
 
     def axis_of(label: str, axis: int) -> int:
         return AXES.get(slug(label), (0, 0))[axis]
@@ -121,13 +128,19 @@ def versions(universe: str, reference: Reference, rejected_note_ids: list[str] |
         return bool(labels) and axis_of(labels[0], axis) >= MARKED
 
     def lacks(axis: int, word: str) -> str:
-        """« Cette formule n'a pas de note chaude », ou pourquoi : la note qui portait la version est écartée."""
-        gone = [label for label in reference.notes if slug(label) in rejected and axis_of(label, axis) >= MARKED]
+        """« Cette formule n'a pas de note chaude », ou pourquoi aucune ne porte la version : écartée, ou neutre."""
+        gone = [label for label in reference.notes if slug(label) in rejected | neutral and axis_of(label, axis) >= MARKED]
         if not gone:
             return f"Cette formule n'a pas de note {word}"
         one = len(gone) == 1
-        left = "la note que vous avez écartée" if one else "les notes que vous avez écartées"
-        return f"Sans {left} ({listed(gone)}), cette formule n'a pas de note {word}"
+        if all(slug(label) in rejected for label in gone):
+            left = "la note que vous avez écartée" if one else "les notes que vous avez écartées"
+            return f"Sans {left} ({listed(gone)}), cette formule n'a pas de note {word}"
+        if all(slug(label) in neutral for label in gone):
+            if one:
+                return f"La seule note {word} de cette formule ({gone[0]}) vous laisse neutre"
+            return f"Les notes {word}s de cette formule ({listed(gone)}) vous laissent neutre"
+        return f"Les notes {word}s de cette formule ({listed(gone)}) sont écartées ou neutres pour vous"
 
     fresher, warmer = accent(0), accent(1)
     fresh, warm = marked(fresher, 0), marked(warmer, 1)
@@ -149,14 +162,15 @@ EXPERTS = {"parfum": "parfumeur", "arome": "aromaticien"}
 
 
 def contained(reference: Reference, note_ids: list[str], loved_note_ids: list[str]) -> str:
-    """Les notes validées que la référence contient. Si la marque en aime certaines et d'autres « un peu »,
-    la phrase le dit : « A, que vous aimez, et B, que vous aimez un peu »."""
+    """Les notes validées que la référence contient. Si la marque en aime certaines et que d'autres la laissent
+    neutre, la phrase le dit : « A, que vous aimez, et B, qui vous laisse neutre »."""
     kept = kept_in(reference, note_ids)
     loved = [label for label in kept if slug(label) in loved_note_ids]
     liked = [label for label in kept if label not in loved]
     if not loved or not liked:
         return listed(kept)
-    return f"{listed(loved)}, que vous aimez, et {listed(liked)}, que vous aimez un peu"
+    neutral = "qui vous laisse neutre" if len(liked) == 1 else "qui vous laissent neutre"
+    return f"{listed(loved)}, que vous aimez, et {listed(liked)}, {neutral}"
 
 
 def warn(universe: str, reference: Reference, rejected_note_ids: list[str]) -> str | None:
@@ -232,7 +246,10 @@ def propose_formula(
         "explanation": explain(universe, found, note_ids, rejected_note_ids, loved_note_ids),
         "source": reference.source,
         "nearby": nearby(universe, wishes, note_ids, rejected_note_ids, loved_note_ids),
-        "versions": versions(universe, reference, rejected_note_ids),
+        # Une note gardée sans être aimée est une note « Neutre »
+        "versions": versions(
+            universe, reference, rejected_note_ids, [note for note in note_ids if note not in loved_note_ids]
+        ),
     }
     warning = warn(universe, reference, rejected_note_ids)
     if warning:

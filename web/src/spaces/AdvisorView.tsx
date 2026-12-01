@@ -101,7 +101,7 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
         ? []
         : [
             ['Aimées', kept.filter((note) => note.loved)],
-            ['Gardées, un peu', kept.filter((note) => !note.loved)],
+            ['Neutres, gardées', kept.filter((note) => !note.loved)],
             ['Écartées', rejected],
           ].flatMap(([label, notes]) =>
             notes.length
