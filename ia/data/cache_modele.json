@@ -128,7 +128,13 @@
     "e82ca771bb585a977885f80f831fab3ccdb1ea9d192472585bbd76fc631e25ce": {
       "univers": "arome",
       "texte": "Produit : boisson protéinée. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
-      "etiquettes": ["boisson", "petit-déjeuner", "doux", "réconfortant"]
+      "etiquettes": [
+        "boisson",
+        "petit-déjeuner",
+        "crémeux",
+        "doux",
+        "réconfortant"
+      ]
     },
     "f385faec72745ce14cbf0c5d609c967e4896969db666b2f5b00f3796d12bbcc1": {
       "univers": "arome",
@@ -138,7 +144,7 @@
     "0b5e301e0ce5bd3b516352a4a6547dadb91aca7e647de0956ba56ec2c08c7d75": {
       "univers": "arome",
       "texte": "Produit : boisson protéinée. Ambiance : matin, petit-déjeuner. Sensation : pétillant, vif.",
-      "etiquettes": ["boisson", "pétillant", "vif"]
+      "etiquettes": ["boisson", "petit-déjeuner", "pétillant", "vif"]
     },
     "f089c638d756551f15bc6d9e9b8891dd7e55940a395c5ba461d0597c7e7867b0": {
       "univers": "arome",
@@ -271,13 +277,7 @@
     "4fbbb4e0ea9db0f0378ca85b6c7ebe397c898d07808b10809c92eb2e7f4b82a0": {
       "univers": "arome",
       "texte": "Produit : boisson. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
-      "etiquettes": [
-        "boisson",
-        "matin",
-        "petit-déjeuner",
-        "doux",
-        "réconfortant"
-      ]
+      "etiquettes": ["boisson", "matin", "petit-déjeuner", "crémeux", "doux"]
     },
     "d80bdb5953519bcfdf80c7a0bd7fef49311d3adace14030010e6c0023673a3d7": {
       "univers": "arome",
@@ -378,12 +378,12 @@
     "879fbe444740f83021cb64a4c7e55b103c704f57594401eb34c911ba7bf39463": {
       "univers": "arome",
       "texte": "Produit : glace. Ambiance : fêtes, hiver. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
-      "etiquettes": ["glace", "hiver", "acidulé", "fêtes"]
+      "etiquettes": ["glace", "hiver", "rafraîchissant", "acidulé", "fêtes"]
     },
     "5df3dccbb44007f4bec772df0df00664b0b5ad3e8480179ef9504afbaaa35a45": {
       "univers": "arome",
       "texte": "Produit : glace. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
-      "etiquettes": ["glace", "matin", "petit-déjeuner", "doux"]
+      "etiquettes": ["glace", "matin", "petit-déjeuner", "crémeux", "doux"]
     },
     "79df9e0982951ab0c5e7063087625fc0435ef8822793cb70c0aa7fcd73b423cd": {
       "univers": "arome",
@@ -403,7 +403,13 @@
     "e1f5a5e1c3dc4641a2350f3335f57c3fb54299ede89a8c0ded5e87e360fa2079": {
       "univers": "arome",
       "texte": "Produit : glace. Ambiance : matin, petit-déjeuner. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
-      "etiquettes": ["glace", "matin", "petit-déjeuner", "acidulé"]
+      "etiquettes": [
+        "glace",
+        "matin",
+        "petit-déjeuner",
+        "rafraîchissant",
+        "acidulé"
+      ]
     },
     "67de0dc9046bb62c5128e5ddedbf9b033d193c93b203e63f3fb4de95b11327de": {
       "univers": "arome",
@@ -509,7 +515,13 @@
     "9e31f055c539912bcbec0cdf1e7c2b1006061ae5c6a453ccfbc127fc354f508a": {
       "univers": "arome",
       "texte": "Produit : sirop. Ambiance : matin, petit-déjeuner. Émotion : vitalité. Sensation : acidulé, rafraîchissant.",
-      "etiquettes": ["sirop", "matin", "petit-déjeuner"]
+      "etiquettes": [
+        "sirop",
+        "matin",
+        "petit-déjeuner",
+        "rafraîchissant",
+        "vitalité"
+      ]
     },
     "d8ab90ef6a01ec3739f815251cba8d474babb13c99edca9d608cddc8e759bd61": {
       "univers": "arome",
@@ -594,7 +606,7 @@
     "43250f4eebc676a139494d33d860aac703925ce2656cb17a3f97b1b94460fc92": {
       "univers": "arome",
       "texte": "Produit : yaourt. Ambiance : matin, petit-déjeuner. Sensation : crémeux, doux, réconfortant.",
-      "etiquettes": ["petit-déjeuner", "yaourt", "doux"]
+      "etiquettes": ["petit-déjeuner", "yaourt", "crémeux", "doux"]
     },
     "f035ca18250dd5d9aa1823092fba3bbe649a490372d28673376daee08a703a54": {
       "univers": "arome",
@@ -676,87 +688,87 @@
       "texte": "À la pause, au bureau.",
       "etiquettes": []
     },
-    "00b9e43aa72cb81d558c6e2109866ceefb4b373be0ab0034c41f2f0aecccdb7b": {
+    "d7fc0a6e5a0983b8429b9622e0dccf2a29c03fd3da25733d1eab4eba623cbb01": {
       "univers": "parfum",
       "texte": "Dans un jardin en Méditerranée.",
       "etiquettes": ["Méditerranée", "jardin"]
     },
-    "b0150530e426739094879702002abd6aa57b71eed9e4106df82ab5686af4090b": {
+    "6ee89498dfd73a97d0f215aa566831d6fce6e38a8096bb355ef86f060003fa0b": {
       "univers": "parfum",
       "texte": "De l'apaisement, avec un peu de nostalgie.",
       "etiquettes": ["apaisement", "nostalgie"]
     },
-    "fa87cebb2b9b5a00a3c22edb69af92fd323bfec53660941f580f06d2acbcc377": {
+    "c14ef6650165646ecee7fcfb613267d2a5877c00450da097bed69a7b1198d61d": {
       "univers": "parfum",
       "texte": "De la douceur et du calme.",
-      "etiquettes": ["calme", "parfum", "sérénité"]
+      "etiquettes": ["calme", "parfum"]
     },
-    "2d2dc3bce7eb127af8378e4987791304e0febf125718291a26e2263220342b3e": {
+    "270236f5c00273a2ab800ededf9c150d9dfe134ac9dd0a4496b675c662df438f": {
       "univers": "parfum",
       "texte": "De la joie et de l'énergie.",
       "etiquettes": ["joie", "énergie"]
     },
-    "15a5bac12e80e7377375aeadfd305acb61894a906a253de007d1f456d6ac442f": {
+    "e61290cc00c90e93db11c7081f31cba0c1372d9a67dd19b8197808e3c9cc1957": {
       "univers": "parfum",
       "texte": "En été, sur une terrasse au soleil.",
       "etiquettes": ["été", "terrasse", "apaisement"]
     },
-    "b33cd76a91ba70ac69fee33861958d12c8086990dc1352ec2ab11f3dc2969800": {
+    "92ebb99a6c2ee2b20028bcdf6110456da69de7000d2125e1bdd7532cee6ae04c": {
       "univers": "parfum",
       "texte": "Je crée un parfum solide.",
       "etiquettes": ["parfum"]
     },
-    "38c8e97ee54cde47601e36eda6058a26d3917008ca1be82a26f30766cb18ac31": {
+    "fdcbae5ac53c2d7dbf025c950b38d2311230c5cc4512c290e6f29a7eefa3d8f1": {
       "univers": "parfum",
       "texte": "Je crée un parfum.",
       "etiquettes": ["parfum"]
     },
-    "8cf9454523f4efa023b34ef68f4686eb8f6ee02d6755f9e5ece9422132436139": {
+    "2fd33ab73594fc0da8adb3aed63d9a63d2c553e9f3dc6e9bb38c700fd3611f1b": {
       "univers": "parfum",
       "texte": "Je crée une bougie.",
       "etiquettes": ["bougie"]
     },
-    "9c6b363494f3591efc38b5ccfa6bc2383ba1d91e3e4e09c5d39dadc092759bdb": {
+    "825c0a2715c866d0da7b816b399499e374aa66b0c5bd366cd3c999fcab5a2aa6": {
       "univers": "parfum",
       "texte": "Je crée une lessive.",
       "etiquettes": ["lessive"]
     },
-    "b6c89cc74f6076140235117a7603ad01f5005b15274fd4d269883413235b0d0a": {
+    "8787adab7d140902e00d96924462cbc6e48b7c095e081d99e0779744610c2e31": {
       "univers": "parfum",
       "texte": "L'impression d'être en vacances, une vraie évasion.",
       "etiquettes": ["évasion", "vacances", "calme", "intimité", "sérénité"]
     },
-    "48bae6d785ee428175e7e99e380f775324042d665f6b8a37a85e377f4b9c1ad3": {
+    "b017c836f06a6f572f7cf3debd790a351e3c567c6999def03c16dd82332eaaec": {
       "univers": "parfum",
       "texte": "Le matin, au bord de mer.",
-      "etiquettes": ["bord de mer", "matin", "calme", "plage"]
+      "etiquettes": ["bord de mer", "matin", "plage", "calme", "vacances"]
     },
-    "57e891b0831f95c958aac738f7a406bf028fbcf18464b9cced3529f589d69c1e": {
+    "9f0a71979c0c611ccfe70b1e5e7288c4bce6b96813433bd27883f67868bd2641": {
       "univers": "parfum",
       "texte": "On crée un parfum solide pour l'été, qui donne une sensation de liberté.",
-      "etiquettes": ["été", "liberté", "parfum"]
+      "etiquettes": ["été", "parfum", "liberté"]
     },
-    "61778603aaaa2434785379168c1a5c58e38727cbc9fd19118d3be5d3df1abb48": {
+    "ad7b15b67b8a872a3d588430f9868c7a57ac615a90a1ad5cc497bb9a0a073eed": {
       "univers": "parfum",
       "texte": "On lance notre premier parfum solide, pour une marque née au bord de mer.",
-      "etiquettes": ["parfum", "bord de mer"]
+      "etiquettes": ["parfum", "bord de mer", "apaisement"]
     },
-    "e1d4e863cf9ef1fe77ded57390ac7adddb279c9984337b7ad91cb877e66d59d0": {
+    "6e56c0053b3a6eba9b8bf1101bdb5948bc309e73a2540a84747f975fa4804a3d": {
       "univers": "parfum",
       "texte": "Plutôt l'hiver, au coin du feu.",
-      "etiquettes": ["hiver", "coin du feu"]
+      "etiquettes": []
     },
-    "2ab3c543382a444711c13b19017328e85c1dd1759b8173f179a0c19b44bf2e04": {
+    "d5f3b1368657e762ed4570ed5b89bc27faefeed0efcbc499032d19c0781d14b7": {
       "univers": "parfum",
       "texte": "Plutôt une bougie pour nos boutiques.",
       "etiquettes": ["bougie", "boutique"]
     },
-    "eb741402f301a992a1e4147ed9f575b72172b83af69ab20ba69df7b614b2b63d": {
+    "b32243ac798e3f324f91af8d95b508387f09a0092387aee5d22a8f8838e246cf": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : Méditerranée, jardin, vacances. Émotion : évasion.",
       "etiquettes": ["Méditerranée", "jardin", "vacances", "évasion"]
     },
-    "3c62d603f30c93511d814fdb21847536f5eeecc696eb6a99aa343ce995a80369": {
+    "a01925d86c11931df4f5949b8501ede8387d29b26e4a998ed4b243dcd677f0b0": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : apaisement, nostalgie.",
       "etiquettes": [
@@ -767,27 +779,27 @@
         "bougie"
       ]
     },
-    "45ca1b581233a66e4bdaf64decc09ca772e127ba2eb472c01b34f3bcc7d28fda": {
+    "2bc7a47932469256292e895f3348cd86cabba8b1f1b9a5d9a5faa56f811a64dd": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : calme, douceur.",
       "etiquettes": ["Méditerranée", "jardin", "calme", "douceur", "bougie"]
     },
-    "5b87904ec3c7af6e68222cb12a0e52c49a3603642e5361181c99290015254b4d": {
+    "b1b4699f09be59e237fb6469acd5385172c343fc1a49724a820aeea06a514fd7": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : fraîcheur, liberté.",
-      "etiquettes": ["Méditerranée", "jardin", "fraîcheur", "liberté"]
+      "etiquettes": ["Méditerranée", "jardin", "fraîcheur", "liberté", "bougie"]
     },
-    "aa873339f2a810d2fb68a4b6a7810de428154bcbba882c915681ded87282d2dd": {
+    "63608f39100000bda2409763dbea281017654ff234bb3b3517ca16a4f58f4631": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : Méditerranée, jardin. Émotion : joie, énergie.",
       "etiquettes": ["Méditerranée", "jardin", "joie", "énergie"]
     },
-    "773713713fc6ce291b9014b956afea24368b8d224e1f43ec5753331fbf642c1e": {
+    "31dde3f2f31defee5ca24a78474eba602b6700850f138b2b4218a1d0302ef010": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : bord de mer, matin, vacances. Émotion : évasion.",
       "etiquettes": ["bord de mer", "matin", "vacances", "évasion"]
     },
-    "68a54e7eb4a903cbd9c9ba6c0fdf29a4b7bd2733ef7f143e365cfc4fe3c850ca": {
+    "7612e76889b519a150667aed9fa86c22d99a83c1278d74ef8ad8d7bca582a8f2": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : apaisement, nostalgie.",
       "etiquettes": [
@@ -798,264 +810,475 @@
         "nostalgie"
       ]
     },
-    "a1c75cffdcbc1a30f7eb3514882a9c5a8f507a91a34ee621886bdebb9371a547": {
+    "4ef7e02fd9dd3cf1179d45ffe859bbd46da279fa26d1798d1ab1b1dde268b426": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : calme, douceur.",
       "etiquettes": ["bougie", "bord de mer", "matin", "calme", "douceur"]
     },
-    "643fd56ab7d79c81928fccc26f3f40ab8b0f55c140f59dfda517700805a046f3": {
+    "78d967861a619169872b51628b6a3d87e99c30d8ddf47dc0413c6c27ede545a2": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : fraîcheur, liberté.",
       "etiquettes": ["bord de mer", "matin", "fraîcheur", "liberté", "parfum"]
     },
-    "e7d5f7e473341b00b19871c4ff55b194d31ebf76938499bc1ac989a858f78d95": {
+    "ce452e712136447e0c018ee4c0ea94a66d2aaf402751e1cab7db746b95fb17e1": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : bord de mer, matin. Émotion : joie, énergie.",
       "etiquettes": ["bougie", "bord de mer", "matin", "joie", "énergie"]
     },
-    "68967b38d41705b9f07fde2be78c7311e14999a328dc054f93a4fe16fd4cec5d": {
+    "28216419a13ddb662c0763fbfb41d638fd4b392878dd2380b3ccc46b2e52285f": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : boutique, vacances. Émotion : évasion.",
       "etiquettes": ["bougie", "boutique", "vacances", "évasion"]
     },
-    "8b3487c4d9c167b03841bc1225106fd3899b51a6249c75042b7266e87c249295": {
+    "2bd21506b0a1c6959d3ca6a4af2f39a2cc34256fe4bfeafe315e5e5f8633a939": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : boutique. Émotion : apaisement, nostalgie.",
       "etiquettes": ["bougie", "boutique", "apaisement", "nostalgie"]
     },
-    "d7eeba67acb5f49f3b38c207fc0cdd02843d0184d264a95080c8bd9e9ddabb55": {
+    "ff9896d1d1557f4dbf13f862c27eb0071266a3e8c721a73b0309cb46a3d63b1c": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : boutique. Émotion : calme, douceur.",
       "etiquettes": ["bougie", "boutique", "calme", "douceur"]
     },
-    "cb8063926c6d28e2ee4c9ca689f82d17882dac025b6d4dfc43dfe600aa9efd52": {
+    "b12b083d9d1268a086b19441e8e4f1291a8f4223acc1f56355aea68e96e833f3": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : boutique. Émotion : fraîcheur, liberté.",
       "etiquettes": ["bougie", "boutique", "fraîcheur", "liberté"]
     },
-    "b4b664de324cafa06b4e848d5a4f4a2c081f20d0ce664d2207bfd902c521cee6": {
+    "877634cf4ad746c34908c7a431053192811c825910b02dd6847ba529940509a6": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : boutique. Émotion : joie, énergie.",
       "etiquettes": ["bougie", "boutique", "joie", "énergie"]
     },
-    "127bd34fb3b0eb9210ee73e823e7fe93c4221c0aa9658ae9fac4dc2900a31de0": {
+    "c500c0070c22bd6cfbbcafa867a1d066e00a18c854874e1b504a0c7433a12328": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : coin du feu, hiver, vacances. Émotion : évasion.",
-      "etiquettes": ["bougie", "coin du feu", "hiver", "vacances", "évasion"]
+      "etiquettes": ["coin du feu", "hiver", "vacances", "évasion"]
     },
-    "9309df56a1e3030a379e38f722550af71d1866b4b06b021a4514c9c2ab02644c": {
+    "baa56fdbb147426de6796ec0c3779ef90cd27467748f910e91935e7a5e493a42": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : apaisement, nostalgie.",
-      "etiquettes": [
-        "bougie",
-        "coin du feu",
-        "hiver",
-        "apaisement",
-        "nostalgie"
-      ]
+      "etiquettes": ["coin du feu", "hiver", "apaisement", "nostalgie"]
     },
-    "ac29a00cfb977f2317f81bd2dfad74fcb36e871c1b40716aa2976aebe408d84a": {
+    "65e7a835bec5674723857881a055c71911eedad5d866a61935e35b391898c885": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : calme, douceur.",
-      "etiquettes": ["bougie", "coin du feu", "hiver", "calme", "douceur"]
+      "etiquettes": ["coin du feu", "hiver", "calme", "douceur", "bougie"]
     },
-    "8617b9684adc7c75823326c4408bedd89ed806df79c99cb37403a86668a805e9": {
+    "018a4fc76c3f05bc65734d1b6f14e529348a14c95663a3afb72a1d8eb611f8f2": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : fraîcheur, liberté.",
-      "etiquettes": ["coin du feu", "hiver", "fraîcheur", "intimité", "liberté"]
+      "etiquettes": ["coin du feu", "hiver", "fraîcheur", "liberté"]
     },
-    "b40305be1b0adadf26d4cc81c8124a433ebdbc04e02404978477c3b51ff20b42": {
+    "bea9ef5aa418f5220f7f7b756c128f270e76e9f5cd40905e275852658a9e8562": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : coin du feu, hiver. Émotion : joie, énergie.",
       "etiquettes": ["bougie", "coin du feu", "hiver", "joie", "énergie"]
     },
-    "28bcc900c3ff39d7192b5c5e0943f0998ba1b161bd052e61377854bb4535c47a": {
+    "241047f9d943c2e9c745d138bc0cfb8062c53501cb28fe0c90c6539e8b729f03": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : plage, soirée, vacances. Émotion : évasion.",
       "etiquettes": ["plage", "soirée", "vacances", "évasion"]
     },
-    "2adba382cb77996609060a3936f6c839d7530b5e84b78868a086f36aa9c181ce": {
+    "2f0e5d7adf1015a97690e38f8bacde2a1ac21e20df50d5079ec1d885b651d755": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : apaisement, nostalgie.",
       "etiquettes": ["plage", "soirée", "apaisement", "nostalgie", "bougie"]
     },
-    "b8273d8b5f328af14157a60c6f78604970263fe4e4c35b821b74c1188f6b9a37": {
+    "461d9759061a58ef170cc4ce047a13216b2f64b550c1b6bf55fb3ba144d2a0ac": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : calme, douceur.",
       "etiquettes": ["plage", "soirée", "calme", "douceur", "bougie"]
     },
-    "8b9240baebc3af547775cf149158d708b6f6add721029249d8b5a6a491e1f05c": {
+    "d6baf3d7429e09784d1cfd62910aff5bba8ad0d719a0c9c0c4535b664e5f8b54": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : fraîcheur, liberté.",
       "etiquettes": ["plage", "soirée", "fraîcheur", "liberté"]
     },
-    "10a7f935f045849a954f43216961c9c137c787420c1f816093b7cca7c6eb02e3": {
+    "f8bf1188cc6e0209d06f97704ef1f313b420cb635982452f0aa41aa2718337a3": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : plage, soirée. Émotion : joie, énergie.",
       "etiquettes": ["plage", "soirée", "joie", "énergie"]
     },
-    "8f702d2bbc1ab1f44f12267a64d5e3a2d38c8d78a1026d8dc3f00b8075c1a775": {
+    "55fb6b246caacbd0ec1dc4542269d16feb05081b10d2cd32fc73505bd5808530": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : terrasse, été, vacances. Émotion : évasion.",
       "etiquettes": ["terrasse", "été", "vacances", "évasion"]
     },
-    "c76e00ea793dc70645ce824029d77745748646fff77ad0f4da1494f0aacc417d": {
+    "6e786fa687851dbb56465eae110248480593887d4eaa62caaabbb780b80f327d": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : apaisement, nostalgie.",
-      "etiquettes": ["bougie", "été", "terrasse", "apaisement", "nostalgie"]
+      "etiquettes": ["terrasse", "été", "apaisement", "nostalgie", "bougie"]
     },
-    "9651632bc876562933b7e20042f2ee62872814a628b7f34e90be6482bdb54570": {
+    "1d913f0b9e978fa619157232fe5843e1430426b987b2f73ba6903c10e9d9e178": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : calme, douceur.",
       "etiquettes": ["terrasse", "été", "calme", "douceur", "bougie"]
     },
-    "e2626dc150bec7f803be1318ff37582c9b748441c105f40184e26f0e779cfa26": {
+    "9d664e31a4a7d60f5b61c57e28d2a22fcdeb149c30cec47ce672f4d679c219c7": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : fraîcheur, liberté.",
       "etiquettes": ["terrasse", "été", "fraîcheur", "liberté", "bougie"]
     },
-    "5ad7153957fa9e8b6e8e7db338585a40e793dfc36d3ac7063773fe6d87e318ce": {
+    "056ad15d561028963825625e61807ddb76b54f5ac89695eb7188958b5f8dd9b5": {
       "univers": "parfum",
       "texte": "Produit : bougie. Ambiance : terrasse, été. Émotion : joie, énergie.",
       "etiquettes": ["terrasse", "été", "joie", "énergie"]
     },
-    "534a3c0dd7f8fab0f328645419eafb87810ce2d666e8ea73192f40dd66f9597b": {
+    "2fffc68bb6aa702c7efd27dceb8f5906cc80798720f3be98f2749d02dd85b322": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : Méditerranée, jardin, vacances. Émotion : évasion.",
       "etiquettes": ["Méditerranée", "jardin", "vacances", "évasion"]
     },
-    "bcd0c96467732593d6ef797ff43bfb9bd81303a9577c61074515337382ce7802": {
+    "1c87bc9a238a3fbcd712ef2ba19e3f9cebd827c64ce44f3468f475c0014e6d5a": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : apaisement, nostalgie.",
       "etiquettes": ["Méditerranée", "jardin", "apaisement", "nostalgie"]
     },
-    "0842c3f0f968acc93cfa1d12139576b65966dda4d5898c0d9356eb76be8ba43b": {
+    "eff10665c076c8b554c3924c7baf491bbfeea84894591a429c6ced97400636b4": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : calme, douceur.",
       "etiquettes": ["Méditerranée", "jardin", "calme", "douceur", "lessive"]
     },
-    "e5ee30a32b0ba5c85fdafb51a36945a8f2b631945f1732f8958574fe39e1a425": {
+    "ff63243780a0fa6ca57ece2be0c021cf1863953c5bcc1ed226d19efd85eb7688": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : fraîcheur, liberté.",
       "etiquettes": ["Méditerranée", "jardin", "fraîcheur", "liberté"]
     },
-    "f75536d024872041f3dabd1357cb5a55974db78f156ef819c3b728f423e383ca": {
+    "f7107785f3d8416ce0558ad1194a98713c06d52a59ce2b8855ef5fcca37c90ca": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : Méditerranée, jardin. Émotion : joie, énergie.",
       "etiquettes": ["Méditerranée", "jardin", "joie", "énergie"]
     },
-    "8c1fe016f9729bb27813bdad2dcc07bad79f9504531d234145f86e63ce4d9d57": {
+    "218e9fbc514d6ab6449ab79074edbe66d703cdcfe13dc123f63ba8fbf847f8ef": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : bord de mer, matin, vacances. Émotion : évasion.",
       "etiquettes": ["bord de mer", "matin", "vacances", "lessive", "évasion"]
     },
-    "2a1e1649378c90382e7437425408eae66eb5f471abd51700e5c0eb532fef2b12": {
+    "0503bfb77f2434bda92fbb2f244b4683b7c379f5021b646139309cd5cd8eefc4": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : apaisement, nostalgie.",
       "etiquettes": [
         "bord de mer",
         "matin",
+        "lessive",
         "apaisement",
-        "nostalgie",
-        "lessive"
+        "nostalgie"
       ]
     },
-    "e211c9e77bd65802cc3e4fbc2c330a37a58daa84209dec1a1bf53aa6291045f7": {
+    "220a705ba07a19752682b4c7c419bd397732e2423a92830f5a811bf7fa602d00": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : calme, douceur.",
       "etiquettes": ["bord de mer", "matin", "calme", "douceur", "lessive"]
     },
-    "890159984261eefa8abd8b3c7639f000c6b8286907d054c141422fc298a7df9e": {
+    "e1960d5d0c8a59fd0d9726399fd94b1b0b8e0c234f66b595a41a8b10c2a144e2": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : fraîcheur, liberté.",
       "etiquettes": ["bord de mer", "matin", "fraîcheur", "lessive"]
     },
-    "91e0b335d3108dd43dc3665e78521fc585375aae2cadd3337a5076ebec608629": {
+    "d47b0b6e4622654281768a881f261ba783c23b57768ea7bebdb224fc36660a84": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : bord de mer, matin. Émotion : joie, énergie.",
       "etiquettes": ["bord de mer", "matin", "joie", "énergie", "lessive"]
     },
-    "f15faf0a63f879895ce9b630931212cd422ab0ac678e987c5098ed3d5f33f499": {
+    "fc40446bc5873ab68f1b6c5c282b38370184b7ef28acfa0e2f9df1215df4f19a": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : coin du feu, hiver, vacances. Émotion : évasion.",
       "etiquettes": ["hiver", "vacances", "évasion"]
     },
-    "78449fda0977f48bfcbe45bde6936d88fb31f96ea61c98980a103060c9036207": {
+    "907edb8ed9192d2d5a7e581a572101115e696dbab21f00c980d8d4d78a09c93c": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : apaisement, nostalgie.",
       "etiquettes": ["hiver", "apaisement", "nostalgie"]
     },
-    "4428108bfd53e31835ebc82a63deec5b33e58635e89912eaf2fdf1c56e7fb3a9": {
+    "e3c54d4112cf4bb441d941c0fea0483098cc1d1206577c9a35aa247120f4d010": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : calme, douceur.",
       "etiquettes": ["hiver", "calme", "douceur", "lessive"]
     },
-    "6a988c44dd50b7dc6a85d51313d18f77b5c35f7adc7437ecf9e98f010d858b0d": {
+    "e03c260977d265627497ad77ffaf126243c522bc938a2ab62ee799ff747250fc": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : fraîcheur, liberté.",
       "etiquettes": ["hiver", "fraîcheur", "liberté"]
     },
-    "f05724610320f09711f19498bb55073b4fb67e0a5c999c86c44e54234aafb9c4": {
+    "acb87a87f4f90c40e986efcdd3b50e13ee1d20c39f729f6882b5832ce837fe1d": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : coin du feu, hiver. Émotion : joie, énergie.",
       "etiquettes": ["hiver", "joie", "énergie", "lessive"]
     },
-    "f71de2294d18b6dc940f303efcb4522b0dc71e1b843530b21de2f8b81b019374": {
+    "b1cd1dcfc2fdd2fc45df38e6fe2e6be65058f91089c9f331857adfedc8748a23": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : plage, soirée, vacances. Émotion : évasion.",
       "etiquettes": ["plage", "soirée", "vacances", "lessive", "évasion"]
     },
-    "058f1ae2865532d27d68c6e40faf398ed3fa2d93f432629b5fffb7d02ff41540": {
+    "4b3baf4ced38820ae5d068c908db5665b8b84bda4cc6d45408202be6a041ddc1": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : apaisement, nostalgie.",
       "etiquettes": ["plage", "soirée", "apaisement", "nostalgie"]
     },
-    "3cbc4d594ed5bfbc30398398a08dc466b67feecc350b5a0bf4b7dd404b04ccf0": {
+    "d64d58735e0e538ccff5ea1f9f50b4e6f85d25d440e2d01cd1df8bc094520792": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : calme, douceur.",
       "etiquettes": ["plage", "soirée", "calme", "douceur"]
     },
-    "30bb60946c0211cf9b1565abdd6a08966ebef66cdf2d2ca78f5592688dd33d29": {
+    "006038091dcf6d957d3934c8bf151dc301482b829e7f991248fa8ea8aba18c36": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : fraîcheur, liberté.",
       "etiquettes": ["plage", "soirée", "fraîcheur", "liberté"]
     },
-    "70d4c3fe1d235a2afc12e9d1055fad83641886fbd2785f18c09a33f27e8295d9": {
+    "e78b5f0b774bcaf66e7acc24cf4c7cadf26ae546e382a1bbffc4b7368b440d66": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : plage, soirée. Émotion : joie, énergie.",
       "etiquettes": ["plage", "soirée", "joie", "énergie"]
     },
-    "2d5cf8e048d68966e99357fcd0801d42ec52f6575e0e8bf22ff497691059c7cf": {
+    "1115457c64b0e2ebac06b555d50165f242a22a1f2b43b275c4363cd16a4a0163": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : terrasse, été, vacances. Émotion : évasion.",
-      "etiquettes": ["lessive", "été", "vacances", "terrasse", "évasion"]
+      "etiquettes": ["été", "vacances", "terrasse", "lessive", "évasion"]
     },
-    "344bdd0a1257919bba7beb216ac6182b269426ca1e76f23f8881aa6fb6153081": {
+    "54d0dd3bdfd5e3e9c3dcaeb7597cf60fe4b4ea486266fa5d1c3b64bfb880d14b": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : apaisement, nostalgie.",
       "etiquettes": ["lessive", "été", "terrasse", "apaisement", "nostalgie"]
     },
-    "4175c00de60079529345af754b60a79cf1d3f925d8da6c7139b0e8359a9028fa": {
+    "9b3a2ce5b1dbbd71ef82dc4dc9e8247d2312ebfdd4ffdc33cdd20ee936dcd4ea": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : calme, douceur.",
-      "etiquettes": ["lessive", "été", "terrasse", "calme", "douceur"]
+      "etiquettes": ["terrasse", "été", "calme", "douceur", "lessive"]
     },
-    "2a39c27dd7be746cdbe82b0c038239ad3bcc2cbb08c1699cd05ffac617cb2686": {
+    "3b9fa543c34f9668376307cbf19fab9aeec775f233de11ad4d97af5531ba6d76": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : fraîcheur, liberté.",
-      "etiquettes": ["lessive", "été", "terrasse", "fraîcheur", "liberté"]
+      "etiquettes": ["terrasse", "été", "fraîcheur", "liberté"]
     },
-    "623230cd4f7865409fdeef3cbf71f22dbf9447b297522944c811cff1bb265b3e": {
+    "36719b5a432b033fd7df2bd819458d15cd405d2c6e57a5afa9facbea581d280c": {
       "univers": "parfum",
       "texte": "Produit : lessive. Ambiance : terrasse, été. Émotion : joie, énergie.",
       "etiquettes": ["été", "terrasse", "joie", "énergie", "lessive"]
     },
-    "03e37c9001a2a4ac72cc7f4264d327731470e0659b4ada9c7796b6644722f7d7": {
+    "c53559b154fd2dea25348f22f607a8636003f87572f42e9307963b9251172443": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : Méditerranée, jardin, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "vacances", "évasion"]
+    },
+    "82c70d16c3e8debf2f395f37be0b258d2ce353c426f821378cbfa1aad95fb6f9": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : Méditerranée, jardin. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "parfum",
+        "Méditerranée",
+        "jardin",
+        "apaisement",
+        "nostalgie"
+      ]
+    },
+    "78e66506c74bab08ef3a52a0eba8fecd5e603e88f073bc2b1e2e1428a27621a1": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : Méditerranée, jardin. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "calme", "douceur"]
+    },
+    "d02d0c499c76ffbb449c535ff02100f37459113f7d7fd97324f08b7dcad6870b": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : Méditerranée, jardin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "fraîcheur", "liberté"]
+    },
+    "bb2d1a48539fa0f3a691568a16a0977fc42ff438e94e14cd341521a9f9950fac": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : Méditerranée, jardin. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "joie", "énergie"]
+    },
+    "210ca8b78a9e73db471ac339b690604a32aae3d57f1fd6f6281041bb41b819f9": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, matin, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "bord de mer", "matin", "vacances", "évasion"]
+    },
+    "7958e0264b2a15b24f71dad48191a513930b951ce5ec99207acafef5443dc365": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, matin. Émotion : apaisement, nostalgie.",
+      "etiquettes": [
+        "parfum",
+        "bord de mer",
+        "matin",
+        "apaisement",
+        "nostalgie"
+      ]
+    },
+    "240b01a0af0959338c43ee43ef165280723300d4209297969172b9d9b344e239": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, matin. Émotion : calme, douceur.",
+      "etiquettes": ["bord de mer", "matin", "calme", "douceur", "parfum"]
+    },
+    "e876a5d7e242bd020c61aca67d6c0f5e989cdfcac3b73b574380d9dc4e25efbb": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, matin. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["bord de mer", "matin", "fraîcheur", "liberté", "parfum"]
+    },
+    "fb56b09647619e5bdbbabad9d0aad74c21ca775aa6205ad86ef05e850b596324": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, matin. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "bord de mer", "matin", "joie", "énergie"]
+    },
+    "2acb153e97bdfed8a022003e23d362897768ba1d65f20c2b4b1613e47cc3b3ab": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, plage, soirée, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "plage", "soirée", "vacances", "évasion"]
+    },
+    "4d15c1a0b710826bba7501dcb52b02b7ed9c2dac9451a248e39bc0b163e46c03": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, plage, soirée. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "bord de mer", "plage", "soirée", "apaisement"]
+    },
+    "5a7ea855f76850c94667785e326940480e11da22882994dac2858a71cfd9865b": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, plage, soirée. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "bord de mer", "plage", "soirée", "calme"]
+    },
+    "84b75e9ec4b22516c72880ddadc84cfc405a68e7d90135740b4269ec60a7f96d": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, plage, soirée. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["parfum", "plage", "soirée", "fraîcheur", "liberté"]
+    },
+    "71d1b78312f750c7adffd0cd7659ec0b63410709924d27b0da6e94c6044f49b2": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, plage, soirée. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "plage", "soirée", "joie", "énergie"]
+    },
+    "6644a850d35ea76bda4c35619da629355ad18074d6e03775b4603e507b33dc2a": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "bord de mer", "vacances", "évasion"]
+    },
+    "af583561d8b383f672f09bbb5374fbdc1b65fe505870205a0963e4d625f14602": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "bord de mer", "apaisement", "nostalgie"]
+    },
+    "73756a6675b958bd065a7f79b3d8e53a4d91090a20e74ca49d7bd5d393bc0ed8": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "bord de mer", "calme", "douceur"]
+    },
+    "4f0c3117872a9a18097db11bfcaad3438cd5df59d71679306614418252d167f7": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["parfum", "bord de mer", "fraîcheur", "liberté"]
+    },
+    "b74cbe106eaf8969f637e13be8d1cd8818567234f4c0e316778dab81f7d0a1fd": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : bord de mer. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "bord de mer", "joie", "énergie"]
+    },
+    "272911fdd867d3002192e7e095959b082673ebe53210056b3ddca65c7ce3383a": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : coin du feu, hiver, vacances. Émotion : évasion.",
+      "etiquettes": ["hiver", "parfum", "évasion", "coin du feu"]
+    },
+    "4ff6271680f7b84b5be19ddeb52b2e3fea5898c16d2197380a1659c6648fb1d1": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : coin du feu, hiver. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "hiver", "apaisement", "nostalgie"]
+    },
+    "60346e5cba6c4e14dd29093dd2ac7eaac144286af94a298325908395a7daf57c": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : coin du feu, hiver. Émotion : calme, douceur.",
+      "etiquettes": ["hiver", "parfum", "calme", "douceur", "coin du feu"]
+    },
+    "bd46c4d4a5f6a616a46b3b50ea9bee0bc4b2fcdeb7dcc9f1bf09f407aa90cbb1": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : coin du feu, hiver. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["hiver", "fraîcheur", "liberté", "parfum"]
+    },
+    "1f74918f90572997f7025a59f75002adbe3a1b511914bb9d537c852023d55c16": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : coin du feu, hiver. Émotion : joie, énergie.",
+      "etiquettes": ["hiver", "parfum", "joie", "énergie"]
+    },
+    "5c4ba9ea601e1884881de7542144890a2c34ff0cfa30b0e3e4dd85f0a0aaf812": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : plage, soirée, vacances. Émotion : évasion.",
+      "etiquettes": ["plage", "soirée", "vacances", "parfum", "évasion"]
+    },
+    "27f9f2a20965d38a5d499c7fabec6e8f05b7f523169bc848d5ea0d28ce6df0b4": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : plage, soirée. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["plage", "soirée", "apaisement", "nostalgie", "parfum"]
+    },
+    "1ad5c0bd279c921fc8bb9824c43a4137ea0ed51cd6c974fd1e7eb3f334c3abd0": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : plage, soirée. Émotion : calme, douceur.",
+      "etiquettes": ["plage", "soirée", "calme", "douceur", "parfum"]
+    },
+    "c50b0ad579ed6c6eecd55b97a8d5dac26b5377b67cd60a0b68608e2d92bebb38": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : plage, soirée. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["plage", "soirée", "fraîcheur", "liberté"]
+    },
+    "94730ec2d6084ab6b4acea0bd340db85a38ce291c5d8f63021add9775d23e1ee": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : plage, soirée. Émotion : joie, énergie.",
+      "etiquettes": ["plage", "soirée", "joie", "énergie"]
+    },
+    "9a71b2ce98b148ebeea1f77d94fc10522a27a8842e70cb69b551f04c070cd0f9": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : terrasse, été, vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "été", "vacances", "évasion"]
+    },
+    "43cc17537fdd4b93fc0b9102a871b3f49b31fc189b17f3b80144d2f235969887": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : terrasse, été. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "été", "terrasse", "apaisement", "nostalgie"]
+    },
+    "083c10672a60d6475c4438556c3a096c3cd7e850a2d8bee0c904a04b2b1d93da": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : terrasse, été. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "été", "terrasse", "calme", "douceur"]
+    },
+    "9b584f68a1fdbf4c497e79af6e89d03172fb61a33a42b503d224517494a94aa7": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : terrasse, été. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["terrasse", "été", "fraîcheur", "liberté"]
+    },
+    "012feba0a87edfc1f1fe3427875348c34d4d23097c5c666ee3f696c3b5d5c4ae": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : terrasse, été. Émotion : joie, énergie.",
+      "etiquettes": ["terrasse", "été", "joie", "énergie"]
+    },
+    "b82700be4a2926c30473c09acccdae542576d3c154e44412f9d551a64135d2fd": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : vacances. Émotion : apaisement, nostalgie.",
+      "etiquettes": ["parfum", "vacances", "apaisement", "nostalgie"]
+    },
+    "1c5d91fbab465c0a63ce63aa67ac2f1293f4067b98c10e2b002f9accf429ec02": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : vacances. Émotion : calme, douceur.",
+      "etiquettes": ["parfum", "vacances", "calme", "douceur"]
+    },
+    "cb9083bba7fc971665ce1c31d0c0360db2b2215ad6333823b3f24f39cff3533c": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : vacances. Émotion : fraîcheur, liberté.",
+      "etiquettes": ["parfum", "vacances", "fraîcheur", "liberté"]
+    },
+    "073b70e076fb56cc2a03ae3c5f57e28b01c4a538f3a461f8734ce2e8ddd9b4c0": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : vacances. Émotion : joie, énergie.",
+      "etiquettes": ["parfum", "vacances", "joie", "énergie"]
+    },
+    "94379876cb1000a34820134b447bcc0c299517cf238e57f1c6f47d6e49f14920": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : vacances. Émotion : évasion.",
+      "etiquettes": ["parfum", "vacances", "évasion"]
+    },
+    "43e5cc94797f147f018f73bca2c0cfa64b4d982292766979c73d7c80bdc7c481": {
+      "univers": "parfum",
+      "texte": "Produit : parfum solide. Ambiance : été. Émotion : liberté.",
+      "etiquettes": ["été", "parfum", "liberté"]
+    },
+    "771b12356c2a04d698487022d4b2eac07fddd369d1588aad72f8a2bb58bebd73": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : Méditerranée, jardin, vacances. Émotion : évasion.",
       "etiquettes": ["parfum", "Méditerranée", "jardin", "vacances", "évasion"]
     },
-    "5f615910e8b54e8887f1cf143e81f76514e437db9a255bd86b94a015f0c7b00a": {
+    "5e98c2b207efba14cf83d175d5e93b3632ee8699589f48ba05177859d28f8bf7": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : apaisement, nostalgie.",
       "etiquettes": [
@@ -1066,27 +1289,27 @@
         "nostalgie"
       ]
     },
-    "19cd71fdc1f705c0987472a2eb73963fe1696ad906762cafabd9b611de3905c1": {
+    "cd831032a482a2b8fdac961fabf1ae68ad4a77ccc441cdb67ddde350c2a80966": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : calme, douceur.",
       "etiquettes": ["parfum", "Méditerranée", "jardin", "calme", "douceur"]
     },
-    "4d9a1695844d2f6628b344b06ce8e7432649100cf215314da4cb440d8cd16631": {
+    "6f198473e2bd06bd6f36b17b3fa7b7f197238cd1b33d2314e2876f36937c986f": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : fraîcheur, liberté.",
-      "etiquettes": ["parfum", "jardin", "fraîcheur", "liberté"]
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "fraîcheur", "liberté"]
     },
-    "2123caed50a73cdf9b0b07cd5e2a915b5a4e495c676d9c0ce98557677fda959c": {
+    "25f5ff0147d65590af52d40568242de36fa1bbc1259080cc63a2088d5c943d02": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : Méditerranée, jardin. Émotion : joie, énergie.",
-      "etiquettes": ["parfum", "joie", "énergie"]
+      "etiquettes": ["parfum", "Méditerranée", "jardin", "joie", "énergie"]
     },
-    "522c869b32c4c055cf6c96e2746f5b14dd094bad0d758b78de9df1b2adf8122f": {
+    "2a569839d38cc635f065cb053b8026f1fa0241162c1d039fd89114cef33f4b93": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : bord de mer, matin, vacances. Émotion : évasion.",
       "etiquettes": ["parfum", "bord de mer", "matin", "vacances", "évasion"]
     },
-    "6e967c63791f19da0bd1ff569684db562581715f84f9646411add915c124bde0": {
+    "42ea5a67a574940dcd9ac3294d26d19b799f6adc342199af976cf1a9ee742fb9": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : apaisement, nostalgie.",
       "etiquettes": [
@@ -1097,77 +1320,27 @@
         "nostalgie"
       ]
     },
-    "ebc387cea532fdddf4bf38debaa99ff4b37f2924db87fd58608c1a9f0fe92775": {
+    "86f906ec54f3f49c151c06147c3fb072004b6da71e280ab0b5e5ec9d168dcfed": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : calme, douceur.",
       "etiquettes": ["bord de mer", "matin", "calme", "douceur", "parfum"]
     },
-    "aa5f5245c1e1bdcabe911b39ab24a3ea300d476e4423a161bffba8ebed4c2a1c": {
+    "874d8582912a8f866fb77d09d8042f5c9eec07ed2cdbb19124ed0fb24e5b17db": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : fraîcheur, liberté.",
       "etiquettes": ["bord de mer", "matin", "fraîcheur", "liberté", "parfum"]
     },
-    "b207a2c566be9a64a10e241526e7ff34f444c0f152aaca4b59d62bad93d461c7": {
+    "381b671e9c151621b3ffb0754d693fcd47e5b96fba950929b805cabfd345d2f3": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : bord de mer, matin. Émotion : joie, énergie.",
       "etiquettes": ["parfum", "bord de mer", "matin", "joie", "énergie"]
     },
-    "c1a75b11a48c7675ff2bb37a086c7e9c28609f1955bec2361356c8ef4a011a2a": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée, vacances. Émotion : évasion.",
-      "etiquettes": ["parfum", "plage", "évasion"]
-    },
-    "3f6c3408cce548e7a20adb41520627d804fe4b4bc3637afa9cd962ab79d5a561": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : apaisement, nostalgie.",
-      "etiquettes": ["parfum", "bord de mer", "plage", "soirée", "apaisement"]
-    },
-    "4fe80c8158c4188bc72369dbb67c2efd0c175c259f592c99cbee0e6df027ca7b": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : calme, douceur.",
-      "etiquettes": ["parfum", "bord de mer", "plage", "soirée", "calme"]
-    },
-    "96ca77684e7e4558c927170486b4ae13afdc92263aedcc634fd327e575bee115": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : fraîcheur, liberté.",
-      "etiquettes": ["parfum", "plage", "soirée", "fraîcheur", "liberté"]
-    },
-    "309dba813f51ecc13b18a1647576d067f93d1b23ad2f3993b8ca4839542124b5": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer, plage, soirée. Émotion : joie, énergie.",
-      "etiquettes": ["parfum", "plage", "soirée", "joie", "énergie"]
-    },
-    "4f6123f9617300a68d301ab7cc16d64632e32dfeb6c730e22dc31c37c252ee12": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer, vacances. Émotion : évasion.",
-      "etiquettes": ["parfum", "bord de mer", "vacances", "évasion"]
-    },
-    "03dd9302f5c87289e33d9f7037559ca403fc9f60bae5d8d5d990ec19f006fd91": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : apaisement, nostalgie.",
-      "etiquettes": ["parfum", "bord de mer", "apaisement", "nostalgie"]
-    },
-    "f7165453bb0c8f3e6a96b402777e4128735a0cfbd090378e6b7730b2d894f9c4": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : calme, douceur.",
-      "etiquettes": ["parfum", "bord de mer", "calme", "douceur"]
-    },
-    "8f774ce8f2b42148b6f02db564f7e611f219cb5052b0d320e113ff2a15665fd6": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : fraîcheur, liberté.",
-      "etiquettes": ["bord de mer", "fraîcheur", "liberté"]
-    },
-    "b6ef378cd5d0775b4610650dee534c12ca2c9f8725766fb3a460a955dd6d51d6": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : bord de mer. Émotion : joie, énergie.",
-      "etiquettes": ["parfum", "bord de mer", "joie", "énergie"]
-    },
-    "93e44b50e3e0585d7bf3148714061e2619f1b9118eab31bc748da123ca38d648": {
+    "c70cacd90d0eea3a12333652d99c072e1ef94da7a219caedcd6639a4600d0ece": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : coin du feu, hiver, vacances. Émotion : évasion.",
       "etiquettes": ["hiver", "parfum", "évasion", "coin du feu"]
     },
-    "09056e970cca03dc48641e7a3d25ba76594151ede1cce2a925f4e25c84cdc201": {
+    "64a3cade1036a63bd7642fce87c745a64360afe2d12e484743d83ce83c7c6009": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : apaisement, nostalgie.",
       "etiquettes": [
@@ -1178,150 +1351,120 @@
         "nostalgie"
       ]
     },
-    "bf177159013bf4efc3e9a0258185e9a06987bd7d301faee0ab69af6f1950a7b8": {
+    "92f1ac1c091817ffa0238ab6ce3d32de649168d4512e6c12508bded6d4126be4": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : calme, douceur.",
-      "etiquettes": ["hiver", "calme", "douceur", "parfum"]
+      "etiquettes": ["hiver", "parfum", "coin du feu", "calme", "douceur"]
     },
-    "0642abeb66874227b24fa510d346efed61e169a1aa10f4393ca87d27022906f2": {
+    "6ccadbc582a4e321a091851dec2534adae678442a4a4a34fa99fc823d153f987": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : fraîcheur, liberté.",
       "etiquettes": ["hiver", "fraîcheur", "liberté"]
     },
-    "a613a01a545efb5d7c804518976c4db5454b8287c6d3deeb3c116fd0a27406ee": {
+    "ac5cf0d41400de53a70e19227be7092b879186ea7eb810cf181646819ffe2c6d": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : coin du feu, hiver. Émotion : joie, énergie.",
       "etiquettes": ["hiver", "parfum", "joie", "énergie"]
     },
-    "95d40d8c0013bd87e4777232a298acde3ac0514d5d9de30a171a0b8197d32d39": {
+    "590c23fada02481b012d2df53f3e1589a2323ec1ae9d3891992aa2710cea6260": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : plage, soirée, vacances. Émotion : évasion.",
       "etiquettes": ["plage", "soirée", "vacances", "parfum"]
     },
-    "972cc148127bcc249fcf510465fcc623b5f4a19eabee22661fbb04506d1edafd": {
+    "a9c228a7dd08a52f8a02997622be7823bc7f96582d13b26d549f7f7b09e806ab": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : apaisement, nostalgie.",
-      "etiquettes": ["plage", "soirée", "apaisement", "nostalgie"]
+      "etiquettes": ["plage", "soirée", "apaisement", "nostalgie", "parfum"]
     },
-    "6d90c321cf0fb421c000914645f5a663f309a9ab7d38fda96c298422f4ee588e": {
+    "57f4b575e177e9428b16e3c38fdd1bb15d3c2086ec8b4c334c2daf7f4ee1ecef": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : calme, douceur.",
       "etiquettes": ["plage", "soirée", "calme", "douceur"]
     },
-    "b067f51904cfff860233d8cad46dceac4751a33c9ba69d57610568c5afc4e2aa": {
+    "83af9145d5beb444e9412743966be9af441e4feb345dd6f7b84c320deac48d4c": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : fraîcheur, liberté.",
       "etiquettes": ["plage", "soirée", "fraîcheur", "liberté"]
     },
-    "08a875298f7fbe168fa015b706cbe3a8f79dd4a3feaba1e885f6759fbb10fbbf": {
+    "6a7e062ad8fc18627f8c15e6cdb8a6fe4de1ba7d43aae229d32819c40d7c0b4d": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : plage, soirée. Émotion : joie, énergie.",
       "etiquettes": ["plage", "soirée", "joie", "énergie"]
     },
-    "ab0f7d0a9068a6d9c6d32d6f3661f92e5cef65811f7f162714a85c4154808822": {
+    "cae7278c0c69907a6e1afe92852c4f4d84e72678a18faad93ae727cb98d2b539": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : terrasse, été, vacances. Émotion : évasion.",
       "etiquettes": ["parfum", "été", "vacances", "évasion"]
     },
-    "7a06e8a0884c32c60db9296971286602c7e210310f2fb2193816509aff191d0f": {
+    "3df7b0787a015a03938d9a00841d396cb0bd8632dd02660d92b018b2035b0cd6": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : apaisement, nostalgie.",
       "etiquettes": ["parfum", "été", "terrasse", "apaisement", "nostalgie"]
     },
-    "0929d6545137644451a227e0291cc3a214267848121c85a16e2a273096acc20b": {
+    "3b54c58b36308eeb2392a520e507adcef2b9ee5fd0b80bae7ff5bf28242fb4af": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : calme, douceur.",
       "etiquettes": ["parfum", "été", "terrasse", "calme", "douceur"]
     },
-    "78f67afb97ff3b7da564760f7b4d498f6dd8fd3c64f22d496d69751adb6088d7": {
+    "5d598c213943e67db07aaa3ab6702f49999c4338dc68f1ab7cc6b8e230123bd9": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : fraîcheur, liberté.",
       "etiquettes": ["terrasse", "été", "fraîcheur", "liberté"]
     },
-    "6aaeb0b58ae1002324872d3e1f13943515e5cddb09ea7b52e867ffa13a3ed800": {
+    "8ce4f35761b40bcb852f015f185a225d27e222902c857545670026303c0a4e90": {
       "univers": "parfum",
       "texte": "Produit : parfum. Ambiance : terrasse, été. Émotion : joie, énergie.",
-      "etiquettes": ["parfum", "été", "joie", "énergie"]
+      "etiquettes": ["terrasse", "été", "joie", "énergie"]
     },
-    "2396f202b702f22f54eef586aa74d617c2f1760a04f0886fb1386071a29dc715": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : vacances. Émotion : apaisement, nostalgie.",
-      "etiquettes": ["parfum", "vacances", "apaisement", "nostalgie"]
-    },
-    "5a400daa98efa4778873a3ed79880a18972ea3252bb2c5b245af6a3a4c2bcbef": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : vacances. Émotion : calme, douceur.",
-      "etiquettes": ["parfum", "vacances", "calme", "douceur"]
-    },
-    "82f424abcb5f3e66cf0041d7e0378c7c7c7e02d36b42e651ea0ad379723a4e6e": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : vacances. Émotion : fraîcheur, liberté.",
-      "etiquettes": ["parfum", "vacances", "fraîcheur", "liberté"]
-    },
-    "3083c4ff7d9dc8d4b0d3f3d0f3d864a85332f744636e63270ef91b7c69e2f64b": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : vacances. Émotion : joie, énergie.",
-      "etiquettes": ["parfum", "vacances", "joie", "énergie"]
-    },
-    "e6790f9ad99c5167588b5f40b3de467bd30956e356344e39c1c82ef4dd2296ae": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : vacances. Émotion : évasion.",
-      "etiquettes": ["parfum", "vacances", "évasion"]
-    },
-    "d4dcbd63857faa9565908ae6ca825bd0b1341d33d8de74b2786928464b77d6e0": {
-      "univers": "parfum",
-      "texte": "Produit : parfum. Ambiance : été. Émotion : liberté.",
-      "etiquettes": ["été", "liberté", "parfum"]
-    },
-    "e8198ad92aef9f1e89d7315116abf592505a6b228c97422c8849cd4e20d25020": {
+    "894c2f94e5c82ccac04f6852d53b0fc6a445588236255e9509c1bea8478339d7": {
       "univers": "parfum",
       "texte": "Produit : savon. Ambiance : hôtel, chambre, vacances. Émotion : évasion.",
-      "etiquettes": ["hôtel", "chambre", "vacances", "évasion"]
+      "etiquettes": ["hôtel", "chambre", "vacances", "parfum"]
     },
-    "7a4f598dfa2573edf20390c1b4b58f2c379fd932d251f6c9b1bb2c09b9fadfd8": {
+    "00eee1580e2c9750c6e5994b9b2463513f3c1300352ff0217db5be3bb40a3f9b": {
       "univers": "parfum",
       "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : apaisement, nostalgie.",
       "etiquettes": ["hôtel", "chambre", "apaisement", "nostalgie"]
     },
-    "d095e804974498265cbe926435381f7f5a7e08f739cf65f764b7a177255b75cf": {
+    "e829becca64348f58d0d6de46df01a2eed0afbe8f00339fba2082bcb1050a806": {
       "univers": "parfum",
       "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : calme, douceur.",
       "etiquettes": ["hôtel", "chambre", "calme", "douceur"]
     },
-    "ee1e4cd3c168f783f01f31c9ec7229fe8bddc72589e486e7fed3cdf01b5d9f7e": {
+    "61fe12ba8bfac39182aa14614f98ad0eb494833ee2d7cc4cd841e18b4220054a": {
       "univers": "parfum",
       "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : fraîcheur, liberté.",
       "etiquettes": ["hôtel", "chambre", "fraîcheur", "liberté"]
     },
-    "91fab20aa3198da882dc50f9e16484aed00f1d513a6a897acf6cb3991a2f59c1": {
+    "33430540a4ca2aa4ad18bfdd2ba27756c0aac4a92ec915c20c603da3710ed2bf": {
       "univers": "parfum",
       "texte": "Produit : savon. Ambiance : hôtel, chambre. Émotion : joie, énergie.",
       "etiquettes": ["hôtel", "chambre", "joie", "énergie"]
     },
-    "484b48e6272334feebb6b11e2cec2ec497ad552280f993570aa19eef019aef06": {
+    "29b9fa881e6683e15ae58ebbb20afc0599f3f8bc1d6d9512a9547bd74c8f1302": {
       "univers": "parfum",
       "texte": "Surtout le soir, après la plage.",
       "etiquettes": []
     },
-    "bff6a29bc294dacefe3dd91a5cfca388eb84620748b434c581b91253b8e8bd5a": {
+    "ad657d1f4d72398b4b5bfcd4d0ca25158b4e8621b3581c2ee135add25db05fce": {
       "univers": "parfum",
       "texte": "Un parfum solide à glisser dans la poche, pour les vacances.",
       "etiquettes": ["vacances", "parfum"]
     },
-    "3534f1ba4e3354df05a97368ae6c5c575a6c58671c91cf7bc898f97883c08a5c": {
+    "4adbbd4abadba7369f56d1599517bdd970bf09b7b89481f8acfcb82833dc9b9e": {
       "univers": "parfum",
       "texte": "Un parfum solide.",
       "etiquettes": ["parfum"]
     },
-    "6b5c650d6b63639bbb0176779749949ac559385429995ab8cc98f4c5bbb74e5b": {
+    "c1a70f3f4f758a88f54e46d36fd82d3d13320a14bc57e6a36c1740ba3b0801ae": {
       "univers": "parfum",
       "texte": "Un savon pour les chambres d'un hôtel.",
       "etiquettes": ["hôtel"]
     },
-    "8584ea1a852482f8ff83cd5d4b1aa4ed1201578104f6c167d1b7f7090126de74": {
+    "a6076420ab281660f786f336956130a39d6cc97613cc2e5e33181d6f85266ed2": {
       "univers": "parfum",
       "texte": "Une sensation de liberté et de fraîcheur.",
-      "etiquettes": ["liberté"]
+      "etiquettes": ["fraîcheur", "liberté"]
     }
   }
 }

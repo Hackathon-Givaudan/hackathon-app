@@ -43,11 +43,10 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 
 **Ce qui est simulé, et dit à l'écran.**
 
-- La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes, marquées « fictif démo » dans `ia/data/`. Aucune formule de Givaudan.
+- La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes, marquées « fictif démo » dans `ia/data/`. Aucune formule de Givaudan. L'usage « parfum solide », celui du scénario de démo, a été ajouté aux sept références de parfum qui portaient déjà l'usage « parfum ».
 - La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure. La banque ne donne pas de proportions : l'écran n'en affiche pas.
 - Le guide : Aurore et Victor sont le même service, seul le prénom change. L'échange est écrit, il n'y a pas de voix. Ses questions, et ses reformulations à l'atelier, sont écrites dans le code, pas rédigées par le modèle.
 - Le compte : Léa, de Maison Lumen, est un faux compte. Il n'y a pas de connexion : l'espace de la marque et celui du conseiller montrent tous les briefs enregistrés, et sont ouverts à tous.
-- Le parfum solide : le référentiel ne connaît que l'usage « parfum ». L'écran reconnaît le parfum solide aux mots de la marque, ceux qu'elle écrit ou choisit, et montre alors un boîtier. Le brief que lit le conseiller dit « parfum ».
 - Le conseiller : Karim n'existe pas. Sa validation du kit est un bouton « Démo ».
 - Le kit : aucune fiole n'est envoyée. La livraison et le créneau réservé sont des écrans, et un bouton « Démo » les saute, et l'avis sur chaque note se donne à l'écran.
 - Le devis et la commande : Givaudan n'a donné ni prix ni délai, l'écran dit « À confirmer par Karim ». Accepter le devis ou commander ne transmet rien.
@@ -55,7 +54,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 - Les versions d'une formule de parfum : la version que la marque garde n'est pas enregistrée. Elle s'affiche dans son suivi, et le conseiller ne la voit pas.
 - La roue du profil : elle montre où penchent les mots du brief et les réponses. Ce sont ces mots qui orientent le kit, pas la roue. La correspondance entre un mot et un axe est une lecture de l'équipe.
 
-**Ce qui reste une hypothèse.** Les fiches couvrent 45 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide. Les axes de fraîcheur et de chaleur qui donnent les versions d'une formule sont des estimations de l'équipe Data, à faire valider par un parfumeur.
+**Ce qui reste une hypothèse.** Les fiches couvrent 48 des 78 notes de parfum, et une partie de leurs valeurs est estimée par l'équipe Data. Les règles du potentiel sont à valider avec Givaudan : le conseiller décide. Les axes de fraîcheur et de chaleur qui donnent les versions d'une formule sont des estimations de l'équipe Data, à faire valider par un parfumeur.
 
 **En ligne : un cache, pas de modèle.** Le serveur n'a pas de carte graphique : `mistral:7b` n'y tourne pas ([ADR 0015](docs/adr/0015-cache-des-reponses-du-modele.md)). Le service `ia/` rend à la place les lectures que ce modèle a données à l'avance, enregistrées dans `ia/data/cache_modele.json` par un script, jamais à la main. Trois chemins, dans cet ordre :
 
@@ -65,7 +64,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 
 La source s'affiche sous chaque réponse du guide et sur le kit : elle vient de l'API, l'écran ne la devine pas. Un bandeau le rappelle sur chaque page, et la page « À propos » le résume. Hors du cache, donc lus sans modèle en ligne : une phrase tapée autrement que celles proposées, les réponses rapides, et un brief complété par les questions du profil.
 
-**Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 38 phrases de la démo, il ne change pas ce que le guide entend, et il change un kit sur 208. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
+**Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 38 phrases de la démo, il ne change pas ce que le guide entend, et il change deux kits sur 233. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
 
 **Ce que la maquette montre et que le code ne fait pas.** La voix, l'import d'un document de brief, la séance en direct côté conseiller.
 
