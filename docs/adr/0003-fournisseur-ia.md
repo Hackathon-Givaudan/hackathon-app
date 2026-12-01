@@ -1,6 +1,6 @@
 # 0003. Appeler l'IA par une API compatible OpenAI, Ollama en local par défaut
 
-- Statut : acceptée, complétée par [0005](0005-code-data-ia.md) : `DATA_AI_URL` vise le service de `compose.yaml`, plus un tunnel ngrok, et par [0010](0010-ia-seul-acces-au-modele.md) : l'API n'appelle plus le modèle, seul `ia/` le fait
+- Statut : acceptée, complétée par [0005](0005-code-data-ia.md) : `DATA_AI_URL` vise le service de `compose.yaml`, plus un tunnel ngrok, par [0010](0010-ia-seul-acces-au-modele.md) : l'API n'appelle plus le modèle, seul `ia/` le fait, et par [0008](0008-mistral-7b-modele-par-defaut.md) : le modèle local par défaut est `mistral:7b`
 - Date : 2026-11-05
 - Décideurs : Maxime (tech-lead)
 

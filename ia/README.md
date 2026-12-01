@@ -63,7 +63,11 @@ Le fichier, écrit par un script et jamais à la main :
   "prompt": "version du prompt",
   "genere_le": "2026-12-01",
   "lectures": {
-    "clé": { "texte": "bord de mer", "etiquettes": ["bord de mer"] }
+    "clé": {
+      "univers": "parfum",
+      "texte": "bord de mer",
+      "etiquettes": ["bord de mer"]
+    }
   }
 }
 ```
@@ -72,6 +76,16 @@ Le fichier, écrit par un script et jamais à la main :
 - La valeur est ce que rend `ask_model(texte, etiquettes_du_referentiel)`. Une liste vide est un verdict du modèle, « ce texte ne décrit aucun projet », et se garde. `None` veut dire qu'il n'a rien dit d'exploitable : l'entrée ne s'écrit pas.
 - Les textes à couvrir sont ceux que le service envoie vraiment au modèle : chaque phrase de la marque pendant la séance, puis le brief que le front compose avec ce qui a été entendu (« Produit : bougie. Ambiance : bord de mer. Émotion : évasion. »).
 - Sans le fichier, le cache est vide et le service se comporte comme avant.
+
+Pour le remplir, depuis `ia/`, avec Ollama allumé et `mistral:7b` téléchargé :
+
+```bash
+python -m scripts.fill_cache
+```
+
+Le script lit `data/phrases_demo.json`, les phrases du scénario de démo écrites par le Product (ticket #120), rangées par univers et par question du guide. Il demande au modèle chaque phrase, puis chaque brief que ces phrases peuvent composer, et réécrit le fichier en entier. `python -m scripts.fill_cache --compte` dit combien de textes il demandera, sans appeler le modèle. À relancer après tout changement du prompt, du modèle, du référentiel ou des phrases.
+
+Ce que le cache ne couvre pas : une phrase tapée autrement, et un brief complété par le profil. La réponse porte alors `sans_modele`.
 
 `source` dit d'où vient la lecture des mots de la marque (`ReadingSource` dans `openapi.yaml`) : `direct` quand le modèle vient de répondre, `sans_modele` quand il n'a rien dit d'exploitable et que seuls les mots écrits par la marque sont retenus. `cache` est réservé aux réponses calculées à l'avance.
 
@@ -96,7 +110,7 @@ La formule est la référence qui contient le plus de notes validées ; à égal
 
 Ali a construit un moteur complet sur la branche `feature/data-ia-v3` (commit `137fa93`). Plutôt que d'ajouter un deuxième service, on reprend ici ses données et ses règles, dans notre format :
 
-- `data/notes_atelier.json` : 76 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom.
+- `data/notes_atelier.json` : 78 fiches matières avec leurs sources. La fiche n'affiche que ce qui est confirmé par une source ; un fait déduit reste hors de la fiche. Les identifiants sont les nôtres (`fleur-d-oranger`), calculés à partir du nom. Le champ `usage` dit où sert la matière : `parfum`, `arome` ou `les_deux`. Le champ `durable` vaut `null` quand aucune source ne le documente.
 - `data/criteres_potentiel.json` et `data/modele_brief.json` : les 7 critères de l'écran Business 05, les décisions possibles et les valeurs permises du brief. Les règles restent une hypothèse à valider avec Givaudan ; un seuil inconnu s'écrit `[X]`.
 
 Pas encore repris : les deux versions d'une formule, les duels du profil et le « Pourquoi cette note ? ». L'import d'un brief n'est pas repris : le Product l'a écarté.
@@ -154,3 +168,22 @@ Le front pose trois questions à six réponses, soit 216 combinaisons par univer
 Avant, la marque ne recevait jamais que les notes d'une seule référence, et un même jeu de notes revenait pour 66 combinaisons de parfum sur 216 (8 après). Les arômes restent en retrait : leurs étiquettes se recoupent davantage d'une référence à l'autre.
 
 Limites : dix envies seulement, écrites par la même personne que le code, pas encore jugées par le Product ; une seule passe par modèle ; 40 références fictives. Pour rejouer : `python evaluation/evaluate.py http://localhost:8000`.
+
+## Mesure du 30 novembre : ce que le modèle change au parcours
+
+En remplissant le cache, nous avons mesuré ce que le modèle change, étape par étape. Pour rejouer : `python -m evaluation.model_value`, depuis `ia/`. Avec `--libre` et le modèle allumé, le script mesure aussi les quinze envies de `evaluation/envies.json`.
+
+| Où                                                    | Ce que le modèle change |
+| ----------------------------------------------------- | ----------------------- |
+| Ce que le guide entend, sur les 37 phrases de la démo | 0 sur 37                |
+| Le kit, sur les 208 briefs que ces phrases composent  | 1 sur 208               |
+| Ce que le guide entend, sur 15 envies libres          | 0 sur 15                |
+| Le kit, quand une envie libre est envoyée d'un bloc   | 8 sur 15                |
+
+Pourquoi presque rien ne change dans le parcours : le guide ne garde une étiquette du modèle que si la marque a dit un mot de la même famille (`session.py`), et la règle sans modèle retient déjà ces mots. Le brief envoyé ensuite à `POST /notes` est composé de ces étiquettes : le modèle n'a plus rien à y lire que le service ne sache déjà. C'est le prix de la règle du 12 novembre, « le guide ne dit rien que la marque n'a pas dit ».
+
+Où le modèle change le résultat : sur un texte libre envoyé d'un bloc à `POST /notes`, sans passer par la séance. Trois des quinze envies ne donnent aucune note sans lui, et un kit avec lui : « Une senteur chaleureuse pour se blottir sous un plaid quand il neige », « Un spray d'oreiller pour s'endormir sereinement », « Pour une salle de fitness, quelque chose de tonique qui réveille ». Aucun écran n'envoie plus de texte libre d'un bloc depuis la séance guidée : l'import de brief de la maquette n'est pas codé.
+
+Ce que nous en faisons : le prototype tourne en ligne sans modèle, sur son cache (ADR 0015). Faire tourner un modèle sur le serveur n'apporterait rien au parcours tel qu'il est. Le cœur du produit est le choix des notes par des règles sur un référentiel fermé ; le modèle est une lecture de secours, utile le jour où une marque colle son brief.
+
+Limites : quinze envies, écrites par l'équipe ; une seule passe ; `mistral:7b` seulement.

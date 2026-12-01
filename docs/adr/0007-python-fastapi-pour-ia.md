@@ -1,6 +1,6 @@
 # 0007. Écrire le service Data/IA en Python avec FastAPI
 
-- Statut : proposée, à relire par la Data
+- Statut : acceptée, relue par la Data le 2026-11-30
 - Date : 2026-11-10
 - Décideurs : Wissem, Maxime (tech-leads)
 

@@ -16,6 +16,7 @@ const SIMULATED = [
   'La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes. Aucune formule de Givaudan.',
   'La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure.',
   'Le guide : Aurore et Victor sont le même service, seul le prénom change. Leurs questions sont écrites dans le code.',
+  'Le modèle en ligne : le serveur n’a pas de carte graphique. Ses lectures sont calculées à l’avance pour les phrases de la démo. Une autre phrase est lue sans modèle, et l’écran le dit sous chaque réponse.',
   'Les comptes : Léa et Karim n’existent pas. Il n’y a pas de connexion, et les deux espaces montrent tous les briefs enregistrés.',
   'Le plateau et l’échantillon : rien n’est envoyé. La livraison et la réception sont des écrans.',
   'Le devis et la commande : ni prix ni délai, ils s’écrivent [X]. Accepter ou commander ne transmet rien.',
@@ -24,7 +25,7 @@ const SIMULATED = [
 const WHY = [
   'Givaudan ne nous a transmis ni formule, ni prix, ni délai : nous n’en inventons pas.',
   'Le prototype montre le cœur du parcours : comprendre le projet d’une marque et lui proposer une référence. Les comptes, l’envoi et la commande n’en font pas partie.',
-  'Les fiches couvrent 39 des 78 notes de parfum, et les règles du potentiel restent à valider avec Givaudan : le conseiller décide.',
+  'Les fiches couvrent 44 des 78 notes de parfum, et les règles du potentiel restent à valider avec Givaudan : le conseiller décide.',
 ];
 
 const SECTIONS: [string, string[]][] = [
