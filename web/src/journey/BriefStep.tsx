@@ -1,7 +1,7 @@
 /* Le brief (écran 05 de la V3) : ce qu'Aurore a entendu, puis onze réponses à compléter d'un geste.
    Rien n'est obligatoire : un ordre de grandeur suffit, et la marque peut passer au profil. */
 import { ArrowRight } from 'lucide-react';
-import { cleanNumber } from '../shared/french';
+import { cleanNumber, of } from '../shared/french';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 /* Ce que la marque a complété : un nombre, un choix, ou plusieurs choix */
@@ -139,8 +139,6 @@ type Props = {
   guide: string;
   /* « olfactif » pour un parfum, « gustatif » pour un arôme */
   profile: string;
-  /* « Produit : bougie. Ambiance : bord de mer. » */
-  wishes: string;
   details: BriefDetails;
   onDetails: (details: BriefDetails) => void;
   onNext: () => void;
@@ -150,17 +148,11 @@ type Props = {
 export function BriefStep({
   guide,
   profile,
-  wishes,
   details,
   onDetails,
   onNext,
   onBack,
 }: Props) {
-  /* « Produit : bougie. » redevient une ligne « Produit · bougie » */
-  const heard = wishes
-    .split('.')
-    .map((part) => part.split(':').map((word) => word.trim()))
-    .filter(([label, value]) => label && value);
   const done = Object.values(details).filter((value) => value.length).length;
 
   function choose({ id, many }: Field, option: string) {
@@ -178,28 +170,16 @@ export function BriefStep({
   }
 
   return (
-    <div className="mt-auto pb-6 pt-10">
+    <div className="pb-6 pt-10">
       <p className={smallLabel}>Rédigé par {guide} pendant la séance</p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
         Voici votre brief.
       </h1>
       <p className="mt-3 text-[17px] leading-snug">
-        Votre projet est compris. Vous pouvez ajouter quelques précisions pour
-        votre conseiller : un geste suffit pour chacune. Rien n’est obligatoire.
+        Votre projet est compris : le carnet {of(guide)} le résume. Vous pouvez
+        ajouter quelques précisions pour votre conseiller, d’un geste chacune.
+        Rien n’est obligatoire.
       </p>
-
-      <h2 className={cn(smallLabel, 'mt-6')}>
-        {/^[AEIOUH]/.test(guide) ? 'Ce qu’' : 'Ce que '}
-        {guide} a entendu
-      </h2>
-      <dl className="mt-2 grid max-w-md grid-cols-[110px_1fr] gap-y-1 border-t border-line-strong pt-3 text-[16px]">
-        {heard.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-muted">{label}</dt>
-            <dd className="first-letter:uppercase">{value}</dd>
-          </div>
-        ))}
-      </dl>
 
       <div className="mt-8 flex items-baseline justify-between gap-4">
         <h2 className="text-[24px] font-semibold">

@@ -152,9 +152,9 @@ const LIQUID_FRAGMENT = /* glsl */ `
 
 /* Une fiole mise de côté perd sa couleur : elle reste lisible, mais ne tire plus l'œil */
 const ASIDE = {
-  light: new THREE.Color('#857c70'),
-  core: new THREE.Color('#544d45'),
-  deep: new THREE.Color('#1f1c18'),
+  light: new THREE.Color('#a39a8d'),
+  core: new THREE.Color('#70685e'),
+  deep: new THREE.Color('#322d27'),
 };
 
 const AMBER = new THREE.Color('#B8894A');
@@ -310,7 +310,7 @@ export function Vial({
     liquid.core.lerp(wanted.core, ease);
     liquid.deep.lerp(wanted.deep, ease);
     liquid.glow.value +=
-      ((dimmed ? 0.6 : lifted ? 1.25 : 1) - liquid.glow.value) * ease;
+      ((dimmed ? 0.75 : lifted ? 1.25 : 1) - liquid.glow.value) * ease;
   });
 
   return (

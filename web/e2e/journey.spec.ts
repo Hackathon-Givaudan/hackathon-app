@@ -117,7 +117,7 @@ test('a perfume brand goes from its project to a sample request', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Voici votre brief.',
   );
-  await expect(page.getByText('bord de mer')).toBeVisible();
+  await expect(page.getByText('bord de mer', { exact: true })).toBeVisible();
   // Aurore a dit qu'elle avait de quoi rédiger : le brief ne dit donc pas qu'il manque quelque chose
   await expect(page.getByText('Ce qu’Aurore a entendu')).toBeVisible();
   await expect(page.getByText(/Rien n’est obligatoire/)).toBeVisible();
@@ -937,12 +937,28 @@ test('a formula without a warm note does not promise two versions', async ({
   await expect(page.getByText(/Version A/)).toHaveCount(0);
 });
 
-test('the 3D stage appears only when there is something to show', async ({
+test('the stage holds one object per step, from the session on', async ({
   page,
 }) => {
-  // Pendant la séance, rien à montrer : pas de flacon vide qui prend la moitié de l'écran
-  await enter(page, 'Un parfum');
+  // Avant la séance, rien à montrer : pas de scène vide qui prend la moitié de l'écran
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Un parfum' }).click();
   await expect(page.locator('aside.stage')).toHaveCount(0);
+
+  // Dès la séance, le guide tient son carnet sur la scène : il dit ce qu'il lui manque encore
+  await page.getByRole('button', { name: 'Commencer la séance' }).click();
+  const stage = page.locator('aside.stage');
+  const notebook = stage.getByRole('region', { name: 'Ce que je retiens' });
+  await expect(notebook.getByText('À venir')).toHaveCount(3);
+  await tell(page, SEASIDE);
+  await expect(notebook.getByText('bougie', { exact: true })).toBeVisible();
+  await expect(notebook.getByText('À venir')).toHaveCount(0);
+
+  // Au brief, le carnet se relit, sans bouton pour retirer
+  await page.getByRole('button', { name: 'Voir mon brief' }).click();
+  const read = stage.getByRole('region', { name: 'Ce qu’Aurore a entendu' });
+  await expect(read.getByText('bougie', { exact: true })).toBeVisible();
+  await expect(read.getByRole('button')).toHaveCount(0);
 
   // Au kit, les fioles sont là
   await reachTray(page, 'Un parfum', SEASIDE);
