@@ -44,8 +44,11 @@ export const httpApi: Api = {
     }),
   completeBrief: (briefId, details) =>
     call<Brief>('PUT', `/briefs/${briefId}/details`, details),
-  listBriefs: () =>
-    call<{ briefs: Brief[] }>('GET', '/briefs').then(({ briefs }) => briefs),
+  listBriefs: (ids) =>
+    call<{ briefs: Brief[] }>(
+      'GET',
+      ids ? `/briefs?ids=${ids.join(',')}` : '/briefs',
+    ).then(({ briefs }) => briefs),
   potential: (briefId) =>
     call<Potential>('GET', `/briefs/${briefId}/potential`),
   giveFeedback: (briefId, adjustments) =>

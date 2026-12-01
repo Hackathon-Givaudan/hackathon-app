@@ -1,8 +1,11 @@
 /* L'espace client (écran 13 de la V3) : la marque retrouve son projet en cours, ses briefs,
-   ses formules et les matières qu'elle a découvertes. Tout vient de la liste des briefs de l'API :
-   le prototype n'a pas de comptes, la liste est donc la même pour tous. */
+   ses formules et les matières qu'elle a découvertes. Le prototype n'a pas de comptes : « ses » projets
+   sont ceux créés depuis son navigateur, et l'API ne lui envoie que ceux-là. */
+import { ArrowRight } from 'lucide-react';
+import type { Brief } from '../api';
 import { noteColor } from '../bottle/colors';
 import { firstName, type Visitor } from '../journey/WelcomeStep';
+import { of } from '../shared/french';
 import { cn, errorText, linkButton } from '../shared/ui';
 import { day, Said, Stage, STAGES, STATUS, Summary } from './Briefs';
 import { Page } from './Page';
@@ -12,16 +15,34 @@ const heading = 'text-[22px] font-semibold';
 /* Le bronze du laiton des scènes : l'accent du design system est trop sombre sur l'encre */
 const brass = 'text-[13px] font-medium text-[#C9A66B]';
 
-export function SpaceView({
-  visitor,
-  onBack,
-}: {
-  visitor: Visitor;
-  onBack: () => void;
-}) {
-  const { briefs, failed, loading, retry } = useBriefs();
+/* Ce que la marque fait ensuite, selon où en est son projet */
+function next(brief: Brief, guide: string): string {
+  if (brief.feedback)
+    return 'Votre retour est donné : le devis reste à confirmer par votre conseiller.';
+  return {
+    notes_proposed: 'Sentir votre kit et donner votre avis sur chaque fiole.',
+    notes_validated: 'Découvrir la formule la plus proche de vos notes.',
+    formula_proposed: 'Choisir votre formule et demander l’échantillon.',
+    formula_accepted: `Le rappel ${of(guide)}, l’échantillon en main.`,
+  }[brief.status];
+}
 
-  const current = briefs?.[0];
+type Props = {
+  visitor: Visitor;
+  guide: string;
+  /* Les briefs créés depuis ce navigateur */
+  ids: number[];
+  /* Le projet du parcours en cours, s'il y en a un, et le nom que la marque a donné à sa création */
+  live?: { id: number; name: string };
+  onBack: () => void;
+};
+
+export function SpaceView({ visitor, guide, ids, live, onBack }: Props) {
+  const { briefs, failed, loading, retry } = useBriefs(ids);
+
+  /* Le projet du parcours en cours d'abord : c'est celui que la marque peut reprendre */
+  const resumed = briefs?.find((brief) => brief.id === live?.id);
+  const current = resumed ?? briefs?.[0];
   const reached = current ? STAGES.indexOf(current.status) : -1;
   const formulas = briefs?.filter((brief) => brief.formulaName) ?? [];
   /* Le carnet de senteurs : chaque matière gardée dans un kit, une seule fois */
@@ -43,9 +64,9 @@ export function SpaceView({
       back="Revenir à l’atelier"
       onBack={onBack}
       intro={
-        <p className="mt-3 text-sm text-secondary">
-          Prototype : pas de comptes, cet espace montre tous les projets
-          enregistrés.
+        <p className="mt-3 max-w-[62ch] text-sm text-secondary">
+          Cet espace montre les projets créés depuis ce navigateur. Prototype :
+          pas de comptes.
         </p>
       }
     >
@@ -78,7 +99,9 @@ export function SpaceView({
             <div className="min-w-0">
               <h2 className={brass}>Votre projet en cours</h2>
               <p className="f-display mt-1 text-[34px] leading-[1.1] md:text-[44px]">
-                {current.formulaName ?? 'Projet sans formule pour l’instant'}
+                {(resumed && live?.name) ||
+                  current.formulaName ||
+                  'Projet sans formule pour l’instant'}
               </p>
               <p className="mt-2 text-sm opacity-70">
                 Commencé le {day(current.createdAt)}
@@ -106,6 +129,22 @@ export function SpaceView({
               </li>
             ))}
           </ol>
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <p className="max-w-[52ch] text-[17px] leading-snug">
+              <span className={cn(brass, 'block')}>Prochaine étape</span>
+              {next(current, guide)}
+            </p>
+            {/* Le parcours n'est gardé que le temps de la visite : seul son projet se reprend */}
+            {resumed && (
+              <button
+                onClick={onBack}
+                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-on-ink px-6 text-[15px] font-medium text-ink hover:bg-white"
+              >
+                Reprendre mon projet
+                <ArrowRight aria-hidden className="size-4" />
+              </button>
+            )}
+          </div>
         </section>
       )}
 

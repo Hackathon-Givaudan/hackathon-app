@@ -103,9 +103,20 @@ paths:
       operationId: listBriefs
       summary: Lister les briefs
       description: |
-        Les cinquante briefs les plus récents, le plus récent d'abord.
-        Le prototype n'a pas de comptes : la liste est la même pour la marque
-        et pour le conseiller.
+        Les cinquante briefs les plus récents, le plus récent d'abord : la liste
+        du conseiller. Avec `ids`, seulement ces briefs-là : le prototype n'a pas
+        de comptes, l'espace de la marque ne demande donc que les briefs créés
+        depuis son navigateur. Ce n'est pas une protection : sans `ids`, la route
+        rend tous les briefs à qui la demande.
+      parameters:
+        - name: ids
+          in: query
+          required: false
+          description: Les identifiants des briefs voulus, séparés par des virgules, 50 au plus
+          schema:
+            type: string
+            pattern: '^[1-9][0-9]*(,[1-9][0-9]*){0,49}$'
+          example: '12,15'
       responses:
         '200':
           description: Les briefs
@@ -120,6 +131,8 @@ paths:
                     maxItems: 50
                     items:
                       $ref: '#/components/schemas/Brief'
+        '400':
+          $ref: '#/components/responses/BadRequest'
     post:
       tags: [Parcours]
       operationId: createBrief

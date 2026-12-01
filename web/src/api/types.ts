@@ -118,7 +118,8 @@ export type Api = {
   /* La fiche d'une note pour un univers : null si elle n'est pas documentée pour lui */
   material(noteId: string, universe: Universe): Promise<Material | null>;
   completeBrief(briefId: number, details: BriefDetails): Promise<Brief>;
-  listBriefs(): Promise<Brief[]>;
+  /* Sans `ids`, la liste du conseiller ; avec, seulement ces briefs-là */
+  listBriefs(ids?: number[]): Promise<Brief[]>;
   potential(briefId: number): Promise<Potential>;
   giveFeedback(briefId: number, adjustments: string[]): Promise<Brief>;
 };

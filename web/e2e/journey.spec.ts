@@ -620,6 +620,42 @@ test('the brand finds its briefs and formulas in its space', async ({
   await expect(page.getByText('prend forme.')).toBeVisible();
 });
 
+test('the brand space shows only the projects of this browser, and lets the brand resume', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await reachTray(page, 'Un parfum', SEASIDE);
+  await smell(page, 'Je l’aime');
+  await compose(page).click();
+  await page.getByLabel('Le nom de votre création').fill('Marée du soir');
+  await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
+  await menu(page, 'Léa · Mon espace');
+
+  // Son projet en tête, sous le nom qu'elle lui a donné, avec ce qui vient ensuite
+  const project = page.getByRole('region', { name: 'Votre projet en cours' });
+  await expect(project.getByText('Marée du soir')).toBeVisible();
+  await expect(
+    project.getByText('Le rappel d’Aurore, l’échantillon en main.'),
+  ).toBeVisible();
+  // Un seul brief : le sien, pas ceux que les autres tests ont laissés en base
+  await expect(
+    page.getByRole('region', { name: 'Mes briefs' }).getByRole('listitem'),
+  ).toHaveCount(1);
+  await project.getByRole('button', { name: 'Reprendre mon projet' }).click();
+  await expect(page.getByText('prend forme.')).toBeVisible();
+
+  // Un autre navigateur ne voit pas ce projet
+  const elsewhere = await browser.newContext({ baseURL });
+  const visitor = await elsewhere.newPage();
+  await visitor.goto('/');
+  await menu(visitor, 'Léa · Mon espace');
+  await expect(
+    visitor.getByText(/Aucun projet pour l’instant\./),
+  ).toBeVisible();
+  await elsewhere.close();
+});
+
 test('the advisor reads the brief and its potential in seven criteria', async ({
   page,
 }) => {
@@ -1146,7 +1182,7 @@ test('the about page says what is real, what is simulated and why', async ({
 });
 
 /* Met une route de l'API en panne : elle fait attendre, puis répond une erreur, jusqu'à ce qu'on la répare */
-async function breakRoute(page: Page, url: string, error: string) {
+async function breakRoute(page: Page, url: string | RegExp, error: string) {
   let broken = true;
   await page.route(url, async (route) => {
     if (!broken) return route.continue();
@@ -1161,9 +1197,11 @@ async function breakRoute(page: Page, url: string, error: string) {
 test('the brand space says it is loading, then lets the brand retry', async ({
   page,
 }) => {
+  // L'espace ne demande que les briefs créés depuis ce navigateur : il lui en faut un pour avoir à charger
+  await page.addInitScript(() => localStorage.setItem('atelier.briefs', '[1]'));
   const repair = await breakRoute(
     page,
-    '**/api/briefs',
+    /\/api\/briefs\?ids=/,
     'Service indisponible, réessayez',
   );
   await page.goto('/');

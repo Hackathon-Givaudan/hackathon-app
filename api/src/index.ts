@@ -149,10 +149,31 @@ app.get('/api/materials/:noteId', async (req, res) => {
   res.json(material);
 });
 
-/* Les cinquante briefs les plus récents : la même liste pour la marque et pour le conseiller */
-app.get('/api/briefs', async (_req, res) => {
+/* Les cinquante briefs les plus récents, pour le conseiller. Avec `ids`, seulement ceux-là : l'espace de
+   la marque ne demande que les briefs créés depuis son navigateur, faute de comptes. */
+app.get('/api/briefs', async (req, res) => {
+  const asked = req.query.ids;
+  if (asked === undefined) {
+    const { rows } = await db.query<BriefRow>(
+      'SELECT * FROM briefs ORDER BY created_at DESC, id DESC LIMIT 50',
+    );
+    return res.json({ briefs: rows.map(toBrief) });
+  }
+  const ids = typeof asked === 'string' ? asked.split(',').map(Number) : [];
+  if (
+    ids.length === 0 ||
+    ids.length > 50 ||
+    !ids.every((id) => Number.isInteger(id) && id > 0)
+  ) {
+    return fail(
+      res,
+      400,
+      'Identifiants invalides : des entiers séparés par des virgules, 50 au plus',
+    );
+  }
   const { rows } = await db.query<BriefRow>(
-    'SELECT * FROM briefs ORDER BY created_at DESC, id DESC LIMIT 50',
+    'SELECT * FROM briefs WHERE id = ANY($1::int[]) ORDER BY created_at DESC, id DESC',
+    [ids],
   );
   res.json({ briefs: rows.map(toBrief) });
 });
