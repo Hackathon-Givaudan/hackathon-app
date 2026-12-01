@@ -25,6 +25,22 @@ def test_an_invented_tag_is_dropped(monkeypatch):
     assert llm.pick_tags("Une bougie", TAGS) == (["bougie"], "direct")
 
 
+def test_a_tag_written_without_its_accent_is_recognised(monkeypatch):
+    # mistral:7b recopie parfois « liberte » pour « liberté » : c'est la même étiquette, pas une invention
+    model_answers(monkeypatch, '{"projet": true, "etiquettes": ["fraicheur", "liberte"]}')
+    tags = ["fraîcheur", "joie", "liberté"]
+    assert llm.pick_tags("Une sensation de liberté et de fraîcheur.", tags) == (["fraîcheur", "liberté"], "direct")
+
+
+def test_an_accent_is_not_guessed_between_two_tags(monkeypatch):
+    # « glace » est un produit, « glacé » une sensation : sans accent ni casse exacte, on ne choisit pas à la place du modèle
+    tags = ["glace", "glacé", "joie"]
+    model_answers(monkeypatch, '{"projet": true, "etiquettes": ["Glace", "joie"]}')
+    assert llm.pick_tags("Une glace", tags) == (["joie"], "direct")
+    model_answers(monkeypatch, '{"projet": true, "etiquettes": ["glacé"]}')
+    assert llm.pick_tags("Très glacé", tags) == (["glacé"], "direct")
+
+
 def test_a_text_that_is_not_a_project_gets_no_tag(monkeypatch):
     # Ticket #40 : le modèle choisit parfois des étiquettes au hasard pour un texte sans aucun sens
     model_answers(monkeypatch, '{"projet": false, "etiquettes": ["joie", "bougie"]}')

@@ -2,7 +2,6 @@
    Rien n'est obligatoire : un ordre de grandeur suffit, et la marque peut passer au profil. */
 import { ArrowRight } from 'lucide-react';
 import { cleanNumber } from '../shared/french';
-import { SOLID } from '../shared/product';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 /* Ce que la marque a complété : un nombre, un choix, ou plusieurs choix */
@@ -137,8 +136,6 @@ type Props = {
   profile: string;
   /* « Produit : bougie. Ambiance : bord de mer. » */
   wishes: string;
-  /* La marque a écrit ou choisi « parfum solide » : le référentiel n'a entendu que « parfum » */
-  solid: boolean;
   details: BriefDetails;
   onDetails: (details: BriefDetails) => void;
   onNext: () => void;
@@ -149,7 +146,6 @@ export function BriefStep({
   guide,
   profile,
   wishes,
-  solid,
   details,
   onDetails,
   onNext,
@@ -159,12 +155,7 @@ export function BriefStep({
   const heard = wishes
     .split('.')
     .map((part) => part.split(':').map((word) => word.trim()))
-    .filter(([label, value]) => label && value)
-    .map(([label, value]) =>
-      solid && label === 'Produit'
-        ? [label, value.replace(/\bparfum\b/, SOLID)]
-        : [label, value],
-    );
+    .filter(([label, value]) => label && value);
   const done = Object.values(details).filter((value) => value.length).length;
 
   function choose({ id, many }: Field, option: string) {

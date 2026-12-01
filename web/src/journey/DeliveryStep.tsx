@@ -182,7 +182,7 @@ export function DeliveryStep({
         {solid && (
           <p className="mt-3 text-[15px]">
             <span className={smallLabel}>Votre produit · parfum solide</span> Un
-            baume en boîtier de poche, comme vous l’avez dit.
+            baume en boîtier de poche, retenu dans votre brief.
           </p>
         )}
 
