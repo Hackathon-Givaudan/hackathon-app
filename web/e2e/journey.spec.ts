@@ -858,6 +858,7 @@ test('the tray offers only what the journey then delivers', async ({
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   // Une seule offre, le kit découverte, et autant de notes à l'écran que de fioles demandées
   const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  await expect(kit.getByRole('button').first()).toBeVisible();
   const vials = await kit.getByRole('button').count();
   await expect(
     page.getByRole('button', { name: `Demander mon kit · ${vials} fioles` }),
@@ -1179,7 +1180,10 @@ test('the demo phrases are offered near the field, and one click sends them', as
     .click();
   await talk(page, 2);
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
-  await expect(heard.getByText('parfum', { exact: true })).toBeVisible();
+  // La phrase dit « parfum solide » : l'écran reprend les mots de la marque
+  await expect(
+    heard.getByText('parfum solide', { exact: true }),
+  ).toBeVisible();
   await expect(heard.getByText('bord de mer', { exact: true })).toBeVisible();
 
   // La phrase dite n'est plus proposée ; la suite du scénario l'est
