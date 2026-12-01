@@ -135,3 +135,10 @@ def test_a_note_that_only_shares_a_word_is_not_a_variant():
     assert notes.variant("menthe", "menthe verte") and notes.variant("citron vert", "citron")
     assert not notes.variant("baie rose", "rose") and not notes.variant("poivre rose", "rose")
     assert not notes.variant("menthe", "menthe")
+
+
+def test_the_mint_of_citron_vert_petillant_is_spearmint():
+    # Décision Product : la menthe de DEMO-A-006 est la menthe verte, celle qui a une fiche (#195)
+    reference = next(r for r in REFERENCES["arome"] if r.id == "DEMO-A-006")
+    assert "menthe verte" in reference.notes
+    assert "menthe" not in reference.notes
