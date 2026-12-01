@@ -99,7 +99,7 @@ Ce qu'il ne lit pas : une famille olfactive (« boisé », « floral »). Ce ne 
 
 `source` dit d'où vient la lecture des mots de la marque (`ReadingSource` dans `openapi.yaml`) : `direct` quand le modèle vient de répondre, `sans_modele` quand il n'a rien dit d'exploitable et que seuls les mots écrits par la marque sont retenus. `cache` est réservé aux réponses calculées à l'avance.
 
-La formule est la référence qui contient le plus de notes validées, parmi celles qui n'ont aucune note écartée ; à égalité, celle dont l'usage est cité dans les envies. Si toutes en ont une, la plus proche est proposée et son explication commence par le dire. Ses parts sont illustratives : entières, égales, de somme 100, tant que la banque ne donne pas de proportions. Dans une formule, `family` porte le niveau de la note (Tête, Cœur, Fond ; Dominante, Secondaires, Finale). L'explication signale toute note de `rejectedNoteIds` que la formule contient.
+La formule est la référence qui contient le plus de notes validées, parmi celles qui n'ont aucune note écartée ; une note que la marque aime compte double d'une note gardée « un peu ». À égalité, celle qui a le plus de notes aimées, puis celle dont l'usage est cité dans les envies. Si toutes en ont une, la plus proche est proposée et son explication commence par le dire. Ses parts sont illustratives : entières, égales, de somme 100, tant que la banque ne donne pas de proportions. Dans une formule, `family` porte le niveau de la note (Tête, Cœur, Fond ; Dominante, Secondaires, Finale). L'explication signale toute note de `rejectedNoteIds` que la formule contient.
 
 ## Où est quoi
 
