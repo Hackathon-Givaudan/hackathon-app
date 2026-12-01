@@ -42,9 +42,47 @@ def test_a_tie_goes_to_the_reference_made_for_the_wanted_use():
     assert propose_formula("parfum", "Produit : savon.", ["bergamote"])["name"] == "Savon d'Atelier"
 
 
-def test_a_rejected_note_still_in_the_formula_is_said():
-    formula = propose_formula("parfum", "Une bougie", ["sel-marin", "algue"], ["bois-flotte"])
-    assert "une note que vous aviez écartée : bois flotté" in formula["explanation"]
+def test_a_reference_without_a_rejected_note_comes_first():
+    # Écume Saline contient deux notes gardées, mais aussi l'algue écartée : Figuier, sans elle, passe devant
+    formula = propose_formula("parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"])
+    assert formula["name"] == "Figuier"
+    assert "écartée" not in formula["explanation"]
+    assert "Aucune référence" not in formula["explanation"]
+
+
+def test_nearby_references_leave_out_those_with_a_rejected_note():
+    formula = propose_formula("parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"])
+    assert "Écume Saline" not in [reference["name"] for reference in formula["nearby"]]
+    assert formula["nearby"][0]["name"] == formula["name"]
+
+
+def test_when_every_reference_has_a_rejected_note_the_explanation_opens_with_it():
+    # Le sel marin n'existe que dans Écume Saline, qui contient aussi l'algue
+    formula = propose_formula("parfum", "Une bougie", ["sel-marin"], ["algue"])
+    assert formula["name"] == "Écume Saline"
+    assert formula["explanation"].startswith(
+        "Aucune référence de notre banque ne contient vos notes sans algue : votre parfumeur pourra la retirer."
+    )
+    assert formula["nearby"][0]["name"] == "Écume Saline"
+
+
+def test_several_rejected_notes_are_all_named():
+    formula = propose_formula("parfum", "Une bougie", ["sel-marin"], ["algue", "bois-flotte"])
+    assert "sans algue ni bois flotté : votre parfumeur pourra les retirer." in formula["explanation"]
+
+
+def test_a_flavour_brand_reads_about_its_flavourist():
+    # Une note d'arôme présente dans une seule référence, écartée avec une autre note de cette référence
+    flavours = REFERENCES["arome"]
+    reference, kept = next(
+        (reference, label)
+        for reference in flavours
+        for label in reference.notes
+        if sum(label in other.notes for other in flavours) == 1
+    )
+    rejected = next(label for label in reference.notes if label != kept)
+    formula = propose_formula("arome", "Produit : yaourt.", [slug(kept)], [slug(rejected)])
+    assert "votre aromaticien pourra la retirer" in formula["explanation"]
 
 
 def test_no_rejected_note_no_warning():

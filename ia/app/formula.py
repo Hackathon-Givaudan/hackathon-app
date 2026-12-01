@@ -25,31 +25,38 @@ def shares(count: int) -> list[int]:
     return [100 // count + (1 if rank < 100 % count else 0) for rank in range(count)]
 
 
-def closest(universe: str, wishes: str, note_ids: list[str]) -> Reference | None:
-    """La référence qui contient le plus de notes validées. À égalité, celle dont l'usage est demandé."""
-
-    def kept(reference: Reference) -> int:
-        return sum(slug(label) in note_ids for label in reference.notes)
-
-    def wanted_uses(reference: Reference) -> int:
-        return sum(mentions(wishes, use) for use in reference.uses)
-
-    best = max(REFERENCES[universe], key=lambda reference: (kept(reference), wanted_uses(reference)))
-    return best if kept(best) else None
-
-
 def kept_in(reference: Reference, note_ids: list[str]) -> list[str]:
-    """Les notes validées par la marque que la référence contient."""
+    """Les notes de la référence que la marque a validées, ou écartées, selon la liste donnée."""
     return [label for label in reference.notes if slug(label) in note_ids]
 
 
-def nearby(universe: str, wishes: str, note_ids: list[str]) -> list[dict]:
-    """Jusqu'à trois références proches, la proposée en premier. Même classement que `closest`."""
+def ranked(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str]) -> list[Reference]:
+    """Les références qui contiennent une note validée, la plus proche d'abord.
 
-    def rank(reference: Reference) -> tuple[int, int]:
-        return (len(kept_in(reference, note_ids)), sum(mentions(wishes, use) for use in reference.uses))
+    Une référence sans aucune note écartée passe devant : la marque ne doit pas retrouver ce qu'elle a refusé.
+    Ensuite, celle qui contient le plus de notes validées. À égalité, celle dont l'usage est demandé.
+    """
 
-    ranked = sorted(REFERENCES[universe], key=rank, reverse=True)
+    def rank(reference: Reference) -> tuple[bool, int, int]:
+        return (
+            not kept_in(reference, rejected_note_ids),
+            len(kept_in(reference, note_ids)),
+            sum(mentions(wishes, use) for use in reference.uses),
+        )
+
+    return sorted((ref for ref in REFERENCES[universe] if kept_in(ref, note_ids)), key=rank, reverse=True)
+
+
+def closest(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str]) -> Reference | None:
+    """La référence proposée, ou None si aucune ne contient une note validée."""
+    return next(iter(ranked(universe, wishes, note_ids, rejected_note_ids)), None)
+
+
+def nearby(universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str]) -> list[dict]:
+    """Jusqu'à trois références proches, la proposée en premier. Même classement que `closest`.
+    Après la proposée, une référence qui contient une note écartée n'est pas montrée."""
+    found = ranked(universe, wishes, note_ids, rejected_note_ids)
+    shown = [ref for place, ref in enumerate(found) if place == 0 or not kept_in(ref, rejected_note_ids)]
     return [
         {
             "id": reference.id,
@@ -58,8 +65,7 @@ def nearby(universe: str, wishes: str, note_ids: list[str]) -> list[dict]:
             "shared": kept_in(reference, note_ids),
             "why": f"Contient {listed(kept_in(reference, note_ids))}.",
         }
-        for reference in ranked[:3]
-        if kept_in(reference, note_ids)
+        for reference in shown[:3]
     ]
 
 
@@ -109,19 +115,23 @@ def versions(universe: str, reference: Reference) -> list[dict]:
     return found
 
 
-def explain(reference: Reference, note_ids: list[str], rejected_note_ids: list[str]) -> str:
-    """La phrase du code : les notes validées retrouvées, puis, honnêtement, celles que la marque avait écartées."""
-    found = [label for label in reference.notes if slug(label) in note_ids]
-    rejected = [label for label in reference.notes if slug(label) in rejected_note_ids]
+EXPERTS = {"parfum": "parfumeur", "arome": "aromaticien"}
+
+
+def explain(universe: str, reference: Reference, note_ids: list[str], rejected_note_ids: list[str]) -> str:
+    """La phrase du code : les notes validées retrouvées. Si la référence contient une note écartée,
+    c'est qu'aucune autre ne convenait : la phrase commence par le dire."""
+    rejected = kept_in(reference, rejected_note_ids)
     text = (
         f"Parmi nos références existantes, {reference.name} est la plus proche de vos choix : "
-        f"elle contient {listed(found)} (famille {reference.family})."
+        f"elle contient {listed(kept_in(reference, note_ids))} (famille {reference.family})."
     )
-    if len(rejected) == 1:
-        text += f" Elle contient aussi une note que vous aviez écartée : {rejected[0]}."
-    elif rejected:
-        text += f" Elle contient aussi des notes que vous aviez écartées : {listed(rejected)}."
-    return text
+    if not rejected:
+        return text
+    return (
+        f"Aucune référence de notre banque ne contient vos notes sans {' ni '.join(rejected)} : "
+        f"votre {EXPERTS[universe]} pourra {'la' if len(rejected) == 1 else 'les'} retirer. {text}"
+    )
 
 
 def cites_only(text: str, reference: Reference, universe: str) -> bool:
@@ -143,7 +153,8 @@ def propose_formula(
     write: Writer | None = None,
 ) -> dict | None:
     """Geste 3 : la formule au format Formula de openapi.yaml, ou None si aucune référence ne contient ces notes."""
-    reference = closest(universe, wishes, note_ids)
+    rejected_note_ids = rejected_note_ids or []
+    reference = closest(universe, wishes, note_ids, rejected_note_ids)
     if reference is None:
         return None
 
@@ -156,9 +167,9 @@ def propose_formula(
             {"note": {"id": slug(label), "label": label, "family": tier}, "share": share}
             for (tier, label), share in zip(labels, shares(len(labels)))
         ],
-        "explanation": explain(reference, note_ids, rejected_note_ids or []),
+        "explanation": explain(universe, reference, note_ids, rejected_note_ids),
         "source": reference.source,
-        "nearby": nearby(universe, wishes, note_ids),
+        "nearby": nearby(universe, wishes, note_ids, rejected_note_ids),
         "versions": versions(universe, reference),
     }
     written = write(formula) if write else None

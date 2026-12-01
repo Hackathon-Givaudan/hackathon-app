@@ -44,7 +44,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 **Ce qui est simulé, et dit à l'écran.**
 
 - La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes, marquées « fictif démo » dans `ia/data/`. Aucune formule de Givaudan.
-- La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure. La banque ne donne pas de proportions : l'écran n'en affiche pas.
+- La formule proposée : la référence existante la plus proche des notes gardées, sans note écartée quand la banque le permet, jamais une composition sur mesure. La banque ne donne pas de proportions : l'écran n'en affiche pas.
 - Le guide : Aurore et Victor sont le même service, seul le prénom change. L'échange est écrit, il n'y a pas de voix. Ses questions, et ses reformulations à l'atelier, sont écrites dans le code, pas rédigées par le modèle.
 - Le compte : Léa, de Maison Lumen, est un faux compte. Il n'y a pas de connexion : l'espace de la marque et celui du conseiller montrent tous les briefs enregistrés, et sont ouverts à tous.
 - Le parfum solide : le référentiel ne connaît que l'usage « parfum ». L'écran reconnaît le parfum solide aux mots de la marque, ceux qu'elle écrit ou choisit, et montre alors un boîtier. Le brief que lit le conseiller dit « parfum ».

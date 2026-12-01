@@ -802,6 +802,8 @@ test('the brand picks one of two versions and sees the nearby references', async
   const nearby = page.getByRole('region', { name: 'Références proches' });
   await expect(nearby.getByRole('listitem').first()).toContainText('proposée');
   expect(await nearby.getByRole('listitem').count()).toBeLessThanOrEqual(3);
+  // Écume Saline contient la bergamote gardée, mais aussi les notes marines écartées : elle n'est pas montrée
+  await expect(nearby.getByText('Écume Saline')).toHaveCount(0);
 
   // Deux versions : la plus chaude met en avant les notes chaudes de la formule, pas seulement celles gardées
   const versions = page.getByRole('region', { name: 'Deux versions' });
