@@ -61,13 +61,13 @@ async function smell(page: Page, opinion: string) {
 const compose = (page: Page) =>
   page.getByRole('button', { name: 'Composer ma formule' });
 
-/* Le chemin court vers les fioles : la marque a déjà son kit atelier, rien à attendre */
+/* Le titre de l'écran du kit : « Six notes à sentir chez vous. » */
+const KIT = /notes? à sentir chez vous\./;
+
+/* Le chemin court vers les fioles : le bouton « Démo » saute la livraison */
 async function openKit(page: Page) {
   await page
-    .getByRole('button', { name: /Utiliser mon coffret atelier/ })
-    .click();
-  await page
-    .getByRole('button', { name: 'J’ouvre mon coffret, on commence' })
+    .getByRole('button', { name: 'Démo : j’ai déjà mon kit, on commence' })
     .click();
 }
 
@@ -316,11 +316,20 @@ test('the brand waits for its tray, then smells it', async ({ page }) => {
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
 
-  // Écran 07 : trois façons de recevoir ses fioles, celle du conseiller en premier
+  // Écran 07 : les notes du kit et la raison de chacune, avant la demande
   const title = page.getByRole('heading', { level: 1 });
-  await expect(title).toHaveText('Votre parcours se fait en deux temps.');
-  await expect(page.getByText('Recommandé par votre conseiller')).toBeVisible();
-  await page.getByRole('button', { name: /^Recevoir mon kit/ }).click();
+  await expect(title).toHaveText(KIT);
+  const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  const first = kit.getByRole('button').first();
+  await expect(first).toContainText(/Évoque « .+ »|Convient pour : /);
+  await expect(page.getByText(/^Lecture /)).toBeVisible();
+  // La note ouverte est décrite ; en choisir une autre l'ouvre à sa place
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  const second = kit.getByRole('button').nth(1);
+  await second.click();
+  await expect(second).toHaveAttribute('aria-expanded', 'true');
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: /^Demander mon kit/ }).click();
 
   // Écran 07b : Karim vérifie, et l'écran dit comment sa réponse arrive
   await expect(title).toHaveText('Karim vérifie votre demande.');
@@ -384,6 +393,44 @@ test('the brand chooses its product before the session', async ({ page }) => {
   // Le produit choisi ouvre la séance : Aurore l'a déjà retenu
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
   await expect(heard.getByText('bougie', { exact: true })).toBeVisible();
+});
+
+test('a solid perfume keeps its name from the welcome screen to the kit', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Un parfum' }).click();
+  await page
+    .getByRole('button', { name: 'Parfum solide', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Commencer la séance' }).click();
+
+  // « Parfum solide » est une étiquette du référentiel : le guide la retient telle quelle
+  await talk(page, 1);
+  const heard = page.getByRole('region', { name: 'Ce que je retiens' });
+  await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
+
+  await page.getByLabel('Votre réponse').fill('Le matin, au bord de mer.');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await talk(page, 2);
+  await page
+    .getByLabel('Votre réponse')
+    .fill('Une sensation de liberté et de fraîcheur.');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(page.getByText(CLOSING)).toBeVisible();
+  await page.getByRole('button', { name: 'Voir mon brief' }).click();
+  await expect(page.getByText('parfum solide', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Établir mon profil/ }).click();
+  await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  await expect(page.getByText('Votre produit · parfum solide')).toBeVisible();
+
+  // Le brief enregistré le dit aussi : le conseiller lit « parfum solide », pas « parfum »
+  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  const briefs = page.getByRole('list', { name: 'Briefs reçus' });
+  await expect(
+    briefs.getByText(/Produit : parfum solide\./).first(),
+  ).toBeVisible();
 });
 
 test('quick replies answer aurore in one click', async ({ page }) => {
@@ -578,11 +625,9 @@ test('nothing overflows on a phone, from the home to the recall', async ({
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await expectNothingOverflows(page, 'profil');
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Votre parcours se fait en deux temps.',
-  );
-  await expectNothingOverflows(page, 'offres du kit');
-  await page.getByRole('button', { name: /^Recevoir mon kit/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(KIT);
+  await expectNothingOverflows(page, 'notes du kit');
+  await page.getByRole('button', { name: /^Demander mon kit/ }).click();
   await expectNothingOverflows(page, 'validation par Karim');
   await page
     .getByRole('button', { name: 'Démo : Karim a validé le kit' })
@@ -652,7 +697,7 @@ test('a flavour brand reads flavour words, not perfume words', async ({
   ).toBeVisible();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   await expect(
-    page.getByRole('button', { name: /^Recevoir mon kit/ }),
+    page.getByRole('button', { name: /^Demander mon kit/ }),
   ).toBeVisible();
   await expect(page.getByText(/parfum|olfacti/i)).toHaveCount(0);
 });
@@ -675,9 +720,7 @@ test('going back from the tray keeps the profile and the same brief', async ({
   await answer.click();
   const count = async () =>
     (await (await page.request.get('/api/briefs')).json()).briefs.length;
-  const offers = page.getByRole('heading', {
-    name: 'Votre parcours se fait en deux temps.',
-  });
+  const offers = page.getByRole('heading', { name: KIT });
   await page.getByRole('button', { name: 'Voir mon kit' }).click();
   await expect(offers).toBeVisible();
   const before = await count();
@@ -794,11 +837,12 @@ test('the tray offers only what the journey then delivers', async ({
   await describe(page, 'Un parfum', SEASIDE);
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  // Une seule offre, le kit découverte, et autant de notes à l'écran que de fioles demandées
+  const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  await expect(kit.getByRole('button').first()).toBeVisible();
+  const vials = await kit.getByRole('button').count();
   await expect(
-    page.getByRole('button', { name: /Recevoir un kit sur mesure/ }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: /Utiliser mon coffret atelier/ }),
+    page.getByRole('button', { name: `Demander mon kit · ${vials} fioles` }),
   ).toBeVisible();
   // Pas d'offre « parfums existants » : la suite fait sentir des notes, pas des parfums finis
   await expect(page.getByText(/existants/)).toHaveCount(0);
@@ -1117,7 +1161,8 @@ test('the demo phrases are offered near the field, and one click sends them', as
     .click();
   await talk(page, 2);
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
-  await expect(heard.getByText('parfum', { exact: true })).toBeVisible();
+  // La phrase dit « parfum solide » : c'est l'étiquette que le guide retient
+  await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
   await expect(heard.getByText('bord de mer', { exact: true })).toBeVisible();
 
   // La phrase dite n'est plus proposée ; la suite du scénario l'est

@@ -35,9 +35,11 @@ import type { Layer } from './bottle/Bottle3D';
 import type { Vial } from './bottle/Tray3D';
 import { VOCABULARY } from './shared/vocabulary';
 import { DemoBanner } from './shared/DemoBanner';
+import { SOLID } from './shared/product';
 import { cn } from './shared/ui';
 
 const Bottle3D = lazy(() => import('./bottle/Bottle3D'));
+const Compact3D = lazy(() => import('./bottle/Compact3D'));
 const Tray3D = lazy(() => import('./bottle/Tray3D'));
 
 type Step =
@@ -74,6 +76,8 @@ export default function App() {
   /* L'avis de la marque sur chaque fiole de son kit */
   const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
   const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
+  /* La note que la marque lit avant de demander son kit : sa fiole se soulève */
+  const [shownNote, setShownNote] = useState<string>();
   const [formula, setFormula] = useState<Formula | null>(null);
   /* Le nom que la marque donne à sa création */
   const [creationName, setCreationName] = useState('');
@@ -91,6 +95,14 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const panel = useRef<HTMLElement>(null);
+  /* Un parfum solide : le produit que le guide retient. Si la marque le retire, le boîtier disparaît. */
+  const solid =
+    universe === 'parfum' &&
+    Boolean(
+      session?.heard.some(
+        (idea) => idea.kind === 'usage' && idea.label === SOLID,
+      ),
+    );
   const { expert, lid, noteHelp, tiers, profile } = VOCABULARY[universe];
   /* Tant que la marque n'a pas dit ce qu'elle crée, on ne montre ni flacon ni pot */
   /* La scène 3D n'apparaît que lorsqu'il y a quelque chose à montrer : le kit, puis le flacon de la formule.
@@ -132,7 +144,10 @@ export default function App() {
           ? await api.completeBrief(created.id, sent)
           : created,
       );
-      if (!same) setOpinions({});
+      if (!same) {
+        setOpinions({});
+        setShownNote(undefined);
+      }
       setStep('delivery');
     });
 
@@ -154,6 +169,7 @@ export default function App() {
     setBrief(null);
     setFormula(null);
     setOpinions({});
+    setShownNote(undefined);
     setHeardWishes('');
     setCreationName('');
     setVersion('A');
@@ -189,15 +205,16 @@ export default function App() {
               p: share,
               c: noteColor(note.label),
             }));
-  /* Le kit en 3D : la fiole en cours se soulève, les écartées s'estompent */
-  const firstUnsmelled = brief?.proposedNotes.find(
-    (note) => !opinions[note.id],
+  /* Le kit en 3D : la fiole lue avant la demande, puis celle en cours à l'atelier, se soulève. Les écartées s'estompent */
+  const shownId = shownNote ?? brief?.proposedNotes[0]?.id;
+  const lifted = brief?.proposedNotes.find((note) =>
+    step === 'delivery' ? note.id === shownId : !opinions[note.id],
   );
   const vials: Vial[] = (brief?.proposedNotes ?? []).map((note) => ({
     label: note.label,
     color: noteColor(note.label),
     state:
-      note === firstUnsmelled
+      note === lifted
         ? 'current'
         : !opinions[note.id]
           ? 'waiting'
@@ -341,6 +358,12 @@ export default function App() {
                 <Suspense fallback={null}>
                   {onTray ? (
                     <Tray3D vials={vials} />
+                  ) : solid ? (
+                    <Compact3D
+                      layers={layers}
+                      title={bottleTitle}
+                      sub={bottleCaption}
+                    />
                   ) : (
                     <Bottle3D
                       layers={layers}
@@ -440,8 +463,13 @@ export default function App() {
             )}
             {step === 'delivery' && brief && (
               <DeliveryStep
-                vials={brief.proposedNotes.length}
+                universe={universe}
+                notes={brief.proposedNotes}
+                source={brief.notesSource}
                 guide={guide}
+                solid={solid}
+                shown={shownId}
+                onShow={setShownNote}
                 onArrived={() => setStep('notes')}
                 onBack={() => setStep('profile')}
               />
