@@ -10,7 +10,7 @@ const REPOSITORY = 'https://github.com/Hackathon-Givaudan/hackathon-app';
 const REAL = [
   'Les écrans, l’API, la base de données et le service qui lit les mots de la marque.',
   'La séance : un modèle de langage ne retient que des étiquettes de notre référentiel, et le code écarte ce que la marque n’a pas dit.',
-  'Le brief, ses précisions et le retour après essai, enregistrés en base.',
+  'Le brief, ses précisions, ce que vous dites de chaque fiole et le retour après essai, enregistrés en base.',
   'Les fiches matières, tirées des données de l’équipe Data, avec leurs sources.',
   'Le potentiel d’un brief : sept critères calculés par des règles écrites, sans modèle.',
 ];

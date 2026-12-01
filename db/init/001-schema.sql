@@ -10,6 +10,8 @@ CREATE TABLE briefs (
   -- D'où vient la lecture des envies qui a donné ces notes : ReadingSource dans openapi.yaml
   notes_source TEXT NOT NULL CHECK (notes_source IN ('cache', 'direct', 'sans_modele')),
   validated_notes JSONB NOT NULL DEFAULT '[]',
+  -- Ce que la marque a dit de chaque fiole de son kit, gardée ou écartée : KitReaction dans openapi.yaml
+  reactions JSONB NOT NULL DEFAULT '{}',
   formula JSONB,
   -- Les précisions du brief (budget, cible, pays…) et le retour après essai : voir openapi.yaml
   details JSONB NOT NULL DEFAULT '{}',

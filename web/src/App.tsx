@@ -11,7 +11,7 @@ import {
 import gsap from 'gsap';
 import { api } from './api';
 import { BottleBoundary } from './bottle/BottleBoundary';
-import type { Brief, Formula, Universe } from './api';
+import type { Brief, Formula, KitReaction, Universe } from './api';
 import { noteColor } from './bottle/colors';
 import { AcceptedStep } from './journey/AcceptedStep';
 import {
@@ -83,6 +83,8 @@ export default function App() {
   const [heardWishes, setHeardWishes] = useState('');
   /* L'avis de la marque sur chaque fiole de son kit */
   const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
+  /* Ce qu'elle a dit de chaque fiole en plus de son avis : l'intensité, des mots, un souvenir */
+  const [reactions, setReactions] = useState<Record<string, KitReaction>>({});
   const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
   /* Les fioles dont la marque a corrigé la reformulation du guide */
   const [corrected, setCorrected] = useState<string[]>([]);
@@ -166,6 +168,7 @@ export default function App() {
       );
       if (!same) {
         setOpinions({});
+        setReactions({});
         setCorrected([]);
         setShownNote(undefined);
       }
@@ -178,6 +181,7 @@ export default function App() {
         brief!.id,
         keptIds,
         keptIds.filter((id) => opinions[id] === 'love'),
+        reactions,
       );
       setBrief(updated);
       setFormula(await api.proposeFormula(updated.id));
@@ -194,6 +198,7 @@ export default function App() {
     setBrief(null);
     setFormula(null);
     setOpinions({});
+    setReactions({});
     setCorrected([]);
     setShownNote(undefined);
     setHeardWishes('');
@@ -604,9 +609,12 @@ export default function App() {
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 opinions={opinions}
-                onOpinion={(id, opinion) =>
-                  setOpinions((all) => ({ ...all, [id]: opinion }))
-                }
+                reactions={reactions}
+                onOpinion={(id, opinion, reaction) => {
+                  setOpinions((all) => ({ ...all, [id]: opinion }));
+                  if (reaction)
+                    setReactions((all) => ({ ...all, [id]: reaction }));
+                }}
                 corrected={corrected}
                 onCorrect={(id) =>
                   setCorrected((all) => (all.includes(id) ? all : [...all, id]))

@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { api } from '../api';
 import type { Brief, Formula, Potential } from '../api';
 import { FIELDS, labelOf } from '../journey/BriefStep';
+import { summary } from '../shared/reformulation';
 import { cn, errorText, linkButton, smallLabel } from '../shared/ui';
 import { day, Said, Stage, Summary } from './Briefs';
 import { Page } from './Page';
@@ -112,6 +113,11 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
                 ]
               : [],
           );
+    /* Ce qu'elle a dit de chaque fiole en plus de son avis, gardée ou écartée */
+    const said = opened.proposedNotes.flatMap((note) => {
+      const reaction = summary(opened.reactions?.[note.id]);
+      return reaction ? [[note.label, reaction]] : [];
+    });
     /* L'écran de la formule a dit à la marque que son parfumeur pourra retirer ces notes : le conseiller le lit ici */
     const toRemove = (formula?.notes ?? [])
       .map(({ note }) => note)
@@ -187,6 +193,23 @@ export function AdvisorView({ onBack }: { onBack: () => void }) {
                     </div>
                   ))}
                 </dl>
+                {said.length > 0 && (
+                  <>
+                    <h3 className="mt-5 text-[16px] font-semibold">
+                      Ce qu’elle a dit de chaque fiole
+                    </h3>
+                    <dl className={facts}>
+                      {said.map(([label, reaction]) => (
+                        <div key={label} className="contents">
+                          <dt className="text-muted first-letter:uppercase">
+                            {label}
+                          </dt>
+                          <dd>{reaction}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
               </section>
             )}
 

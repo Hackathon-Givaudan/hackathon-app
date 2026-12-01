@@ -6,6 +6,7 @@ import express, {
 import { join } from 'node:path';
 import pg from 'pg';
 import { readDetails, readFeedback, type BriefDetails } from './details.js';
+import { readReactions, type KitReactions } from './reactions.js';
 import {
   getMaterial,
   getPotential,
@@ -45,6 +46,7 @@ type BriefRow = {
   proposed_notes: Note[];
   notes_source: ReadingSource;
   validated_notes: Note[];
+  reactions: KitReactions;
   formula: Formula | null;
   details: BriefDetails;
   feedback: string[] | null;
@@ -66,6 +68,7 @@ function toBrief(row: BriefRow) {
     proposedNotes: row.proposed_notes,
     notesSource: row.notes_source,
     validatedNotes: row.validated_notes,
+    reactions: row.reactions,
     details: row.details,
     // Absents tant qu'il n'y a ni formule ni retour
     formulaName: row.formula?.name,
@@ -231,15 +234,22 @@ app.put('/api/briefs/:briefId/notes', async (req, res) => {
     return fail(res, 400, 'Une note aimée doit être une note gardée');
   }
 
+  // Ce que la marque a dit de chaque fiole, gardée ou écartée : le conseiller le lit, aucun calcul ne s'en sert
+  const reactions = readReactions(
+    isRecord(body) ? body.reactions : undefined,
+    brief.proposed_notes.map((note) => note.id),
+  );
+  if (typeof reactions === 'string') return fail(res, 400, reactions);
+
   // Changer les notes rend caduque une formule déjà proposée
   const validated = brief.proposed_notes
     .filter((note) => noteIds.includes(note.id))
     .map((note) => (loved.includes(note.id) ? { ...note, loved: true } : note));
   const { rows } = await db.query<BriefRow>(
     `UPDATE briefs
-     SET validated_notes = $1::jsonb, status = 'notes_validated', formula = NULL
-     WHERE id = $2 RETURNING *`,
-    [JSON.stringify(validated), brief.id],
+     SET validated_notes = $1::jsonb, reactions = $2::jsonb, status = 'notes_validated', formula = NULL
+     WHERE id = $3 RETURNING *`,
+    [JSON.stringify(validated), JSON.stringify(reactions), brief.id],
   );
   res.json(toBrief(rows[0]));
 });
