@@ -375,35 +375,46 @@ export default function App() {
           />
         </div>
         {help && <HelpDialog guide={guide} onClose={() => setHelp(false)} />}
-        {/* Sur un petit écran, les huit étapes ne tiennent pas en ligne : le carnet dit seulement où l'on est */}
-        <p
-          role="status"
-          aria-label="Carnet d’atelier"
-          className="w-full pb-3 text-sm text-secondary lg:sr-only"
-        >
-          Carnet d’atelier · étape {stepIndex + 1} sur {STEPS.length} ·{' '}
-          <span className="font-medium text-ink">{STEPS[stepIndex][1]}</span>
-        </p>
-        <ol
-          aria-label="Carnet d’atelier"
-          title={`Carnet d’atelier · étape ${stepIndex + 1} sur ${STEPS.length}`}
-          className="hidden w-full lg:flex xl:w-auto"
-        >
-          {STEPS.map(([id, label], index) => (
-            <li
-              key={id}
-              aria-current={index === stepIndex ? 'step' : undefined}
-              className={cn(
-                'flex h-14 items-center border-b-2 px-3 text-sm min-[1400px]:px-5',
-                index === stepIndex ? 'border-accent' : 'border-transparent',
-                index > stepIndex && 'text-muted',
-              )}
+        {/* Le carnet d'atelier ne dit où l'on est que dans le parcours : dans un espace, il mentirait */}
+        {view === 'journey' && (
+          <>
+            {/* Sur un petit écran, les huit étapes ne tiennent pas en ligne : le carnet dit seulement où l'on est */}
+            <p
+              role="status"
+              aria-label="Carnet d’atelier"
+              className="w-full pb-3 text-sm text-secondary lg:sr-only"
             >
-              <span className="mr-2 text-[12px] text-muted">{index + 1}</span>
-              {label}
-            </li>
-          ))}
-        </ol>
+              Carnet d’atelier · étape {stepIndex + 1} sur {STEPS.length} ·{' '}
+              <span className="font-medium text-ink">
+                {STEPS[stepIndex][1]}
+              </span>
+            </p>
+            <ol
+              aria-label="Carnet d’atelier"
+              title={`Carnet d’atelier · étape ${stepIndex + 1} sur ${STEPS.length}`}
+              className="hidden w-full lg:flex xl:w-auto"
+            >
+              {STEPS.map(([id, label], index) => (
+                <li
+                  key={id}
+                  aria-current={index === stepIndex ? 'step' : undefined}
+                  className={cn(
+                    'flex h-14 items-center border-b-2 px-3 text-sm min-[1400px]:px-5',
+                    index === stepIndex
+                      ? 'border-accent'
+                      : 'border-transparent',
+                    index > stepIndex && 'text-muted',
+                  )}
+                >
+                  <span className="mr-2 text-[12px] text-muted">
+                    {index + 1}
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
       </header>
 
       {view === 'space' && (
