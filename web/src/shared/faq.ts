@@ -48,7 +48,7 @@ export const FAQ: Entry[] = [
       'appeler',
     ],
     answer:
-      'Votre conseiller Givaudan vous écrit par e-mail à chaque étape : la validation de votre kit, son envoi, puis votre devis. Depuis le suivi de votre échantillon, vous pouvez aussi lui poser une question.',
+      'Dans le vrai service, votre conseiller Givaudan vous écrit par e-mail à chaque étape, et vous lui répondez. Dans ce prototype, il n’est pas joignable : Karim est un personnage de démonstration.',
   },
 ];
 

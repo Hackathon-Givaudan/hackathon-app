@@ -1,7 +1,7 @@
 /* Entre l'atelier en ligne et les fioles en main : écrans 07, 07b, 08 et 08b de la maquette finale.
    La marque lit les notes de son kit et pourquoi chacune, le demande, Karim valide, le kit voyage, puis elle se prépare.
    Rien n'est envoyé pour de vrai : chaque passage simulé est un bouton « Démo ». */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { api } from '../api';
 import type { Material, Note, ReadingSource, Universe } from '../api';
@@ -83,6 +83,11 @@ export function DeliveryStep({
   const vials = notes.length;
   const count = `${vials} ${vials > 1 ? 'fioles' : 'fiole'}`;
   const kit = `Kit découverte · ${count}`;
+
+  /* Demande, validation, livraison, retour : chaque écran s'ouvre en haut, comme les étapes du parcours */
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [phase]);
 
   useEffect(() => {
     if (universe !== 'parfum') return;
