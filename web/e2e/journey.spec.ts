@@ -1,5 +1,5 @@
 /* Le parcours d'une marque, joué dans un vrai navigateur, de son projet à sa demande d'échantillon. */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const SEASIDE = 'Une bougie pour un restaurant en bord de mer';
 const CLOSING = "J'ai ce qu'il me faut";
@@ -51,6 +51,17 @@ async function describe(page: Page, universe: string, example: string) {
 const confirm = (page: Page) =>
   page.getByRole('button', { name: 'Oui, c’est ça' }).click();
 
+/* Donne un avis sur la fiole en cours, jusqu'à ce que le guide le reformule.
+   L'écran ignore un clic donné dans les 350 ms qui suivent le précédent, pour qu'un double clic
+   ne note pas deux fioles : un robot clique plus vite qu'une main, il recommence donc. */
+async function react(page: Page, choice: Locator) {
+  const heard = page.getByRole('region', { name: 'Reformulation' });
+  await expect(async () => {
+    if (!(await heard.isVisible())) await choice.click();
+    await expect(heard).toBeVisible({ timeout: 500 });
+  }).toPass();
+}
+
 /* Le kit : donne le même avis sur chaque fiole, jusqu'à la dernière */
 async function smell(page: Page, opinion: string) {
   const choice = page.getByRole('button', { name: opinion, exact: true });
@@ -62,7 +73,7 @@ async function smell(page: Page, opinion: string) {
       await resume.click();
       continue;
     }
-    await choice.click();
+    await react(page, choice);
     await confirm(page);
   }
 }
@@ -376,7 +387,10 @@ test('the composition sheet fills as vials are kept', async ({ page }) => {
   ).toBeVisible();
 
   const first = await page.getByRole('heading', { level: 1 }).innerText();
-  await page.getByRole('button', { name: 'Je l’aime', exact: true }).click();
+  await react(
+    page,
+    page.getByRole('button', { name: 'Je l’aime', exact: true }),
+  );
   await confirm(page);
   await expect(sheet.getByText(first, { exact: false })).toBeVisible();
 });
@@ -474,7 +488,10 @@ test('the brand can hesitate on a vial, or say what it reminds her of', async ({
   // « Corriger » revient aux choix de la même fiole
   await heard.getByRole('button', { name: 'Corriger' }).click();
   await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
-  await page.getByRole('button', { name: 'Pas pour moi', exact: true }).click();
+  await react(
+    page,
+    page.getByRole('button', { name: 'Pas pour moi', exact: true }),
+  );
   await expect(heard).toContainText('cette note n’est pas pour vous');
   await confirm(page);
   await expect(page.getByText(/fiole 2 sur/)).toBeVisible();
@@ -483,7 +500,7 @@ test('the brand can hesitate on a vial, or say what it reminds her of', async ({
   const second = await page.getByRole('heading', { level: 1 }).innerText();
   await page.getByRole('button', { name: 'Ça me rappelle…' }).click();
   await page.getByLabel('Ce que cette fiole vous rappelle').fill('Un jardin');
-  await page.getByRole('button', { name: 'Je la garde' }).click();
+  await react(page, page.getByRole('button', { name: 'Je la garde' }));
   await expect(heard).toContainText('cette note vous rappelle « Un jardin »');
   await confirm(page);
   const sheet = page.getByRole('region', {
@@ -499,7 +516,7 @@ test('a coffee break rests the nose halfway through the tray', async ({
   const love = page.getByRole('button', { name: 'Je l’aime', exact: true });
   const pause = page.getByRole('heading', { name: 'Pause café.' });
   while (!(await pause.isVisible())) {
-    await love.click();
+    await react(page, love);
     await confirm(page);
   }
   await page.getByRole('button', { name: 'C’est reparti' }).click();
@@ -782,7 +799,7 @@ async function keepOnly(page: Page, kept: string[]) {
       continue;
     }
     const vial = await page.getByRole('heading', { level: 1 }).innerText();
-    await (kept.includes(vial.toLowerCase()) ? love : no).click();
+    await react(page, kept.includes(vial.toLowerCase()) ? love : no);
     await confirm(page);
   }
 }
@@ -860,6 +877,7 @@ test('the tray offers only what the journey then delivers', async ({
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   // Une seule offre, le kit découverte, et autant de notes à l'écran que de fioles demandées
   const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  await expect(kit.getByRole('button').first()).toBeVisible();
   const vials = await kit.getByRole('button').count();
   await expect(
     page.getByRole('button', { name: `Demander mon kit · ${vials} fioles` }),
@@ -1183,7 +1201,8 @@ test('the demo phrases are offered near the field, and one click sends them', as
     .click();
   await talk(page, 2);
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
-  await expect(heard.getByText('parfum', { exact: true })).toBeVisible();
+  // La phrase dit « parfum solide » : l'écran reprend les mots de la marque
+  await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
   await expect(heard.getByText('bord de mer', { exact: true })).toBeVisible();
 
   // La phrase dite n'est plus proposée ; la suite du scénario l'est
