@@ -24,7 +24,7 @@ citron,citron,5,0,fiche citron
 citron-vert,citron vert,5,0,fiche citron_vert
 coco,coco,1,3,"fiche noix_coco (Noix de coco), même matière"
 coton,coton,3,1,"estimation : propre, doux"
-cuir,cuir,0,4,"estimation : animal, fumé"
+cuir,cuir,0,4,fiche cuir
 cuir-doux,cuir doux,1,3,estimation : cuir adouci
 elemi,élémi,4,1,estimation : résine citronnée
 epices-douces,épices douces,0,4,"estimation : cannelle, muscade"
