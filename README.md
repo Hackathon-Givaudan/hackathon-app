@@ -31,7 +31,7 @@ Pour que le modèle de langage lise les envies, installez [Ollama](https://ollam
 ollama pull mistral:7b
 ```
 
-Si vous aviez déjà lancé une version précédente, supprimez d'abord le dossier `db/data/` : la table des briefs a gagné des colonnes depuis, la dernière étant `notes_source`, et une ancienne base fait échouer le brief.
+Si vous aviez déjà lancé une version précédente, supprimez d'abord le dossier `db/data/` : la table des briefs a gagné des colonnes depuis, la dernière étant `reactions`, et une ancienne base fait échouer l'avis sur le kit.
 
 Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors les mots de la marque dans le référentiel. Les phrases de la démo, elles, sortent du cache du modèle, avec ou sans Ollama. Sous Linux, Ollama doit écouter sur toutes les interfaces (`OLLAMA_HOST=0.0.0.0`).
 
@@ -39,7 +39,7 @@ Sans Ollama, la tranche fonctionne quand même : le service `ia/` cherche alors 
 
 Le parcours suit la maquette du Product : la marque échange par écrit avec son guide, relit son brief, précise son profil, donne son avis sur un kit de notes, reçoit une formule, puis suit son échantillon. En face, le conseiller lit les briefs et leur potentiel.
 
-**Ce qui est réel.** Le front, l'API, PostgreSQL, le service `ia/` et l'appel au modèle. La séance : le modèle ne retient que des étiquettes de notre référentiel, et le code jette ce que la marque n'a pas dit. Le brief, ses précisions et le retour après essai, enregistrés en base. Les fiches matières, tirées des données de l'équipe Data, avec leurs sources. Le potentiel d'un brief : sept critères calculés par des règles écrites, sans modèle. Jusqu'à trois références proches, et pour un parfum une ou deux versions de la formule, plus fraîche ou plus chaude : calculées par des règles écrites, sans modèle.
+**Ce qui est réel.** Le front, l'API, PostgreSQL, le service `ia/` et l'appel au modèle. La séance : le modèle ne retient que des étiquettes de notre référentiel, et le code jette ce que la marque n'a pas dit. Le brief, ses précisions, ce que la marque dit de chaque fiole (son avis, l'intensité, des mots, un souvenir) et le retour après essai, enregistrés en base. Les fiches matières, tirées des données de l'équipe Data, avec leurs sources. Le potentiel d'un brief : sept critères calculés par des règles écrites, sans modèle. Jusqu'à trois références proches, et pour un parfum une ou deux versions de la formule, plus fraîche ou plus chaude : calculées par des règles écrites, sans modèle.
 
 **Ce qui est simulé, et dit à l'écran.**
 

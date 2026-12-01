@@ -60,15 +60,13 @@ async function describe(page: Page, universe: string, example: string) {
 const confirm = (page: Page) =>
   page.getByRole('button', { name: 'Oui, c’est ça' }).click();
 
-/* Donne un avis sur la fiole en cours, jusqu'à ce que le guide le reformule.
-   L'écran ignore un clic donné dans les 350 ms qui suivent le précédent, pour qu'un double clic
-   ne note pas deux fioles : un robot clique plus vite qu'une main, il recommence donc. */
+/* Donne un avis sur la fiole en cours et le valide : le guide le reformule */
 async function react(page: Page, choice: Locator) {
-  const heard = page.getByRole('region', { name: 'Reformulation' });
-  await expect(async () => {
-    if (!(await heard.isVisible())) await choice.click();
-    await expect(heard).toBeVisible({ timeout: 500 });
-  }).toPass();
+  await choice.click();
+  await page.getByRole('button', { name: 'Valider ma réaction' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Reformulation' }),
+  ).toBeVisible();
 }
 
 /* Le kit : donne le même avis sur chaque fiole, jusqu'à la dernière */
@@ -526,40 +524,91 @@ test('the brief says what is left to complete', async ({ page }) => {
   await expect(progress).toHaveText(/3 sur 13/);
 });
 
-test('the brand can hesitate on a vial, or say what it reminds her of', async ({
+test('the brand can hesitate on a vial, then correct the guide with her own words', async ({
   page,
 }) => {
   await reachTray(page, 'Un parfum', SEASIDE);
+  const validate = page.getByRole('button', { name: 'Valider ma réaction' });
+  const no = page.getByRole('button', { name: 'Pas pour moi', exact: true });
 
-  // « Je ne sais pas » : le guide repose la question autrement
+  // Sans avis, rien à valider : l'avis est la seule réponse obligatoire
+  await expect(validate).toBeDisabled();
+  // « Je ne sais pas » : le guide repose la question autrement, et la réponse devient un avis
   await page.getByRole('button', { name: 'Je ne sais pas' }).click();
   await page.getByRole('button', { name: 'Elle alourdit' }).click();
+  await expect(no).toHaveAttribute('aria-pressed', 'true');
+  await validate.click();
   // Le guide redit ce qu'il a compris : rien n'est enregistré avant « Oui, c'est ça »
   const heard = page.getByRole('region', { name: 'Reformulation' });
   await expect(heard).toContainText('vous hésitiez, et cette note alourdit');
   await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
-  // « Corriger » revient aux choix de la même fiole
+
+  // « Corriger » rouvre la même fiole avec ses réponses, et un champ pour le dire avec ses mots
   await heard.getByRole('button', { name: 'Corriger' }).click();
   await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
+  await expect(no).toHaveAttribute('aria-pressed', 'true');
+  await page
+    .getByLabel('Dites-le avec vos mots')
+    .fill('Trop marin pour une bougie');
+  // Choisir soi-même, c'est ne plus hésiter
+  await react(page, no);
+  await expect(heard).toContainText(
+    'cette note n’est pas pour vous. Vous précisez : “Trop marin pour une bougie”. Je le transmets tel quel à votre conseiller. Je l’écarte.',
+  );
+  await confirm(page);
+  await expect(page.getByText(/fiole 2 sur/)).toBeVisible();
+});
+
+test('a reservation written about a vial does not turn it into a loved note', async ({
+  page,
+}) => {
+  // Test utilisateur du 1er décembre : « les résines oui, mais pas la vanille » faisait passer la note en « Aimée »
+  await reachTray(page, 'Un parfum', SEASIDE);
+  const first = (
+    await page.getByRole('heading', { level: 1 }).innerText()
+  ).toLowerCase();
+  await page.getByRole('button', { name: 'Trop forte' }).click();
+  await page.getByRole('button', { name: 'sucré', exact: true }).click();
+  await page.getByRole('button', { name: 'chaud', exact: true }).click();
+  await page
+    .getByLabel('Ça me rappelle…')
+    .fill('Les résines oui, mais pas la vanille');
   await react(
     page,
     page.getByRole('button', { name: 'Pas pour moi', exact: true }),
   );
-  await expect(heard).toContainText('cette note n’est pas pour vous');
+  await expect(
+    page.getByRole('region', { name: 'Reformulation' }),
+  ).toContainText(
+    'cette note n’est pas pour vous. Vous lui trouvez un côté sucré et chaud. Vous la trouvez trop forte. Elle vous rappelle “Les résines oui, mais pas la vanille”. Je l’écarte.',
+  );
   await confirm(page);
-  await expect(page.getByText(/fiole 2 sur/)).toBeVisible();
-
-  // « Ça me rappelle… » : la marque dit quoi, et la fiole est gardée
-  const second = await page.getByRole('heading', { level: 1 }).innerText();
-  await page.getByRole('button', { name: 'Ça me rappelle…' }).click();
-  await page.getByLabel('Ce que cette fiole vous rappelle').fill('Un jardin');
-  await react(page, page.getByRole('button', { name: 'Je la garde' }));
-  await expect(heard).toContainText('cette note vous rappelle « Un jardin »');
-  await confirm(page);
+  // La fiole n'est pas gardée : le souvenir n'a pas décidé de l'avis
   const sheet = page.getByRole('region', {
     name: 'Votre feuille de composition',
   });
-  await expect(sheet.getByText(second, { exact: false })).toBeVisible();
+  await expect(sheet.getByText('Aucune fiole gardée')).toBeVisible();
+
+  // Le conseiller lit ce qu'elle en a dit, bien que la note soit écartée
+  await smell(page, 'Je l’aime');
+  await compose(page).click();
+  await menu(page, 'Espace conseiller');
+  await page
+    .getByRole('button', { name: /^Ouvrir le brief/ })
+    .first()
+    .click();
+  const opinion = page.getByRole('region', {
+    name: 'Avis de la marque sur son kit',
+  });
+  // Le nom de la note en tête de ligne, puis ce qu'elle en a dit
+  await expect(
+    opinion.getByRole('term').filter({ hasText: first }),
+  ).toBeVisible();
+  await expect(
+    opinion.getByText(
+      'trop forte · sucré, chaud · rappelle « Les résines oui, mais pas la vanille »',
+    ),
+  ).toBeVisible();
 });
 
 test('a coffee break rests the nose halfway through the tray', async ({

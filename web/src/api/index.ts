@@ -5,6 +5,7 @@ export type {
   BriefDetails,
   Formula,
   Idea,
+  KitReaction,
   Material,
   Note,
   Potential,
