@@ -27,7 +27,7 @@ coton,coton,3,1,"estimation : propre, doux"
 cuir,cuir,0,4,fiche cuir
 cuir-doux,cuir doux,1,3,estimation : cuir adouci
 elemi,élémi,4,1,estimation : résine citronnée
-epices-douces,épices douces,0,4,"estimation : cannelle, muscade"
+epices-douces,épices douces,0,4,fiche epices_douces
 feuille-de-figuier,feuille de figuier,4,1,fiche feuille_de_figuier
 feuille-verte,feuille verte,5,0,"estimation : vert, coupé"
 feve-tonka,fève tonka,0,4,fiche tonka
