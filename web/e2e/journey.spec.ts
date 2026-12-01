@@ -282,11 +282,8 @@ test('the brand names its creation and follows its sample', async ({
   await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
   await expect(page.getByText('Marée du soir', { exact: true })).toBeVisible();
 
-  // Le devis de Karim : aucun montant inventé, et un bouton qui dit qu'il ne transmet rien
-  await expect(page.getByText('Prix au kilo')).toBeVisible();
-  await expect(page.getByText('À confirmer par Karim')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Démo : accepter le devis' }).click();
-  await expect(page.getByText('Démo : devis accepté')).toBeVisible();
+  // Pas de devis avant l'essai : on ne chiffre pas une formule que la marque n'a pas sentie
+  await expect(page.getByText('Prix au kilo')).toHaveCount(0);
 
   // Le suivi, puis le retour après essai
   await page
@@ -294,9 +291,17 @@ test('the brand names its creation and follows its sample', async ({
     .click();
   await page.getByRole('button', { name: 'Plus de fraîcheur' }).click();
   await expect(page.getByText('Votre retour est noté.')).toBeVisible();
-  await page.getByRole('button', { name: 'Commander cette version' }).click();
+
+  // Le devis de Karim : aucun montant inventé, et des boutons qui disent qu'ils ne transmettent rien
+  await expect(page.getByText('Prix au kilo')).toBeVisible();
+  await expect(page.getByText('À confirmer par Karim')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Démo : accepter le devis' }).click();
+  await expect(page.getByText('Démo : devis accepté')).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Démo : commander cette version' })
+    .click();
   await expect(
-    page.getByRole('button', { name: 'Commande notée' }),
+    page.getByRole('button', { name: 'Démo : commande notée' }),
   ).toBeVisible();
   await expect(page.getByText(/transmise à Karim/)).toHaveCount(0);
 

@@ -178,41 +178,6 @@ export function AcceptedStep({
             ))}
           </ul>
 
-          <h2 className="mt-8 text-[20px] font-semibold">Votre devis</h2>
-          <p className="text-sm text-secondary">
-            Préparé par Karim · montants à confirmer
-          </p>
-          <dl className="mt-2 grid max-w-md grid-cols-[150px_1fr] gap-y-2 border-t border-line-strong pt-3 text-[16px]">
-            {QUOTE.map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted">{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              onClick={() => setAccepted(!accepted)}
-              aria-pressed={accepted}
-              className={cn(pill, accepted && 'bg-selected')}
-            >
-              {accepted ? 'Démo : devis accepté' : 'Démo : accepter le devis'}
-            </button>
-            <button
-              onClick={() => setAsked(!asked)}
-              aria-pressed={asked}
-              className={cn(pill, asked && 'bg-selected')}
-            >
-              {asked
-                ? 'Démo : question notée'
-                : 'Démo : poser une question à Karim'}
-            </button>
-          </div>
-          <p className="mt-3 max-w-[56ch] text-sm text-secondary">
-            Prix ferme après le contrôle réglementaire. Votre formule reste
-            gardée pour les recommandes.
-          </p>
-
           <button
             onClick={() => setReceived(true)}
             className={`${primaryButton} mt-6`}
@@ -265,12 +230,51 @@ export function AcceptedStep({
                   ? changes.join(', ').toLowerCase()
                   : 'validée telle quelle'}
               </p>
+              {/* Le devis vient après l'essai : on ne chiffre pas une formule que la marque n'a pas sentie */}
+              <h2 className="mt-8 text-[20px] font-semibold">Votre devis</h2>
+              <p className="text-sm text-secondary">
+                Préparé par Karim · montants à confirmer
+              </p>
+              <dl className="mt-2 grid max-w-md grid-cols-[150px_1fr] gap-y-2 border-t border-line-strong pt-3 text-[16px]">
+                {QUOTE.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted">{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  onClick={() => setAccepted(!accepted)}
+                  aria-pressed={accepted}
+                  className={cn(pill, accepted && 'bg-selected')}
+                >
+                  {accepted
+                    ? 'Démo : devis accepté'
+                    : 'Démo : accepter le devis'}
+                </button>
+                <button
+                  onClick={() => setAsked(!asked)}
+                  aria-pressed={asked}
+                  className={cn(pill, asked && 'bg-selected')}
+                >
+                  {asked
+                    ? 'Démo : question notée'
+                    : 'Démo : poser une question à Karim'}
+                </button>
+              </div>
+              <p className="mt-3 max-w-[56ch] text-sm text-secondary">
+                Prix ferme après le contrôle réglementaire. Votre formule reste
+                gardée pour les recommandes.
+              </p>
               <button
                 onClick={() => setOrdered(!ordered)}
                 aria-pressed={ordered}
-                className={cn(primaryButton, 'mt-4')}
+                className={cn(primaryButton, 'mt-6')}
               >
-                {ordered ? 'Commande notée' : 'Commander cette version'}
+                {ordered
+                  ? 'Démo : commande notée'
+                  : 'Démo : commander cette version'}
               </button>
             </>
           )}
