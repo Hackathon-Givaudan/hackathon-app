@@ -1,17 +1,29 @@
-/* Entre l'atelier en ligne et les fioles en main : écrans 07, 07b, 08 et 08b de la V3.
-   La marque choisit comment recevoir ses fioles, Karim valide, le kit voyage, puis elle se prépare.
+/* Entre l'atelier en ligne et les fioles en main : écrans 07, 07b, 08 et 08b de la maquette finale.
+   La marque lit les notes de son kit et pourquoi chacune, le demande, Karim valide, le kit voyage, puis elle se prépare.
    Rien n'est envoyé pour de vrai : chaque passage simulé est un bouton « Démo ». */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { api } from '../api';
+import type { Material, Note, ReadingSource } from '../api';
+import { SOURCE_LABELS } from '../shared/source';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 type Phase = 'offer' | 'validation' | 'shipping' | 'back';
 type Props = {
-  vials: number;
+  /* Les notes du kit, dans l'ordre des fioles */
+  notes: Note[];
+  /* D'où vient la lecture du brief qui a donné ces notes */
+  source: ReadingSource;
   guide: string;
+  /* La note que la marque lit : sa fiole se soulève dans le kit en 3D */
+  shown?: string;
+  onShow: (noteId: string) => void;
   onArrived: () => void;
   onBack: () => void;
 };
+
+/* « Six notes à sentir chez vous. » : le nombre s'écrit en lettres dans un titre */
+const COUNTS = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six'];
 
 const PREPARE = [
   'Le kit ouvert, les fioles rangées par numéro',
@@ -46,93 +58,132 @@ function Timeline({ stages, done }: { stages: string[][]; done: number }) {
   );
 }
 
-export function DeliveryStep({ vials, guide, onArrived, onBack }: Props) {
+export function DeliveryStep({
+  notes,
+  source,
+  guide,
+  shown,
+  onShow,
+  onArrived,
+  onBack,
+}: Props) {
   const [phase, setPhase] = useState<Phase>('offer');
-  const [offer, setOffer] = useState(0);
   const [ready, setReady] = useState([true, false, false, false]);
   const [slot, setSlot] = useState('');
+  /* La fiche de chaque note, pour dire sa famille et la décrire. Une note sans fiche s'affiche sans.
+     Pas d'étage ici : il dépend de la formule, et celle-ci n'est pas encore choisie. */
+  const [sheets, setSheets] = useState<Record<string, Material | null>>({});
+  const vials = notes.length;
+  const kit = `Kit découverte · ${vials} fioles`;
 
-  /* Deux offres, celles que la suite du parcours tient vraiment. La maquette en montre une troisième,
-     « partir de parfums existants » : elle promettrait des parfums finis alors qu'on sent ensuite des notes. */
-  const offers = [
-    {
-      title: 'Recevoir un kit sur mesure',
-      sub: `${vials} notes choisies pour vous, livrées chez vous`,
-      badge: 'Recommandé par votre conseiller',
-      text: `Comme à l’atelier : vous recevez vos fioles et vous les sentez avec ${guide}.`,
-      cta: `Recevoir mon kit · ${vials} fioles`,
-      next: 'validation' as const,
-    },
-    {
-      title: 'Utiliser mon coffret atelier',
-      sub: 'Vous avez déjà le coffret de notes de base : on commence tout de suite',
-      badge: 'Si vous l’avez déjà',
-      text: `${guide} pioche dans vos notes de base. Pas d’attente : on sent tout de suite.`,
-      cta: 'J’ouvre mon coffret, on commence',
-      next: null,
-    },
-  ];
-  const chosen = offers[offer];
+  useEffect(() => {
+    let current = true;
+    void Promise.all(
+      notes.map((note) =>
+        api
+          .material(note.id)
+          .catch(() => null)
+          .then((sheet) => [note.id, sheet] as const),
+      ),
+    ).then((found) => current && setSheets(Object.fromEntries(found)));
+    return () => {
+      current = false;
+    };
+  }, [notes]);
 
   if (phase === 'offer') {
     return (
       <div className="mt-auto pb-6 pt-10">
-        <p className={smallLabel}>Votre kit</p>
+        <p className={smallLabel}>Votre kit, préparé par {guide}</p>
         <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
-          Votre parcours se fait en deux temps.
+          {COUNTS[vials] ?? vials} {vials > 1 ? 'notes' : 'note'} à sentir chez
+          vous.
         </h1>
-        <ol className="mt-5 grid gap-3 sm:grid-cols-2">
-          <li className="border-t-2 border-accent pt-2">
-            <span className="block font-semibold">
-              1 · En ligne, avec {guide}
-            </span>
-            <span className="text-sm text-secondary">
-              Projet, brief et profil : c’est fait
-            </span>
-          </li>
-          <li className="border-t-2 border-line pt-2">
-            <span className="block font-semibold">2 · Les fioles en main</span>
-            <span className="text-sm text-secondary">
-              On sent ensemble, puis votre formule
-            </span>
-          </li>
-        </ol>
-
-        <h2 className="mt-8 text-[20px] font-semibold">
-          Choisissez comment recevoir vos fioles :
-        </h2>
-        <div className="mt-3 grid gap-3">
-          {offers.map(({ title, sub, badge }, index) => (
-            <button
-              key={title}
-              onClick={() => setOffer(index)}
-              aria-pressed={offer === index}
-              className={cn(
-                'rounded-xl border border-line-input bg-card px-4 py-3 text-left hover:bg-soft',
-                offer === index && 'bg-selected ring-2 ring-accent',
-              )}
-            >
-              <span className={smallLabel}>{badge}</span>
-              <span className="block text-[18px] font-semibold">{title}</span>
-              <span className="block text-[15px] text-secondary">{sub}</span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-4 max-w-[56ch] text-[16px]">{chosen.text}</p>
-        <p className="mt-2 max-w-[56ch] text-sm text-secondary">
-          Karim, votre conseiller Givaudan, a étudié votre brief et vous
-          recommande la première offre.
+        <p className="mt-3 max-w-[56ch] text-[17px] leading-snug">
+          {guide} les a choisies dans notre banque, d’après votre brief et votre
+          profil. Pas encore de formule : vous sentez d’abord, puis vous
+          composez ensemble.
         </p>
+        <p className="mt-1 text-[13px] text-muted">{SOURCE_LABELS[source]}</p>
+
+        <ol
+          aria-label="Les notes de votre kit"
+          className="mt-5 border-t border-line-strong"
+        >
+          {notes.map((note, index) => {
+            const sheet = sheets[note.id];
+            const open = shown === note.id;
+            return (
+              <li key={note.id} className="border-b border-line">
+                <button
+                  onClick={() => onShow(note.id)}
+                  aria-expanded={open}
+                  className={cn(
+                    'grid w-full grid-cols-[28px_1fr] gap-x-3 px-2 py-3 text-left hover:bg-soft',
+                    open && 'bg-selected',
+                  )}
+                >
+                  <span className="pt-1 text-[13px] font-semibold text-accent-text">
+                    {index + 1}
+                  </span>
+                  <span>
+                    <span className="block text-[20px] font-semibold leading-tight first-letter:uppercase">
+                      {note.label}
+                    </span>
+                    {sheet?.family && (
+                      <span className="block text-[13px] text-muted">
+                        Famille {sheet.family.toLowerCase()}
+                      </span>
+                    )}
+                    {note.reason && (
+                      <span className="mt-0.5 block text-[16px]">
+                        {note.reason}.
+                      </span>
+                    )}
+                    {open && sheet?.description && (
+                      <span className="mt-1 block text-[15px] text-secondary">
+                        {sheet.description}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-2 text-sm text-secondary">
+          Choisissez une note pour la lire : sa fiole se soulève dans le kit.
+        </p>
+
+        <section
+          aria-label="Ce que vous recevez"
+          className="mt-6 rounded-xl border border-line-input bg-card px-4 py-3"
+        >
+          <h2 className="text-[18px] font-semibold">{kit}</h2>
+          <p className="text-[15px] text-secondary">
+            Quelques gouttes par note, juste assez pour sentir. Bandelettes de
+            papier incluses. Livré chez vous.
+          </p>
+          <p className="mt-1 text-[15px] text-secondary">
+            Karim, votre conseiller Givaudan, vérifie le kit avant l’envoi.
+          </p>
+        </section>
+
         <div className="mt-6 flex flex-wrap items-center gap-5">
           <button
-            onClick={() => (chosen.next ? setPhase(chosen.next) : onArrived())}
+            onClick={() => setPhase('validation')}
             className={primaryButton}
           >
-            {chosen.cta}
+            Demander mon kit · {vials} fioles
             <ArrowRight className="size-4" />
           </button>
           <button onClick={onBack} className={linkButton}>
             Revenir au profil
+          </button>
+        </div>
+        <div className="mt-2">
+          <button onClick={onArrived} className={linkButton}>
+            Démo : j’ai déjà mon kit, on commence
           </button>
         </div>
       </div>
@@ -157,7 +208,7 @@ export function DeliveryStep({ vials, guide, onArrived, onBack }: Props) {
         />
         <dl className="mt-6 grid max-w-md grid-cols-[150px_1fr] gap-y-2 border-t border-line pt-4 text-[16px]">
           <dt className="text-muted">Offre</dt>
-          <dd>{chosen.title}</dd>
+          <dd>{kit}</dd>
           <dt className="text-muted">Réponse de Karim</dt>
           <dd>Par e-mail, dès qu’il a validé</dd>
           <dt className="text-muted">Adresse</dt>
@@ -194,7 +245,7 @@ export function DeliveryStep({ vials, guide, onArrived, onBack }: Props) {
             <ArrowRight className="size-4" />
           </button>
           <button onClick={() => setPhase('offer')} className={linkButton}>
-            Changer d’offre
+            Revoir mon kit
           </button>
         </div>
       </div>
@@ -251,6 +302,22 @@ export function DeliveryStep({ vials, guide, onArrived, onBack }: Props) {
         Tout est prêt pour la deuxième partie de l’atelier : sentir vos fioles
         avec {guide}, puis composer votre formule.
       </p>
+      <ol className="mt-5 grid gap-3 sm:grid-cols-2">
+        <li className="border-t-2 border-accent pt-2">
+          <span className="block font-semibold">
+            1 · En ligne, avec {guide}
+          </span>
+          <span className="text-sm text-secondary">
+            Projet, brief et profil : c’est fait
+          </span>
+        </li>
+        <li className="border-t-2 border-accent pt-2">
+          <span className="block font-semibold">2 · Les fioles en main</span>
+          <span className="text-sm text-secondary">
+            On sent vos {vials} notes, puis votre formule
+          </span>
+        </li>
+      </ol>
 
       <div className="mt-6 flex items-baseline justify-between gap-4">
         <h2 className="text-[20px] font-semibold">Préparez-vous</h2>

@@ -74,6 +74,8 @@ export default function App() {
   /* L'avis de la marque sur chaque fiole de son kit */
   const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
   const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
+  /* La note que la marque lit avant de demander son kit : sa fiole se soulève */
+  const [shownNote, setShownNote] = useState<string>();
   const [formula, setFormula] = useState<Formula | null>(null);
   /* Le nom que la marque donne à sa création */
   const [creationName, setCreationName] = useState('');
@@ -132,7 +134,10 @@ export default function App() {
           ? await api.completeBrief(created.id, sent)
           : created,
       );
-      if (!same) setOpinions({});
+      if (!same) {
+        setOpinions({});
+        setShownNote(undefined);
+      }
       setStep('delivery');
     });
 
@@ -154,6 +159,7 @@ export default function App() {
     setBrief(null);
     setFormula(null);
     setOpinions({});
+    setShownNote(undefined);
     setHeardWishes('');
     setCreationName('');
     setVersion('A');
@@ -189,15 +195,16 @@ export default function App() {
               p: share,
               c: noteColor(note.label),
             }));
-  /* Le kit en 3D : la fiole en cours se soulève, les écartées s'estompent */
-  const firstUnsmelled = brief?.proposedNotes.find(
-    (note) => !opinions[note.id],
+  /* Le kit en 3D : la fiole lue avant la demande, puis celle en cours à l'atelier, se soulève. Les écartées s'estompent */
+  const shownId = shownNote ?? brief?.proposedNotes[0]?.id;
+  const lifted = brief?.proposedNotes.find((note) =>
+    step === 'delivery' ? note.id === shownId : !opinions[note.id],
   );
   const vials: Vial[] = (brief?.proposedNotes ?? []).map((note) => ({
     label: note.label,
     color: noteColor(note.label),
     state:
-      note === firstUnsmelled
+      note === lifted
         ? 'current'
         : !opinions[note.id]
           ? 'waiting'
@@ -440,8 +447,11 @@ export default function App() {
             )}
             {step === 'delivery' && brief && (
               <DeliveryStep
-                vials={brief.proposedNotes.length}
+                notes={brief.proposedNotes}
+                source={brief.notesSource}
                 guide={guide}
+                shown={shownId}
+                onShow={setShownNote}
                 onArrived={() => setStep('notes')}
                 onBack={() => setStep('profile')}
               />

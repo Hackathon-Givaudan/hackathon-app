@@ -61,13 +61,13 @@ async function smell(page: Page, opinion: string) {
 const compose = (page: Page) =>
   page.getByRole('button', { name: 'Composer ma formule' });
 
-/* Le chemin court vers les fioles : la marque a déjà son kit atelier, rien à attendre */
+/* Le titre de l'écran du kit : « Six notes à sentir chez vous. » */
+const KIT = /notes? à sentir chez vous\./;
+
+/* Le chemin court vers les fioles : le bouton « Démo » saute la livraison */
 async function openKit(page: Page) {
   await page
-    .getByRole('button', { name: /Utiliser mon coffret atelier/ })
-    .click();
-  await page
-    .getByRole('button', { name: 'J’ouvre mon coffret, on commence' })
+    .getByRole('button', { name: 'Démo : j’ai déjà mon kit, on commence' })
     .click();
 }
 
@@ -316,11 +316,20 @@ test('the brand waits for its tray, then smells it', async ({ page }) => {
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
 
-  // Écran 07 : trois façons de recevoir ses fioles, celle du conseiller en premier
+  // Écran 07 : les notes du kit et la raison de chacune, avant la demande
   const title = page.getByRole('heading', { level: 1 });
-  await expect(title).toHaveText('Votre parcours se fait en deux temps.');
-  await expect(page.getByText('Recommandé par votre conseiller')).toBeVisible();
-  await page.getByRole('button', { name: /^Recevoir mon kit/ }).click();
+  await expect(title).toHaveText(KIT);
+  const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  const first = kit.getByRole('button').first();
+  await expect(first).toContainText(/Évoque « .+ »|Convient pour : /);
+  await expect(page.getByText(/^Lecture /)).toBeVisible();
+  // La note ouverte est décrite ; en choisir une autre l'ouvre à sa place
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  const second = kit.getByRole('button').nth(1);
+  await second.click();
+  await expect(second).toHaveAttribute('aria-expanded', 'true');
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: /^Demander mon kit/ }).click();
 
   // Écran 07b : Karim vérifie, et l'écran dit comment sa réponse arrive
   await expect(title).toHaveText('Karim vérifie votre demande.');
@@ -578,11 +587,9 @@ test('nothing overflows on a phone, from the home to the recall', async ({
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await expectNothingOverflows(page, 'profil');
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Votre parcours se fait en deux temps.',
-  );
-  await expectNothingOverflows(page, 'offres du kit');
-  await page.getByRole('button', { name: /^Recevoir mon kit/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(KIT);
+  await expectNothingOverflows(page, 'notes du kit');
+  await page.getByRole('button', { name: /^Demander mon kit/ }).click();
   await expectNothingOverflows(page, 'validation par Karim');
   await page
     .getByRole('button', { name: 'Démo : Karim a validé le kit' })
@@ -652,7 +659,7 @@ test('a flavour brand reads flavour words, not perfume words', async ({
   ).toBeVisible();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   await expect(
-    page.getByRole('button', { name: /^Recevoir mon kit/ }),
+    page.getByRole('button', { name: /^Demander mon kit/ }),
   ).toBeVisible();
   await expect(page.getByText(/parfum|olfacti/i)).toHaveCount(0);
 });
@@ -675,9 +682,7 @@ test('going back from the tray keeps the profile and the same brief', async ({
   await answer.click();
   const count = async () =>
     (await (await page.request.get('/api/briefs')).json()).briefs.length;
-  const offers = page.getByRole('heading', {
-    name: 'Votre parcours se fait en deux temps.',
-  });
+  const offers = page.getByRole('heading', { name: KIT });
   await page.getByRole('button', { name: 'Voir mon kit' }).click();
   await expect(offers).toBeVisible();
   const before = await count();
@@ -794,11 +799,11 @@ test('the tray offers only what the journey then delivers', async ({
   await describe(page, 'Un parfum', SEASIDE);
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  // Une seule offre, le kit découverte, et autant de notes à l'écran que de fioles demandées
+  const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  const vials = await kit.getByRole('button').count();
   await expect(
-    page.getByRole('button', { name: /Recevoir un kit sur mesure/ }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: /Utiliser mon coffret atelier/ }),
+    page.getByRole('button', { name: `Demander mon kit · ${vials} fioles` }),
   ).toBeVisible();
   // Pas d'offre « parfums existants » : la suite fait sentir des notes, pas des parfums finis
   await expect(page.getByText(/existants/)).toHaveCount(0);
