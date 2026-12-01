@@ -465,6 +465,7 @@ export default function App() {
             )}
             {step === 'delivery' && brief && (
               <DeliveryStep
+                universe={universe}
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 guide={guide}

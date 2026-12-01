@@ -4,12 +4,13 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { api } from '../api';
-import type { Material, Note, ReadingSource } from '../api';
+import type { Material, Note, ReadingSource, Universe } from '../api';
 import { SOURCE_LABELS } from '../shared/source';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 type Phase = 'offer' | 'validation' | 'shipping' | 'back';
 type Props = {
+  universe: Universe;
   /* Les notes du kit, dans l'ordre des fioles */
   notes: Note[];
   /* D'où vient la lecture du brief qui a donné ces notes */
@@ -61,6 +62,7 @@ function Timeline({ stages, done }: { stages: string[][]; done: number }) {
 }
 
 export function DeliveryStep({
+  universe,
   notes,
   source,
   guide,
@@ -74,12 +76,16 @@ export function DeliveryStep({
   const [ready, setReady] = useState([true, false, false, false]);
   const [slot, setSlot] = useState('');
   /* La fiche de chaque note, pour dire sa famille et la décrire. Une note sans fiche s'affiche sans.
-     Pas d'étage ici : il dépend de la formule, et celle-ci n'est pas encore choisie. */
+     Pas d'étage ici : il dépend de la formule, et celle-ci n'est pas encore choisie.
+     Pour un parfum seulement : la route des fiches ne distingue pas les univers, et une fiche écrite
+     pour le parfum (« elle réveille la tête du parfum ») ne décrit pas un arôme. */
   const [sheets, setSheets] = useState<Record<string, Material | null>>({});
   const vials = notes.length;
-  const kit = `Kit découverte · ${vials} fioles`;
+  const count = `${vials} ${vials > 1 ? 'fioles' : 'fiole'}`;
+  const kit = `Kit découverte · ${count}`;
 
   useEffect(() => {
+    if (universe !== 'parfum') return;
     let current = true;
     void Promise.all(
       notes.map((note) =>
@@ -92,7 +98,7 @@ export function DeliveryStep({
     return () => {
       current = false;
     };
-  }, [notes]);
+  }, [universe, notes]);
 
   if (phase === 'offer') {
     return (
@@ -183,7 +189,7 @@ export function DeliveryStep({
             onClick={() => setPhase('validation')}
             className={primaryButton}
           >
-            Demander mon kit · {vials} fioles
+            Demander mon kit · {count}
             <ArrowRight className="size-4" />
           </button>
           <button onClick={onBack} className={linkButton}>
