@@ -395,6 +395,44 @@ test('the brand chooses its product before the session', async ({ page }) => {
   await expect(heard.getByText('bougie', { exact: true })).toBeVisible();
 });
 
+test('a solid perfume keeps its name from the welcome screen to the kit', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Un parfum' }).click();
+  await page
+    .getByRole('button', { name: 'Parfum solide', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Commencer la séance' }).click();
+
+  // « Parfum solide » est une étiquette du référentiel : le guide la retient telle quelle
+  await talk(page, 1);
+  const heard = page.getByRole('region', { name: 'Ce que je retiens' });
+  await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
+
+  await page.getByLabel('Votre réponse').fill('Le matin, au bord de mer.');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await talk(page, 2);
+  await page
+    .getByLabel('Votre réponse')
+    .fill('Une sensation de liberté et de fraîcheur.');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(page.getByText(CLOSING)).toBeVisible();
+  await page.getByRole('button', { name: 'Voir mon brief' }).click();
+  await expect(page.getByText('parfum solide', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Établir mon profil/ }).click();
+  await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  await expect(page.getByText('Votre produit · parfum solide')).toBeVisible();
+
+  // Le brief enregistré le dit aussi : le conseiller lit « parfum solide », pas « parfum »
+  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  const briefs = page.getByRole('list', { name: 'Briefs reçus' });
+  await expect(
+    briefs.getByText(/Produit : parfum solide\./).first(),
+  ).toBeVisible();
+});
+
 test('quick replies answer aurore in one click', async ({ page }) => {
   await enter(page, 'Un parfum');
   await page.getByLabel('Votre réponse').fill('Une bougie');
@@ -1123,7 +1161,8 @@ test('the demo phrases are offered near the field, and one click sends them', as
     .click();
   await talk(page, 2);
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
-  await expect(heard.getByText('parfum', { exact: true })).toBeVisible();
+  // La phrase dit « parfum solide » : c'est l'étiquette que le guide retient
+  await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
   await expect(heard.getByText('bord de mer', { exact: true })).toBeVisible();
 
   // La phrase dite n'est plus proposée ; la suite du scénario l'est

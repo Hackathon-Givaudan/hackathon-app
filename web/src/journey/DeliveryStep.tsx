@@ -16,6 +16,8 @@ type Props = {
   /* D'où vient la lecture du brief qui a donné ces notes */
   source: ReadingSource;
   guide: string;
+  /* La marque crée un parfum solide : l'écran rappelle son boîtier */
+  solid: boolean;
   /* La note que la marque lit : sa fiole se soulève dans le kit en 3D */
   shown?: string;
   onShow: (noteId: string) => void;
@@ -64,6 +66,7 @@ export function DeliveryStep({
   notes,
   source,
   guide,
+  solid,
   shown,
   onShow,
   onArrived,
@@ -174,6 +177,12 @@ export function DeliveryStep({
             Karim, votre conseiller Givaudan, vérifie le kit avant l’envoi.
           </p>
         </section>
+        {solid && (
+          <p className="mt-3 text-[15px]">
+            <span className={smallLabel}>Votre produit · parfum solide</span> Un
+            baume en boîtier de poche, retenu dans votre brief.
+          </p>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center gap-5">
           <button

@@ -43,7 +43,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 
 **Ce qui est simulé, et dit à l'écran.**
 
-- La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes, marquées « fictif démo » dans `ia/data/`. Aucune formule de Givaudan.
+- La banque : 40 références écrites pour la démonstration, 20 parfums et 20 arômes, marquées « fictif démo » dans `ia/data/`. Aucune formule de Givaudan. L'usage « parfum solide », celui du scénario de démo, a été ajouté aux sept références de parfum qui portaient déjà l'usage « parfum ».
 - La formule proposée : la référence existante la plus proche des notes gardées, jamais une composition sur mesure. La banque ne donne pas de proportions : l'écran n'en affiche pas.
 - Le guide : Aurore et Victor sont le même service, seul le prénom change. L'échange est écrit, il n'y a pas de voix. Ses questions sont écrites dans le code, pas rédigées par le modèle.
 - Le compte : Léa, de Maison Lumen, est un faux compte. Il n'y a pas de connexion : l'espace de la marque et celui du conseiller montrent tous les briefs enregistrés, et sont ouverts à tous.
@@ -64,7 +64,7 @@ Le parcours suit la maquette du Product : la marque échange par écrit avec son
 
 La source s'affiche sous chaque réponse du guide et sur le kit : elle vient de l'API, l'écran ne la devine pas. Un bandeau le rappelle sur chaque page, et la page « À propos » le résume. Hors du cache, donc lus sans modèle en ligne : une phrase tapée autrement que celles proposées, les réponses rapides, et un brief complété par les questions du profil.
 
-**Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 37 phrases de la démo, il ne change pas ce que le guide entend, et il change un kit sur 208. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
+**Ce que le modèle apporte, mesuré.** Dans le parcours, presque rien : sur les 38 phrases de la démo, il ne change pas ce que le guide entend, et il change deux kits sur 233. Le guide ne retient que ce que la marque a dit, et la règle sans modèle attrape déjà ces mots. Il change le résultat sur un texte libre envoyé d'un bloc, ce qu'aucun écran ne fait plus : 8 kits sur 15, dont 3 envies qui ne donnent aucune note sans lui. Le cœur du prototype est donc le choix des notes par des règles, sur un référentiel fermé. La mesure et la commande pour la rejouer sont dans [`ia/README.md`](ia/README.md).
 
 **Ce que la maquette montre et que le code ne fait pas.** La voix, l'import d'un document de brief, la séance en direct côté conseiller.
 
