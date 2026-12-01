@@ -801,6 +801,7 @@ test('the tray offers only what the journey then delivers', async ({
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   // Une seule offre, le kit découverte, et autant de notes à l'écran que de fioles demandées
   const kit = page.getByRole('list', { name: 'Les notes de votre kit' });
+  await expect(kit.getByRole('button').first()).toBeVisible();
   const vials = await kit.getByRole('button').count();
   await expect(
     page.getByRole('button', { name: `Demander mon kit · ${vials} fioles` }),
