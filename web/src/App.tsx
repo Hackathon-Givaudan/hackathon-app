@@ -27,7 +27,13 @@ import { SessionStep, type SavedSession } from './journey/SessionStep';
 import { FormulaStep } from './journey/FormulaStep';
 import { DeliveryStep } from './journey/DeliveryStep';
 import { HelpDialog } from './journey/HelpDialog';
-import { ACCOUNT, WelcomeStep, type Guide } from './journey/WelcomeStep';
+import {
+  ACCOUNT,
+  firstName,
+  WelcomeStep,
+  type Guide,
+  type Visitor,
+} from './journey/WelcomeStep';
 import { ProfileStep } from './journey/ProfileStep';
 import { TrayStep, type Opinion } from './journey/TrayStep';
 import { UniverseStep } from './journey/UniverseStep';
@@ -87,6 +93,11 @@ export default function App() {
   const [version, setVersion] = useState('A');
   const [help, setHelp] = useState(false);
   const [guide, setGuide] = useState<Guide>('Aurore');
+  /* Le nom et la marque écrits à la bienvenue : par défaut, le compte de démonstration */
+  const [visitor, setVisitor] = useState<Visitor>({
+    name: ACCOUNT.name,
+    brand: ACCOUNT.brand,
+  });
   /* Le produit choisi à la bienvenue, et ce que la marque complète dans son brief */
   const [product, setProduct] = useState('');
   const [details, setDetails] = useState<BriefDetails>({});
@@ -297,7 +308,7 @@ export default function App() {
             onClick={() => setView('space')}
             className="h-11 px-1 text-sm underline underline-offset-4"
           >
-            {ACCOUNT.name.split(' ')[0]} · Mon espace
+            {firstName(visitor) || 'Vous'} · Mon espace
           </button>
           <button
             onClick={() => setView('advisor')}
@@ -350,7 +361,9 @@ export default function App() {
         </ol>
       </header>
 
-      {view === 'space' && <SpaceView onBack={() => setView('journey')} />}
+      {view === 'space' && (
+        <SpaceView visitor={visitor} onBack={() => setView('journey')} />
+      )}
       {view === 'advisor' && <AdvisorView onBack={() => setView('journey')} />}
       {view === 'about' && <AboutView onBack={() => setView('journey')} />}
       <div
@@ -422,6 +435,8 @@ export default function App() {
             {step === 'welcome' && (
               <WelcomeStep
                 universe={universe}
+                visitor={visitor}
+                onVisitor={setVisitor}
                 product={product}
                 onProduct={setProduct}
                 guide={guide}
@@ -473,6 +488,7 @@ export default function App() {
             {step === 'delivery' && brief && (
               <DeliveryStep
                 universe={universe}
+                visitor={visitor}
                 notes={brief.proposedNotes}
                 source={brief.notesSource}
                 guide={guide}

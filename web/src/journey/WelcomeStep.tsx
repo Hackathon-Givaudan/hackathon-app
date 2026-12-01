@@ -9,7 +9,14 @@ import { VOCABULARY } from '../shared/vocabulary';
 
 export type Guide = 'Aurore' | 'Victor';
 
-/* Le faux compte du prototype : Léa, fondatrice de Maison Lumen */
+/* Qui visite : son nom et sa marque, tels qu'elle les écrit à la bienvenue. Rien n'est enregistré. */
+export type Visitor = { name: string; brand: string };
+
+/* « Léa Martin » donne « Léa » : le prénom par lequel le guide et le conseiller s'adressent à elle */
+export const firstName = (visitor: Visitor) =>
+  visitor.name.trim().split(/\s+/)[0];
+
+/* Le compte de démonstration, proposé par défaut : Léa, fondatrice de Maison Lumen */
 export const ACCOUNT = {
   name: 'Léa Martin',
   brand: 'Maison Lumen',
@@ -41,6 +48,8 @@ export const PRODUCTS: Record<Universe, [string, string, string][]> = {
 
 type Props = {
   universe: Universe;
+  visitor: Visitor;
+  onVisitor: (visitor: Visitor) => void;
   /* « une bougie », ou rien si la marque laisse son guide le déduire */
   product: string;
   onProduct: (product: string) => void;
@@ -52,6 +61,8 @@ type Props = {
 
 export function WelcomeStep({
   universe,
+  visitor,
+  onVisitor,
   product,
   onProduct,
   guide,
@@ -60,25 +71,57 @@ export function WelcomeStep({
   onBack,
 }: Props) {
   const [details, setDetails] = useState(false);
+  const first = firstName(visitor);
+  const field =
+    'min-h-11 w-full rounded-md border border-line-input bg-card px-3 text-[16px] outline-none focus:border-ink';
   return (
     <div className="mt-auto pb-6 pt-10">
       <p className={smallLabel}>Votre atelier est prêt</p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
-        Bienvenue, Léa.
+        Bienvenue{first && `, ${first}`}.
       </h1>
       <p className="mt-3 text-[17px] leading-snug">
-        « Léa, votre atelier est prêt. Partez à la découverte, je vous retrouve
-        à l’arrivée. » Karim B., votre conseiller Givaudan.
+        « {first ? `${first}, votre` : 'Votre'} atelier est prêt. Partez à la
+        découverte, je vous retrouve à l’arrivée. » Karim B., votre conseiller
+        Givaudan.
       </p>
 
       <dl className="mt-6 grid max-w-md grid-cols-[130px_1fr] gap-y-2 border-t border-line pt-4 text-[16px]">
-        <dt className="text-muted">Nom</dt>
-        <dd>{ACCOUNT.name}</dd>
-        <dt className="text-muted">Marque</dt>
-        <dd>{ACCOUNT.brand}</dd>
+        <dt className="pt-2 text-muted">
+          <label htmlFor="visitor-name">Nom</label>
+        </dt>
+        <dd>
+          <input
+            id="visitor-name"
+            value={visitor.name}
+            maxLength={60}
+            onChange={(event) =>
+              onVisitor({ ...visitor, name: event.target.value })
+            }
+            className={field}
+          />
+        </dd>
+        <dt className="pt-2 text-muted">
+          <label htmlFor="visitor-brand">Marque</label>
+        </dt>
+        <dd>
+          <input
+            id="visitor-brand"
+            value={visitor.brand}
+            maxLength={60}
+            onChange={(event) =>
+              onVisitor({ ...visitor, brand: event.target.value })
+            }
+            className={field}
+          />
+        </dd>
         <dt className="text-muted">Rôle</dt>
         <dd>{ACCOUNT.role}</dd>
       </dl>
+      <p className="mt-2 max-w-[52ch] text-sm text-secondary">
+        Un compte de démonstration est proposé. Mettez votre nom et votre marque
+        si vous voulez : ils restent sur cet écran, rien n’est enregistré.
+      </p>
       <button
         onClick={() => setDetails(!details)}
         className={`${linkButton} mt-2`}
@@ -87,8 +130,9 @@ export function WelcomeStep({
       </button>
       {details && (
         <p className="mt-1 max-w-[52ch] text-[15px] text-secondary">
-          Prototype : le compte de Léa est préparé à l’avance. Le vrai service
-          enverrait un lien de connexion à {ACCOUNT.email}.
+          Prototype : il n’y a pas de connexion. Le vrai service enverrait un
+          lien de connexion à votre adresse professionnelle, par exemple{' '}
+          {ACCOUNT.email}.
         </p>
       )}
 

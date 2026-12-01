@@ -323,8 +323,17 @@ test('the profile does not ask again what the session already settled', async ({
 test('the brand is welcomed and chooses its guide', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Un parfum' }).click();
-  await expect(page.getByText('Léa Martin')).toBeVisible();
-  await expect(page.getByText('Maison Lumen', { exact: true })).toBeVisible();
+  // Le compte de démonstration est proposé, et se change
+  await expect(page.getByLabel('Nom')).toHaveValue('Léa Martin');
+  await expect(page.getByLabel('Marque')).toHaveValue('Maison Lumen');
+  await page.getByLabel('Nom').fill('Inès Vasseur');
+  await page.getByLabel('Marque').fill('Maison Vasseur');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Bienvenue, Inès.',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Inès · Mon espace' }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Victor', exact: true }).click();
   await page.getByRole('button', { name: 'Commencer la séance' }).click();

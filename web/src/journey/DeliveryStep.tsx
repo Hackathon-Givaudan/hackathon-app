@@ -6,11 +6,13 @@ import { ArrowRight } from 'lucide-react';
 import { api } from '../api';
 import type { Material, Note, ReadingSource, Universe } from '../api';
 import { SOURCE_LABELS } from '../shared/source';
+import { firstName, type Visitor } from './WelcomeStep';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 type Phase = 'offer' | 'validation' | 'shipping' | 'back';
 type Props = {
   universe: Universe;
+  visitor: Visitor;
   /* Les notes du kit, dans l'ordre des fioles */
   notes: Note[];
   /* D'où vient la lecture du brief qui a donné ces notes */
@@ -63,6 +65,7 @@ function Timeline({ stages, done }: { stages: string[][]; done: number }) {
 
 export function DeliveryStep({
   universe,
+  visitor,
   notes,
   source,
   guide,
@@ -229,7 +232,11 @@ export function DeliveryStep({
           <dt className="text-muted">Réponse de Karim</dt>
           <dd>Par e-mail, dès qu’il a validé</dd>
           <dt className="text-muted">Adresse</dt>
-          <dd>Atelier Maison Lumen, Biarritz</dd>
+          <dd>
+            {visitor.brand.trim()
+              ? `L’atelier de ${visitor.brand.trim()}`
+              : 'Votre atelier'}
+          </dd>
         </dl>
         <p className="mt-4 max-w-[56ch] text-[16px]">
           Karim vérifie votre brief, le contenu du kit et son coût. Vous recevez
@@ -311,7 +318,9 @@ export function DeliveryStep({
 
   return (
     <div className="mt-auto pb-6 pt-10">
-      <p className={smallLabel}>Bon retour, Léa</p>
+      <p className={smallLabel}>
+        Bon retour{firstName(visitor) && `, ${firstName(visitor)}`}
+      </p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
         Votre kit est arrivé.
       </h1>
