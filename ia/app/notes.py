@@ -11,6 +11,15 @@ from .references import REFERENCES, Reference, all_tags, slug
 
 MAX_NOTES = 6
 
+# Ce qui refuse le mot qui suit : « pas une bougie », « sans sucre », « ni vanille »
+NEGATIONS = {"pas", "sans", "ni", "jamais", "aucun", "aucune"}
+# Les petits mots qui s'intercalent entre la négation et ce qu'elle refuse : « pas une », « pas de », « pas trop »
+FILLERS = {"un", "une", "de", "d", "du", "des", "le", "la", "les", "l", "trop", "tres", "si", "aucun", "aucune"}
+# Avec une majuscule devant un autre mot à majuscule, ces mots ouvrent un nom : « Maison Vasseur », « Atelier Nori »
+NAME_OPENERS = {"Maison", "Atelier", "Jardin", "Boutique", "Hôtel", "Villa", "Domaine", "Chalet"}
+# Un mot courant pour ce que le référentiel nomme autrement. Le plus long d'abord.
+SYNONYMS = {"parfum": {"baume parfumé": "parfum solide", "baume": "parfum solide"}, "arome": {}}
+
 
 def spelled(text: str) -> str:
     """Comme slug, mais garde les accents : « glace » (le produit) n'est pas « glacé » (la sensation)."""
@@ -22,13 +31,39 @@ def mentions(wishes: str, tag: str, normalise=slug) -> bool:
     return f"-{normalise(tag)}-" in f"-{normalise(wishes)}-"
 
 
+def affirmed(wishes: str) -> str:
+    """Ce que la marque dit vouloir : son texte, sans le mot qu'une négation refuse, ni le mot qui ouvre un nom.
+
+    « Pas une bougie, un savon » garde le savon. « Maison Vasseur lance un parfum » n'a pas parlé de sa maison.
+    Une négation ne franchit pas la ponctuation, et « pas seulement une bougie » ne refuse pas la bougie.
+    """
+    words = re.findall(r"\w+|[^\w\s]", wishes)
+    dropped = set()
+    for place, word in enumerate(words):
+        if slug(word) in NEGATIONS:
+            # Le premier vrai mot après la négation : on saute les apostrophes et les petits mots
+            after = next(
+                (at for at in range(place + 1, len(words)) if words[at] not in "'’" and slug(words[at]) not in FILLERS),
+                None,
+            )
+            if after is not None and words[after][0].isalnum():
+                dropped.add(after)
+        following = words[place + 1] if place + 1 < len(words) else ""
+        if word in NAME_OPENERS and following[:1].isupper():
+            dropped.add(place)
+    return " ".join(word for place, word in enumerate(words) if place not in dropped)
+
+
 def written_tags(universe: str, wishes: str) -> list[str]:
-    """Étiquettes du référentiel que la marque a écrites telles quelles dans ses envies."""
+    """Étiquettes du référentiel que la marque a écrites telles quelles dans ses envies, sans ce qu'elle refuse."""
     tags = all_tags(universe)
+    wishes = affirmed(wishes)
     exact = [tag for tag in tags if mentions(wishes, tag, spelled)]
     # Sans les accents (« ete »), sauf si l'orthographe exacte a déjà tranché
     loose = [tag for tag in tags if mentions(wishes, tag) and slug(tag) not in {slug(kept) for kept in exact}]
-    found = exact + loose
+    # « un baume » : la marque nomme un produit que le référentiel appelle « parfum solide »
+    named = [tag for word, tag in SYNONYMS[universe].items() if mentions(wishes, word, spelled)]
+    found = exact + loose + [tag for tag in dict.fromkeys(named) if tag not in exact + loose]
     # « boisson » s'efface devant « boisson protéinée » : la formulation la plus longue l'emporte
     return [tag for tag in found if not any(tag != other and mentions(other, tag) for other in found)]
 
@@ -49,8 +84,10 @@ def find_tags(universe: str, wishes: str) -> tuple[list[str], Source]:
         return written, source
     if not chosen:  # son verdict : ce texte ne décrit aucun projet
         return [], source
-    # Les mots écrits par la marque restent ; le modèle ajoute ce qu'elle a dit autrement
-    return written + [tag for tag in chosen if tag not in written], source
+    # Les mots écrits par la marque restent ; le modèle ajoute ce qu'elle a dit autrement, jamais ce qu'elle a refusé
+    wanted = affirmed(wishes)
+    refused = [tag for tag in chosen if mentions(wishes, tag) and not mentions(wanted, tag)]
+    return written + [tag for tag in chosen if tag not in written + refused], source
 
 
 def propose_notes(universe: str, wishes: str) -> tuple[list[dict], Source]:

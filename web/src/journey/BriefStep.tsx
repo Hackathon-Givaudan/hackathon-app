@@ -1,7 +1,7 @@
 /* Le brief (écran 05 de la V3) : ce qu'Aurore a entendu, puis onze réponses à compléter d'un geste.
    Rien n'est obligatoire : un ordre de grandeur suffit, et la marque peut passer au profil. */
 import { ArrowRight } from 'lucide-react';
-import { cleanNumber } from '../shared/french';
+import { cleanNumber, of } from '../shared/french';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 /* Ce que la marque a complété : un nombre, un choix, ou plusieurs choix */
@@ -43,6 +43,7 @@ export const FIELDS: Field[] = [
       ['union_europeenne', 'Union européenne'],
       ['royaume_uni', 'Royaume-Uni'],
       ['etats_unis', 'États-Unis'],
+      ['suisse', 'Suisse'],
       ['asie', 'Asie'],
     ],
     many: true,
@@ -108,8 +109,12 @@ export const FIELDS: Field[] = [
 const NUMBERS = [
   { id: 'budgetPerKg', label: 'Budget visé au kilo', unit: '€ / kg' },
   { id: 'annualVolumeKg', label: 'Volume annuel', unit: 'kg / an' },
+  /* Une marque compte souvent en unités vendues : elle les donne, le conseiller convertit */
+  { id: 'annualUnits', label: 'Ou en unités vendues', unit: 'unités / an' },
 ];
-const TOTAL = FIELDS.length + NUMBERS.length;
+/* Les choix, les nombres, et la précision libre */
+const TOTAL = FIELDS.length + NUMBERS.length + 1;
+const NOTE_LENGTH = 500;
 
 /* Le mot affiché pour une valeur du contrat : « etats_unis » → « États-Unis » */
 export function labelOf(fieldId: string, value: string): string {
@@ -121,7 +126,7 @@ export function labelOf(fieldId: string, value: string): string {
 export function toApiDetails(details: BriefDetails) {
   const sent: Record<string, number | string | string[]> = {};
   for (const [field, value] of Object.entries(details)) {
-    if (!value.length) continue;
+    if (!String(value).trim().length) continue;
     const number = Number(String(value).replace(',', '.'));
     if (NUMBERS.some(({ id }) => id === field)) {
       if (Number.isFinite(number) && number >= 0) sent[field] = number;
@@ -134,8 +139,6 @@ type Props = {
   guide: string;
   /* « olfactif » pour un parfum, « gustatif » pour un arôme */
   profile: string;
-  /* « Produit : bougie. Ambiance : bord de mer. » */
-  wishes: string;
   details: BriefDetails;
   onDetails: (details: BriefDetails) => void;
   onNext: () => void;
@@ -145,17 +148,11 @@ type Props = {
 export function BriefStep({
   guide,
   profile,
-  wishes,
   details,
   onDetails,
   onNext,
   onBack,
 }: Props) {
-  /* « Produit : bougie. » redevient une ligne « Produit · bougie » */
-  const heard = wishes
-    .split('.')
-    .map((part) => part.split(':').map((word) => word.trim()))
-    .filter(([label, value]) => label && value);
   const done = Object.values(details).filter((value) => value.length).length;
 
   function choose({ id, many }: Field, option: string) {
@@ -173,28 +170,16 @@ export function BriefStep({
   }
 
   return (
-    <div className="mt-auto pb-6 pt-10">
+    <div className="pb-6 pt-10">
       <p className={smallLabel}>Rédigé par {guide} pendant la séance</p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
         Voici votre brief.
       </h1>
       <p className="mt-3 text-[17px] leading-snug">
-        Votre projet est compris. Vous pouvez ajouter quelques précisions pour
-        votre conseiller : un geste suffit pour chacune. Rien n’est obligatoire.
+        Votre projet est compris : le carnet {of(guide)} le résume. Vous pouvez
+        ajouter quelques précisions pour votre conseiller, d’un geste chacune.
+        Rien n’est obligatoire.
       </p>
-
-      <h2 className={cn(smallLabel, 'mt-6')}>
-        {/^[AEIOUH]/.test(guide) ? 'Ce qu’' : 'Ce que '}
-        {guide} a entendu
-      </h2>
-      <dl className="mt-2 grid max-w-md grid-cols-[110px_1fr] gap-y-1 border-t border-line-strong pt-3 text-[16px]">
-        {heard.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-muted">{label}</dt>
-            <dd className="first-letter:uppercase">{value}</dd>
-          </div>
-        ))}
-      </dl>
 
       <div className="mt-8 flex items-baseline justify-between gap-4">
         <h2 className="text-[24px] font-semibold">
@@ -217,7 +202,7 @@ export function BriefStep({
 
       <h3 className="mt-5 text-[17px] font-semibold">Budget et volume</h3>
       <p className="text-[15px] text-secondary">Un ordre de grandeur suffit.</p>
-      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
         {NUMBERS.map(({ id, label, unit }) => (
           <label key={id} className="block text-[15px]">
             {label}
@@ -273,6 +258,24 @@ export function BriefStep({
         </fieldset>
       ))}
 
+      <label className="mt-5 block">
+        <span className="text-[17px] font-semibold">
+          Une précision pour votre conseiller
+        </span>
+        <span className="block text-[15px] text-secondary">
+          Ce que les questions n’ont pas demandé.
+        </span>
+        <textarea
+          rows={3}
+          maxLength={NOTE_LENGTH}
+          value={(details.note as string) ?? ''}
+          onChange={(event) =>
+            onDetails({ ...details, note: event.target.value })
+          }
+          className="mt-2 w-full max-w-xl rounded-md border border-line-input bg-card px-3 py-2 text-[16px] outline-none focus:border-ink"
+        />
+      </label>
+
       <div className="mt-8 flex flex-wrap items-center gap-5">
         <button onClick={onNext} className={primaryButton}>
           Établir mon profil {profile}
@@ -284,7 +287,7 @@ export function BriefStep({
       </div>
       <p className="mt-3 text-sm text-secondary">
         Votre conseiller recevra ce brief, avec vos précisions, quand vous
-        demanderez votre plateau.
+        demanderez votre kit.
       </p>
     </div>
   );

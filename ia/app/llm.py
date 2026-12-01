@@ -17,7 +17,7 @@ from typing import Literal, NamedTuple
 
 import httpx
 
-from .references import DATA_DIR
+from .references import DATA_DIR, slug
 
 # Une adresse vide : pas de modèle à joindre, comme en production
 AI_BASE_URL = os.environ.get("AI_BASE_URL", "http://host.docker.internal:11434/v1")
@@ -74,6 +74,25 @@ def load_cache(path: Path) -> dict[str, list[str]]:
 CACHE = load_cache(DATA_DIR / "cache_modele.json")
 
 
+def from_the_list(answered: list, tags: list[str]) -> list[str]:
+    """Les étiquettes de la liste que le modèle a citées, cinq au plus.
+
+    Le modèle recopie parfois une étiquette sans son accent, ou avec une majuscule (« liberte », « Soirée »).
+    Elle est reconnue si une seule étiquette de la liste s'écrit ainsi : « glace » ne devient jamais « glacé ».
+    """
+    spelled: dict[str, list[str]] = {}
+    for tag in tags:
+        spelled.setdefault(slug(tag), []).append(tag)
+    found: list[str] = []
+    for answer in answered:
+        if not isinstance(answer, str):
+            continue
+        same = [answer] if answer in tags else spelled.get(slug(answer), [])
+        if len(same) == 1 and same[0] not in found:
+            found.append(same[0])
+    return found[:5]
+
+
 def ask_model(wishes: str, tags: list[str]) -> list[str] | None:
     """Interroge le modèle en direct.
 
@@ -97,7 +116,7 @@ def ask_model(wishes: str, tags: list[str]) -> list[str] | None:
         answer = json.loads(response.json()["choices"][0]["message"]["content"])
         if answer.get("projet") is False:
             return []
-        chosen = [tag for tag in answer.get("etiquettes", []) if tag in tags][:5]
+        chosen = from_the_list(answer.get("etiquettes", []), tags)
     except (httpx.HTTPError, KeyError, ValueError, AttributeError, TypeError):
         return None
     return chosen or None

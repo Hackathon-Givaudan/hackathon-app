@@ -40,12 +40,14 @@ test('an answer that is not JSON gives a message the brand can read', async () =
   );
 });
 
-test('a material sheet is asked by its note id', async () => {
+test('a material sheet is asked by its note id, for a universe', async () => {
   apiAnswers(200, '{"noteId": "bergamote", "name": "Bergamote"}');
 
-  expect((await httpApi.material('bergamote'))?.name).toBe('Bergamote');
+  expect((await httpApi.material('bergamote', 'parfum'))?.name).toBe(
+    'Bergamote',
+  );
   expect(fetch).toHaveBeenCalledWith(
-    '/api/materials/bergamote',
+    '/api/materials/bergamote?universe=parfum',
     expect.objectContaining({ method: 'GET' }),
   );
 });
@@ -53,5 +55,5 @@ test('a material sheet is asked by its note id', async () => {
 test('a note without a sheet is not an error', async () => {
   apiAnswers(404, '{"error": "Cette note n’a pas encore de fiche"}');
 
-  expect(await httpApi.material('vanille-imaginaire')).toBeNull();
+  expect(await httpApi.material('vanille-imaginaire', 'arome')).toBeNull();
 });

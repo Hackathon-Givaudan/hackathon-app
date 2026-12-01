@@ -28,6 +28,7 @@ class FormulaRequest(BaseModel):
     wishes: str = Field(min_length=3, max_length=2000)
     noteIds: list[str] = Field(min_length=1)
     rejectedNoteIds: list[str] = []
+    lovedNoteIds: list[str] = []
 
 
 @app.get("/health")
@@ -47,16 +48,22 @@ def notes(request: NotesRequest) -> dict:
 @app.post("/formula")
 def formula(request: FormulaRequest) -> dict:
     """Des notes validées à la référence la plus proche de la banque, expliquée."""
-    found = propose_formula(request.universe, request.wishes, request.noteIds, request.rejectedNoteIds)
+    found = propose_formula(
+        request.universe,
+        request.wishes,
+        request.noteIds,
+        request.rejectedNoteIds,
+        loved_note_ids=request.lovedNoteIds,
+    )
     if not found:
         raise HTTPException(422, "Aucune référence ne contient ces notes")
     return found
 
 
 @app.get("/materials/{note_id}")
-def material(note_id: str) -> dict:
-    """La fiche matière d'une note : seulement ce qui est documenté."""
-    sheet = find_material(note_id)
+def material(note_id: str, universe: Universe) -> dict:
+    """La fiche matière d'une note, pour un univers : seulement ce qui est documenté pour lui."""
+    sheet = find_material(note_id, universe)
     if not sheet:
         raise HTTPException(404, "Cette note n'a pas encore de fiche")
     return sheet
@@ -69,6 +76,7 @@ class PotentialRequest(BaseModel):
     target: str | None = None
     salesCountries: list[str] = Field(default=[], max_length=10)
     annualVolumeKg: float | None = Field(default=None, ge=0)
+    annualUnits: float | None = Field(default=None, ge=0)
     budgetPerKg: float | None = Field(default=None, ge=0)
     competition: str | None = None
     constraints: list[str] = Field(default=[], max_length=10)

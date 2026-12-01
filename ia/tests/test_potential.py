@@ -44,8 +44,8 @@ def test_selling_outside_europe_asks_for_a_check():
 
 
 def test_the_volume_threshold_stays_unknown():
-    # Givaudan n'a pas donné de seuil : il s'affiche [X], comme dans la maquette
-    assert "[X]" in by_id(evaluate(STRONG))["volume"]["reason"]
+    # Givaudan n'a pas donné de seuil : la raison le dit, sans en inventer un
+    assert "Givaudan ne nous a pas donné son seuil" in by_id(evaluate(STRONG))["volume"]["reason"]
 
 
 def test_an_empty_brief_is_put_on_hold():
@@ -67,3 +67,22 @@ def test_a_flavour_brief_is_not_checked_like_a_perfume():
 
 def test_a_perfume_brief_keeps_the_ifra_check():
     assert "IFRA" in by_id(evaluate(STRONG))["faisabilite_reglementaire"]["reason"]
+
+
+def test_switzerland_is_a_country_outside_the_union():
+    # Retour du test du 1er décembre : pas de Suisse dans les pays, alors que Givaudan y a son siège
+    result = evaluate({**STRONG, "salesCountries": ["suisse"]})
+    assert by_id(result)["pays_vente"]["status"] == "a_verifier"
+    assert "Suisse" in by_id(result)["pays_vente"]["reason"]
+    assert client.post("/potential", json={"salesCountries": ["suisse"]}).status_code == 200
+
+
+def test_a_volume_given_in_units_is_left_to_the_advisor_to_convert():
+    # Une marque compte en unités vendues, pas en kilos de concentré : on ne convertit pas à sa place
+    result = evaluate({**STRONG, "annualVolumeKg": None, "annualUnits": 5000})
+    assert by_id(result)["volume"]["status"] == "a_verifier"
+    assert by_id(result)["volume"]["reason"] == "5000 unités par an, à convertir en kilos par le conseiller."
+    # Les deux donnés : les kilos font foi, les unités sont rappelées
+    both = by_id(evaluate({**STRONG, "annualUnits": 5000}))["volume"]["reason"]
+    assert both.startswith("800 kg par an (5000 unités).")
+    assert client.post("/potential", json={"annualUnits": 5000}).status_code == 200

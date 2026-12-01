@@ -2,13 +2,13 @@
    ses formules et les matières qu'elle a découvertes. Tout vient de la liste des briefs de l'API :
    le prototype n'a pas de comptes, la liste est donc la même pour tous. */
 import type { Brief } from '../api';
-import { ACCOUNT } from '../journey/WelcomeStep';
+import { firstName, type Visitor } from '../journey/WelcomeStep';
 import { errorText, linkButton, primaryButton, smallLabel } from '../shared/ui';
 import { useBriefs } from './useBriefs';
 
 /* Où en est un brief, dit avec les mots de la marque */
 export const STATUS: Record<Brief['status'], string> = {
-  notes_proposed: 'Plateau proposé',
+  notes_proposed: 'Kit proposé',
   notes_validated: 'Notes validées',
   formula_proposed: 'Formule proposée',
   formula_accepted: 'Échantillon demandé',
@@ -17,12 +17,18 @@ export const STATUS: Record<Brief['status'], string> = {
 export const day = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
-export function SpaceView({ onBack }: { onBack: () => void }) {
+export function SpaceView({
+  visitor,
+  onBack,
+}: {
+  visitor: Visitor;
+  onBack: () => void;
+}) {
   const { briefs, failed, loading, retry } = useBriefs();
 
   const current = briefs?.[0];
   const formulas = briefs?.filter((brief) => brief.formulaName) ?? [];
-  /* Le carnet de senteurs : chaque matière gardée dans un plateau, une seule fois */
+  /* Le carnet de senteurs : chaque matière gardée dans un kit, une seule fois */
   const scents = [
     ...new Set(
       (briefs ?? []).flatMap((brief) =>
@@ -34,10 +40,12 @@ export function SpaceView({ onBack }: { onBack: () => void }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pb-10 pt-10 md:px-10">
       <p className={smallLabel}>
-        {ACCOUNT.name} · {ACCOUNT.brand}
+        {[visitor.name.trim(), visitor.brand.trim()]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
-        Bonjour Léa.
+        Bonjour{firstName(visitor) && ` ${firstName(visitor)}`}.
       </h1>
       <p className="mt-2 text-sm text-secondary">
         Prototype : pas de comptes, cet espace montre tous les projets
@@ -123,7 +131,7 @@ export function SpaceView({ onBack }: { onBack: () => void }) {
           <section aria-label="Carnet de senteurs" className="mt-8">
             <h2 className="text-[22px] font-semibold">Carnet de senteurs</h2>
             <p className="text-[15px] text-secondary">
-              {scents.length} matières gardées dans vos plateaux.
+              {scents.length} matières gardées dans vos kits.
             </p>
             <p className="mt-2 text-[16px] first-letter:uppercase">
               {scents.join(' · ')}

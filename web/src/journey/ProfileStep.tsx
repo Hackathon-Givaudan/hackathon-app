@@ -24,6 +24,8 @@ type Props = {
   error: string;
   onSubmit: (wishes: string) => void;
   onBack: () => void;
+  /* La scène, où la roue se dessine */
+  stage: HTMLElement | null;
 };
 
 export function ProfileStep({
@@ -35,6 +37,7 @@ export function ProfileStep({
   error,
   onSubmit,
   onBack,
+  stage,
 }: Props) {
   /* Une question déjà tranchée pendant la séance n'est pas reposée : « hiver » entendu, pas d'« été ou hiver » */
   const settled = (word: string) =>
@@ -53,7 +56,7 @@ export function ProfileStep({
   }
 
   return (
-    <div className="mt-auto pb-6 pt-10">
+    <div className="pb-6 pt-10">
       <p className={smallLabel}>Votre profil {VOCABULARY[universe].profile}</p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
         On ne sent rien encore. On parle de vous.
@@ -99,6 +102,7 @@ export function ProfileStep({
       <ProfileWheel
         universe={universe}
         words={`${wishes} ${added.join(' ')}`}
+        stage={stage}
       />
       {added.length > 0 && (
         <p className="mt-3 text-[15px]">
@@ -117,7 +121,7 @@ export function ProfileStep({
           disabled={added.length === 0}
           className={primaryButton}
         >
-          Voir mon plateau
+          Voir mon kit
           <ArrowRight className="size-4" />
         </button>
         <button onClick={() => onSubmit(wishes)} className={linkButton}>

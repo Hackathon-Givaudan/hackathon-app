@@ -3,11 +3,12 @@
    Aucun échantillon ne part et aucune commande n'est passée : chaque passage simulé le dit. */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { Formula } from '../api';
+import type { Formula, Universe } from '../api';
 import { of } from '../shared/french';
 import { cn, linkButton, primaryButton, smallLabel } from '../shared/ui';
 
 type Props = {
+  universe: Universe;
   formula: Formula;
   /* Le nom donné par la marque, sinon celui de la référence */
   name: string;
@@ -15,6 +16,8 @@ type Props = {
   guide: string;
   /* Le brief qui reçoit le retour après essai */
   briefId?: number;
+  /* « Version A, plus fraîche », si la marque en a gardé une */
+  version?: string;
   onRestart: () => void;
 };
 
@@ -38,21 +41,24 @@ const SENT: Record<string, string> = {
   'Plus doux': 'plus_doux',
   [PERFECT]: 'parfait',
 };
-/* Givaudan n'a donné ni prix ni délai : ils restent [X], comme dans la maquette */
+/* Givaudan n'a donné ni prix ni délai : on n'en invente pas, l'écran dit qui les confirmera */
+const TO_CONFIRM = 'À confirmer par Karim';
 const QUOTE = [
-  ['Prix au kilo', '[X] €'],
-  ['Total estimé', '[X] €'],
-  ['Livraison', '[X] semaines après accord'],
+  ['Prix au kilo', TO_CONFIRM],
+  ['Total estimé', TO_CONFIRM],
+  ['Livraison', TO_CONFIRM],
 ];
 const pill =
   'min-h-12 rounded-full border border-line-strong px-4 text-[16px] hover:bg-soft';
 
 export function AcceptedStep({
+  universe,
   formula,
   name,
   expert,
   guide,
   briefId,
+  version,
   onRestart,
 }: Props) {
   const [received, setReceived] = useState(false);
@@ -71,7 +77,7 @@ export function AcceptedStep({
     void Promise.all(
       formula.notes.map(({ note }) =>
         api
-          .material(note.id)
+          .material(note.id, universe)
           .catch(() => null)
           .then((sheet) => [note.id, sheet?.origin ?? ''] as const),
       ),
@@ -79,7 +85,7 @@ export function AcceptedStep({
     return () => {
       current = false;
     };
-  }, [formula]);
+  }, [universe, formula]);
 
   function adjust(choice: string) {
     setOrdered(false);
@@ -108,7 +114,10 @@ export function AcceptedStep({
 
   return (
     <div className="mt-auto pb-6 pt-10">
-      <p className={smallLabel}>{name}</p>
+      <p className={smallLabel}>
+        <span>{name}</span>
+        {version && <span> · {version}</span>}
+      </p>
       <h1 className="f-display mt-1 text-[48px] leading-[1.05] md:text-[60px]">
         {received
           ? 'Vous l’avez reçu. Comment vit-elle chez vous ?'
@@ -142,7 +151,8 @@ export function AcceptedStep({
               répéter.
             </li>
             <li className="border-b border-line py-3">
-              Un échantillon {of(name)} vous est préparé. Délai : [X].
+              Un échantillon {of(name)} vous est préparé. Karim vous confirme le
+              délai.
             </li>
             <li className="border-b border-line py-3">
               Votre {expert} ajuste la formule avec vous après l’essai.
@@ -162,44 +172,11 @@ export function AcceptedStep({
                   {note.label}
                 </span>
                 <span className="text-secondary">
-                  {origins[note.id] || 'Origine : [X]'}
+                  {origins[note.id] || 'Origine non documentée'}
                 </span>
               </li>
             ))}
           </ul>
-
-          <h2 className="mt-8 text-[20px] font-semibold">Votre devis</h2>
-          <p className="text-sm text-secondary">
-            Envoyé par Karim · valable [X] jours
-          </p>
-          <dl className="mt-2 grid max-w-md grid-cols-[150px_1fr] gap-y-2 border-t border-line-strong pt-3 text-[16px]">
-            {QUOTE.map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted">{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              onClick={() => setAccepted(!accepted)}
-              aria-pressed={accepted}
-              className={cn(pill, accepted && 'bg-selected')}
-            >
-              {accepted ? 'Devis accepté' : 'Accepter le devis'}
-            </button>
-            <button
-              onClick={() => setAsked(!asked)}
-              aria-pressed={asked}
-              className={cn(pill, asked && 'bg-selected')}
-            >
-              {asked ? 'Question notée' : 'Poser une question à Karim'}
-            </button>
-          </div>
-          <p className="mt-3 max-w-[56ch] text-sm text-secondary">
-            Prix ferme après le contrôle réglementaire. Votre formule reste
-            gardée pour les recommandes.
-          </p>
 
           <button
             onClick={() => setReceived(true)}
@@ -253,12 +230,51 @@ export function AcceptedStep({
                   ? changes.join(', ').toLowerCase()
                   : 'validée telle quelle'}
               </p>
+              {/* Le devis vient après l'essai : on ne chiffre pas une formule que la marque n'a pas sentie */}
+              <h2 className="mt-8 text-[20px] font-semibold">Votre devis</h2>
+              <p className="text-sm text-secondary">
+                Préparé par Karim · montants à confirmer
+              </p>
+              <dl className="mt-2 grid max-w-md grid-cols-[150px_1fr] gap-y-2 border-t border-line-strong pt-3 text-[16px]">
+                {QUOTE.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted">{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  onClick={() => setAccepted(!accepted)}
+                  aria-pressed={accepted}
+                  className={cn(pill, accepted && 'bg-selected')}
+                >
+                  {accepted
+                    ? 'Démo : devis accepté'
+                    : 'Démo : accepter le devis'}
+                </button>
+                <button
+                  onClick={() => setAsked(!asked)}
+                  aria-pressed={asked}
+                  className={cn(pill, asked && 'bg-selected')}
+                >
+                  {asked
+                    ? 'Démo : question notée'
+                    : 'Démo : poser une question à Karim'}
+                </button>
+              </div>
+              <p className="mt-3 max-w-[56ch] text-sm text-secondary">
+                Prix ferme après le contrôle réglementaire. Votre formule reste
+                gardée pour les recommandes.
+              </p>
               <button
                 onClick={() => setOrdered(!ordered)}
                 aria-pressed={ordered}
-                className={cn(primaryButton, 'mt-4')}
+                className={cn(primaryButton, 'mt-6')}
               >
-                {ordered ? 'Commande notée' : 'Commander cette version'}
+                {ordered
+                  ? 'Démo : commande notée'
+                  : 'Démo : commander cette version'}
               </button>
             </>
           )}

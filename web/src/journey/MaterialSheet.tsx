@@ -2,20 +2,27 @@
    On n'affiche que ce que la Data a documenté ; sans fiche, on le dit. */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { Material, Note } from '../api';
+import type { Material, Note, Universe } from '../api';
 import { linkButton, smallLabel } from '../shared/ui';
 
 /* Ce qu'on sait d'une fiole : sa fiche, l'absence de fiche (null), ou une panne du service */
 type State = { noteId: string; sheet?: Material | null; failed?: boolean };
 
-export function MaterialSheet({ note }: { note: Note }) {
+export function MaterialSheet({
+  note,
+  universe,
+}: {
+  note: Note;
+  /* La fiche est écrite pour un univers : celle d'un arôme ne donne ni famille olfactive ni tenue */
+  universe: Universe;
+}) {
   const [state, setState] = useState<State>();
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
     api
-      .material(note.id)
+      .material(note.id, universe)
       .then((sheet) => {
         if (current) setState({ noteId: note.id, sheet });
       })
@@ -26,7 +33,7 @@ export function MaterialSheet({ note }: { note: Note }) {
     return () => {
       current = false;
     };
-  }, [note.id, attempt]);
+  }, [note.id, universe, attempt]);
 
   /* Une réponse arrivée pour une autre fiole ne compte pas : tant que la bonne n'est pas là, on attend */
   const known = state?.noteId === note.id ? state : undefined;
