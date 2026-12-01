@@ -411,7 +411,7 @@ export default function App() {
               'flex flex-1 flex-col',
               staged
                 ? 'max-w-2xl'
-                : step === 'universe'
+                : step === 'universe' || step === 'describe'
                   ? 'mx-auto w-full max-w-5xl'
                   : 'mx-auto w-full max-w-3xl',
             )}

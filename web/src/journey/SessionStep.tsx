@@ -192,147 +192,159 @@ export function SessionStep({
         Racontez votre projet à {guide}.
       </h1>
 
-      <ol className="mt-5 space-y-3" aria-live="polite">
-        {lines.map((line, index) => (
-          <li
-            key={index}
-            data-who={line.who}
-            className={cn(
-              'max-w-[46ch] text-[17px] leading-snug',
-              line.who === 'brand' &&
-                'ml-auto border border-line-input px-3 py-2',
-            )}
-          >
-            {line.who === 'aurore' ? `« ${line.text} »` : line.text}
-            {line.source && (
-              <span className="mt-1 block text-[13px] text-muted">
-                {SOURCE_LABELS[line.source]}
-              </span>
-            )}
-          </li>
-        ))}
-        {waiting && <li className="text-[15px] opacity-70">{guide} écoute…</li>}
-      </ol>
-
-      <div className="mt-4 flex gap-2">
-        <input
-          aria-label="Votre réponse"
-          maxLength={2000}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => event.key === 'Enter' && send()}
-          placeholder={
-            done
-              ? 'Ajouter une précision, si vous voulez…'
-              : 'Écrivez votre réponse…'
-          }
-          className="min-h-12 flex-1 border border-line-input bg-card rounded-md px-3 text-[16px] outline-none placeholder:text-muted focus:border-ink"
-        />
-        <button
-          onClick={send}
-          disabled={waiting || !text.trim()}
-          className={primaryButton}
-        >
-          Envoyer
-        </button>
-      </div>
-
-      {started && !waiting && !done && quick.length > 0 && (
-        <div role="group" aria-label="Réponses rapides" className="mt-4">
-          <p className={smallLabel}>Réponses rapides</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {quick.slice(0, 4).map((option) => (
-              <button
-                key={option}
-                onClick={() => void say(option)}
-                className="min-h-11 rounded-full border border-line-strong px-4 text-[15px] first-letter:uppercase hover:bg-soft"
+      {/* Deux colonnes sur un grand écran, comme la maquette : l'échange à gauche, ce que le guide retient à droite.
+          Les réponses proposées vont et viennent sous le champ sans jamais déplacer la liste. */}
+      <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div>
+          <ol className="space-y-3" aria-live="polite">
+            {lines.map((line, index) => (
+              <li
+                key={index}
+                data-who={line.who}
+                className={cn(
+                  'max-w-[46ch] text-[17px] leading-snug',
+                  line.who === 'brand' &&
+                    'ml-auto border border-line-input px-3 py-2',
+                )}
               >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {!done && demo.length > 0 && (
-        <div role="group" aria-label="Phrases de la démo" className="mt-4">
-          <p className={smallLabel}>Phrases de la démo</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {demo.map((phrase) => (
-              <button
-                key={phrase}
-                onClick={() => void say(phrase)}
-                disabled={waiting}
-                className="min-h-11 rounded-full border border-line-strong px-3 text-left text-[15px] hover:bg-soft"
-              >
-                {phrase}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <section aria-label="Ce que je retiens" className="mt-6">
-        <h2 className={smallLabel}>Ce que je retiens</h2>
-        {heard.length === 0 ? (
-          <p className="mt-1 text-[15px] opacity-80">
-            Tout vient de notre conversation. Une info à corriger ? Retirez-la.
-          </p>
-        ) : (
-          <ul className="mt-2 border-t border-line-strong">
-            {shown
-              .map((idea) => ({
-                ...idea,
-                /* Le mot affiché : celui de la marque quand elle a écrit « parfum solide » */
-                shownAs:
-                  solid && idea.kind === 'usage' && idea.label === 'parfum'
-                    ? SOLID
-                    : idea.label,
-              }))
-              .map((idea) => (
-                <li
-                  key={idea.label}
-                  className="flex items-start gap-3 border-b border-line py-2"
-                >
-                  <span className="flex-1">
-                    <span className={smallLabel}>{KINDS[idea.kind]}</span>{' '}
-                    <span className="text-[17px] first-letter:uppercase">
-                      {idea.shownAs}
-                    </span>
-                    <span className="block text-sm opacity-75">
-                      « {idea.quote} »
-                    </span>
+                {line.who === 'aurore' ? `« ${line.text} »` : line.text}
+                {line.source && (
+                  <span className="mt-1 block text-[13px] text-muted">
+                    {SOURCE_LABELS[line.source]}
                   </span>
-                  <button
-                    onClick={() => remove(idea.label)}
-                    aria-label={`Retirer ${idea.shownAs}`}
-                    className="grid size-9 place-items-center hover:bg-soft"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </li>
-              ))}
-          </ul>
-        )}
-        <p role="status" className="mt-2 min-h-6 text-[15px]">
-          {removed && `${guide} : « ${removed} »`}
-        </p>
-      </section>
+                )}
+              </li>
+            ))}
+            {waiting && (
+              <li className="text-[15px] opacity-70">{guide} écoute…</li>
+            )}
+          </ol>
 
-      <div className="mt-6 flex flex-wrap items-center gap-5">
-        <button
-          onClick={() => onSubmit(wishes)}
-          disabled={heard.length === 0 || waiting}
-          className={primaryButton}
-        >
-          Voir mon brief
-          <ArrowRight className="size-4" />
-        </button>
-        <button onClick={onBack} className={linkButton}>
-          Changer d’univers
-        </button>
+          <div className="mt-4 flex gap-2">
+            <input
+              aria-label="Votre réponse"
+              maxLength={2000}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && send()}
+              placeholder={
+                done
+                  ? 'Ajouter une précision, si vous voulez…'
+                  : 'Écrivez votre réponse…'
+              }
+              className="min-h-12 flex-1 border border-line-input bg-card rounded-md px-3 text-[16px] outline-none placeholder:text-muted focus:border-ink"
+            />
+            <button
+              onClick={send}
+              disabled={waiting || !text.trim()}
+              className={primaryButton}
+            >
+              Envoyer
+            </button>
+          </div>
+
+          {started && !waiting && !done && quick.length > 0 && (
+            <div role="group" aria-label="Réponses rapides" className="mt-4">
+              <p className={smallLabel}>Réponses rapides</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {quick.slice(0, 4).map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => void say(option)}
+                    className="min-h-11 rounded-full border border-line-strong px-4 text-[15px] first-letter:uppercase hover:bg-soft"
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!done && demo.length > 0 && (
+            <div role="group" aria-label="Phrases de la démo" className="mt-4">
+              <p className={smallLabel}>Phrases de la démo</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {demo.map((phrase) => (
+                  <button
+                    key={phrase}
+                    onClick={() => void say(phrase)}
+                    disabled={waiting}
+                    className="min-h-11 rounded-full border border-line-strong px-3 text-left text-[15px] hover:bg-soft"
+                  >
+                    {phrase}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <div>
+          <section aria-label="Ce que je retiens">
+            <h2 className={smallLabel}>Ce que je retiens</h2>
+            {heard.length === 0 ? (
+              <p className="mt-1 text-[15px] opacity-80">
+                Tout vient de notre conversation. Une info à corriger ?
+                Retirez-la.
+              </p>
+            ) : (
+              <ul className="mt-2 border-t border-line-strong">
+                {shown
+                  .map((idea) => ({
+                    ...idea,
+                    /* Le mot affiché : celui de la marque quand elle a écrit « parfum solide » */
+                    shownAs:
+                      solid && idea.kind === 'usage' && idea.label === 'parfum'
+                        ? SOLID
+                        : idea.label,
+                  }))
+                  .map((idea) => (
+                    <li
+                      key={idea.label}
+                      className="flex items-start gap-3 border-b border-line py-2"
+                    >
+                      <span className="flex-1">
+                        <span className={smallLabel}>{KINDS[idea.kind]}</span>{' '}
+                        <span className="text-[17px] first-letter:uppercase">
+                          {idea.shownAs}
+                        </span>
+                        <span className="block text-sm opacity-75">
+                          « {idea.quote} »
+                        </span>
+                      </span>
+                      <button
+                        onClick={() => remove(idea.label)}
+                        aria-label={`Retirer ${idea.shownAs}`}
+                        className="grid size-9 place-items-center hover:bg-soft"
+                      >
+                        <X className="size-4" />
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            )}
+            <p role="status" className="mt-2 min-h-6 text-[15px]">
+              {removed && `${guide} : « ${removed} »`}
+            </p>
+          </section>
+
+          <div className="mt-6 flex flex-wrap items-center gap-5">
+            <button
+              onClick={() => onSubmit(wishes)}
+              disabled={heard.length === 0 || waiting}
+              className={primaryButton}
+            >
+              Voir mon brief
+              <ArrowRight className="size-4" />
+            </button>
+            <button onClick={onBack} className={linkButton}>
+              Changer d’univers
+            </button>
+          </div>
+          {(failure || error) && (
+            <p className={errorText}>{failure || error}</p>
+          )}
+        </div>
       </div>
-      {(failure || error) && <p className={errorText}>{failure || error}</p>}
     </div>
   );
 }
