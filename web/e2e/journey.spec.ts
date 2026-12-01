@@ -209,6 +209,22 @@ test('the home says what the brand gets before any choice', async ({
   }
 });
 
+test('the organ of the home names the matter the brand looks at', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const organ = page.getByRole('group', {
+    name: 'Quelques matières de l’orgue du parfumeur',
+  });
+  const name = organ.locator('[aria-live]');
+  await expect(name).toHaveText('bergamote');
+  // Au clavier comme à la souris : la matière regardée donne son nom, en 3D ou sans
+  const iris = organ.getByRole('button', { name: 'iris', exact: true });
+  await iris.focus();
+  await expect(name).toHaveText('iris');
+  await expect(iris).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('technical words are explained where they appear', async ({ page }) => {
   await reachTray(page, 'Un parfum', SEASIDE);
   await expect(page.getByText('Une note est une odeur')).toBeVisible();

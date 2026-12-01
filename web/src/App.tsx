@@ -241,6 +241,11 @@ export default function App() {
             ? 'left'
             : 'kept',
   }));
+  /* Avant la demande du kit, toucher une fiole ouvre sa note dans la liste */
+  const pickVial =
+    step === 'delivery' && brief
+      ? (index: number) => setShownNote(brief.proposedNotes[index].id)
+      : undefined;
   const waiting =
     step === 'universe' ||
     step === 'welcome' ||
@@ -378,13 +383,28 @@ export default function App() {
         )}
       >
         {staged && (
-          <aside className="stage flex flex-col px-5 pb-6 md:px-10 lg:sticky lg:top-0 lg:h-svh">
-            <div className="relative min-h-[340px] flex-1 bg-[radial-gradient(ellipse_46%_52%_at_50%_46%,rgb(255_236_220/.13),transparent_72%)]">
+          <aside className="stage relative flex flex-col px-5 pb-6 md:px-10 lg:sticky lg:top-0 lg:h-svh">
+            {/* Le kit occupe toute la scène : son fond est celui de la scène, aucun bord ne se voit */}
+            {onTray && (
+              <div className="absolute inset-0">
+                <BottleBoundary>
+                  <Suspense fallback={null}>
+                    <Tray3D vials={vials} onPick={pickVial} />
+                  </Suspense>
+                </BottleBoundary>
+              </div>
+            )}
+            <div
+              className={cn(
+                'relative min-h-[340px] flex-1',
+                onTray
+                  ? 'pointer-events-none'
+                  : 'bg-[radial-gradient(ellipse_46%_52%_at_50%_46%,rgb(255_236_220/.13),transparent_72%)]',
+              )}
+            >
               <BottleBoundary>
                 <Suspense fallback={null}>
-                  {onTray ? (
-                    <Tray3D vials={vials} />
-                  ) : solid ? (
+                  {onTray ? null : solid ? (
                     <Compact3D
                       layers={layers}
                       title={bottleTitle}
@@ -403,7 +423,7 @@ export default function App() {
                 </Suspense>
               </BottleBoundary>
             </div>
-            <p className="text-[13px] opacity-80">
+            <p className="pointer-events-none relative text-[13px] opacity-80">
               {step === 'notes'
                 ? 'Votre kit, une fiole à la fois.'
                 : step === 'delivery'
