@@ -4157,7 +4157,7 @@
       "intensite": 3,
       "statut_axes": "fraîcheur et chaleur reprises de axes_notes.csv ; intensité 3 d'après la source principale (« Moyenne ») ; douceur et boisé estimés par l'équipe Data, à faire valider",
       "description_client": "Chaude, résineuse et sucrée : un accord de résines et de vanille, ni ambre fossile ni ambre gris.",
-      "matiere": "accord sans formule unique, composé par le parfumeur avec des résines, de la vanille et des molécules de synthèse ; matières citées : vanille, patchouli, labdanum, styrax, benjoin",
+      "matiere": "accord ambré défini par le Product pour la démonstration : des résines comme le labdanum ou le benjoin, avec de la vanille ; composition exacte inconnue. Matières citées par la source pour un accord ambré : vanille, patchouli, labdanum, styrax, benjoin",
       "origine": "accord reconstitué",
       "origine_statut": "accord ou synthèse : pas d'origine géographique",
       "source_origine": "https://experimentalperfumeclub.com/amber-in-perfume/",
@@ -4168,7 +4168,7 @@
       "naturel": null,
       "vegan": null,
       "durable": null,
-      "vigilance": "La composition de l'accord n'est pas connue : sa conformité dépend de sa formule. Le styrax, une des matières citées pour un accord ambré, est encadré par l'IFRA (standard 078) : gommes brutes interdites dans tout produit ; au plus 0,64 % dans un parfum ou un parfum solide (catégorie 4), 4,5 % dans un diffuseur à bâtonnets (catégorie 10A), sans plafond dans une bougie (catégorie 12). L'accord lui-même n'a pas de standard IFRA.",
+      "vigilance": "Composition exacte inconnue : la conformité dépend de la formule. Le labdanum, le benjoin et la vanilline n'apparaissent pas dans l'index des standards IFRA (51e amendement). Le styrax, aussi cité pour un accord ambré, est encadré par l'IFRA (standard 078) : gommes brutes interdites dans tout produit ; au plus 0,64 % dans un parfum ou un parfum solide (catégorie 4) et 4,5 % dans un diffuseur à bâtonnets (catégorie 10A) ; pas de plafond dans une bougie (catégorie 12), ce qui n'est pas une garantie de sécurité. L'accord lui-même n'a pas de standard IFRA.",
       "source_vigilance": "https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_078.pdf",
       "allergenes_principaux": [],
       "image": {
@@ -4186,7 +4186,7 @@
       "ambiances": ["feu_de_bois"],
       "famille_v1": null,
       "source": "https://premierepeau.com/fr/pages/glossary-terms/amber",
-      "source_titre": "PREMIERE PEAU, glossaire, « Ambre » (mis à jour le 25/11/2026)",
+      "source_titre": "Source publique : PREMIERE PEAU, glossaire, « Ambre » (mis à jour le 25/11/2026)",
       "date_source": "2026-12-01"
     }
   ]
