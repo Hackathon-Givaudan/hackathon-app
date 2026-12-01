@@ -26,6 +26,8 @@ export type Formula = {
   name: string;
   notes: { note: Note; share: number }[];
   explanation: string;
+  /* La formule contient une note écartée : à lire avant l'explication */
+  warning?: string;
   source: string;
   /* Jusqu'à trois références proches, la proposée en premier */
   nearby?: {
@@ -72,6 +74,7 @@ function isFormula(value: unknown): value is Formula {
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.explanation === 'string' &&
+    (value.warning === undefined || typeof value.warning === 'string') &&
     typeof value.source === 'string' &&
     Array.isArray(value.notes) &&
     value.notes.every(

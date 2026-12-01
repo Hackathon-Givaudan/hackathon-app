@@ -42,34 +42,80 @@ def test_a_tie_goes_to_the_reference_made_for_the_wanted_use():
     assert propose_formula("parfum", "Produit : savon.", ["bergamote"])["name"] == "Savon d'Atelier"
 
 
-def test_a_reference_without_a_rejected_note_comes_first():
-    # Écume Saline contient deux notes gardées, mais aussi l'algue écartée : Figuier, sans elle, passe devant
-    formula = propose_formula("parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"])
+def test_the_closest_reference_stays_when_a_clean_one_would_lose_a_loved_note():
+    # Décision du Product du 1er décembre : la marque doit reconnaître son projet.
+    # Écume Saline contient les deux notes aimées, et l'algue écartée. Figuier, sans elle, n'en contient qu'une.
+    formula = propose_formula(
+        "parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"], loved_note_ids=["sel-marin", "bergamote"]
+    )
+    assert formula["name"] == "Écume Saline"
+    assert formula["warning"] == (
+        "Écume Saline contient une note que vous avez écartée : algue. Votre parfumeur pourra la retirer."
+    )
+    assert formula["explanation"] == (
+        "Écume Saline est la plus proche de vos choix : elle contient sel marin et bergamote (famille Aquatique). "
+        "Sans note écartée, la plus proche est Figuier, qui contient moins de notes que vous aimez."
+    )
+
+
+def test_a_reference_without_a_rejected_note_comes_first_when_it_keeps_as_many_loved_notes():
+    # La seule note aimée, la bergamote, est aussi dans Figuier, qui n'a pas l'algue : rien d'aimé n'est perdu
+    formula = propose_formula(
+        "parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"], loved_note_ids=["bergamote"]
+    )
     assert formula["name"] == "Figuier"
+    assert "warning" not in formula
     # « La plus proche » ne serait pas vrai sans le dire : Écume Saline a été passée
     assert formula["explanation"].startswith("Parmi nos références sans note écartée, Figuier est la plus proche")
 
 
-def test_nearby_references_leave_out_those_with_a_rejected_note():
+def test_without_a_loved_note_the_kept_notes_decide():
+    # Aucune note aimée : Écume Saline contient deux notes gardées, Figuier une seule
     formula = propose_formula("parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"])
+    assert formula["name"] == "Écume Saline"
+    assert formula["explanation"].endswith(
+        "Sans note écartée, la plus proche est Figuier, qui contient moins de notes que vous avez gardées."
+    )
+
+
+def test_at_equal_distance_the_reference_without_a_rejected_note_wins():
+    # La bergamote seule : Écume Saline et Figuier en sont aussi proches l'une que l'autre, Figuier n'a pas l'algue
+    formula = propose_formula("parfum", "Produit : bougie.", ["bergamote"], ["algue"])
+    assert formula["name"] == "Figuier"
+    assert "warning" not in formula
+
+
+def test_nearby_references_leave_out_those_with_a_rejected_note():
+    formula = propose_formula(
+        "parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"], loved_note_ids=["bergamote"]
+    )
     assert "Écume Saline" not in [reference["name"] for reference in formula["nearby"]]
     assert formula["nearby"][0]["name"] == formula["name"]
 
 
-def test_when_every_reference_has_a_rejected_note_the_explanation_opens_with_it():
+def test_the_alternative_without_a_rejected_note_is_shown_next_to_the_proposed_one():
+    formula = propose_formula("parfum", "Produit : bougie.", ["sel-marin", "bergamote"], ["algue"])
+    assert [reference["name"] for reference in formula["nearby"]][:2] == ["Écume Saline", "Figuier"]
+
+
+def test_when_every_reference_has_a_rejected_note_the_explanation_says_so():
     # Le sel marin n'existe que dans Écume Saline, qui contient aussi l'algue
     formula = propose_formula("parfum", "Une bougie", ["sel-marin"], ["algue"])
     assert formula["name"] == "Écume Saline"
-    assert formula["explanation"].startswith(
-        "Toutes nos références qui contiennent vos notes contiennent aussi une note que vous avez écartée."
+    assert formula["warning"].startswith("Écume Saline contient une note que vous avez écartée : algue.")
+    assert formula["explanation"] == (
+        "Toutes nos références qui contiennent vos notes contiennent aussi une note que vous avez écartée. "
+        "Écume Saline est la plus proche de vos choix : elle contient sel marin (famille Aquatique)."
     )
-    assert formula["explanation"].endswith("Elle contient aussi algue : votre parfumeur pourra la retirer.")
     assert formula["nearby"][0]["name"] == "Écume Saline"
 
 
 def test_several_rejected_notes_are_all_named():
     formula = propose_formula("parfum", "Une bougie", ["sel-marin"], ["algue", "bois-flotte"])
-    assert "Elle contient aussi algue et bois flotté : votre parfumeur pourra les retirer." in formula["explanation"]
+    assert formula["warning"] == (
+        "Écume Saline contient des notes que vous avez écartées : algue et bois flotté. "
+        "Votre parfumeur pourra les retirer."
+    )
 
 
 def test_a_flavour_brand_reads_about_its_flavourist():
@@ -83,11 +129,12 @@ def test_a_flavour_brand_reads_about_its_flavourist():
     )
     rejected = next(label for label in reference.notes if label != kept)
     formula = propose_formula("arome", "Produit : yaourt.", [slug(kept)], [slug(rejected)])
-    assert "votre aromaticien pourra la retirer" in formula["explanation"]
+    assert formula["warning"].endswith("Votre aromaticien pourra la retirer.")
 
 
 def test_no_rejected_note_no_warning():
     formula = propose_formula("parfum", "Une bougie", ["sel-marin", "algue"])
+    assert "warning" not in formula
     assert "écartée" not in formula["explanation"]
 
 
@@ -224,6 +271,12 @@ def test_the_explanation_tells_loved_notes_from_the_others():
         "parfum", "Produit : bougie.", ["feuille-de-figuier", "bergamote"], loved_note_ids=["feuille-de-figuier", "bergamote"]
     )
     assert "elle contient feuille de figuier et bergamote (famille Verte)" in same["explanation"]
+
+
+def test_the_route_answers_the_warning():
+    body = {"universe": "parfum", "wishes": "Une bougie", "noteIds": ["sel-marin"], "rejectedNoteIds": ["algue"]}
+    assert client.post("/formula", json=body).json()["warning"].startswith("Écume Saline contient une note")
+    assert "warning" not in client.post("/formula", json={**body, "rejectedNoteIds": []}).json()
 
 
 def test_the_route_takes_the_loved_notes():

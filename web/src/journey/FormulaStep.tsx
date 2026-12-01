@@ -54,6 +54,19 @@ export function FormulaStep({
       <h1 className="f-display mt-1 text-[56px] leading-none md:text-[72px]">
         {formula.name}
       </h1>
+      {/* La formule contient une note écartée : la marque le lit avant tout le reste */}
+      {formula.warning && (
+        <p
+          role="note"
+          aria-label="Note écartée dans la formule"
+          className="mt-5 max-w-[52ch] border-l-2 border-accent py-0.5 pl-4 text-[17px] leading-snug"
+        >
+          <span className={cn(smallLabel, 'block')}>
+            À savoir avant de choisir
+          </span>
+          {formula.warning}
+        </p>
+      )}
       <p className={cn(smallLabel, 'mt-5')}>Pourquoi cette proposition</p>
       <p className="mt-1 max-w-[52ch] text-[17px] leading-snug">
         {formula.explanation}

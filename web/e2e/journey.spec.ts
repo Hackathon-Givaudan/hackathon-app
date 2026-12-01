@@ -858,6 +858,29 @@ test('the brand picks one of two versions and sees the nearby references', async
   await expect(page.getByText(/Version B, plus chaude/)).toBeVisible();
 });
 
+test('a formula that holds a rejected note says so before it explains itself', async ({
+  page,
+}) => {
+  // La marque aime le sel marin et la bergamote : Écume Saline reste la plus proche, avec deux notes écartées
+  await reachDemoTray(page);
+  await keepOnly(page, ['sel marin', 'bergamote']);
+  await compose(page).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Écume Saline',
+  );
+  await expect(
+    page.getByRole('note', { name: 'Note écartée dans la formule' }),
+  ).toContainText(
+    'Écume Saline contient des notes que vous avez écartées : algue et menthe aquatique. Votre parfumeur pourra les retirer.',
+  );
+  // La proposée d'abord, puis seulement des références sans note écartée
+  const nearby = page.getByRole('region', { name: 'Références proches' });
+  await expect(nearby.getByRole('listitem').first()).toContainText(
+    'Écume Saline',
+  );
+  await expect(nearby.getByText('Figuier')).toHaveCount(0);
+});
+
 test('a formula without a warm note does not promise two versions', async ({
   page,
 }) => {

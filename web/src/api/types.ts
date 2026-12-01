@@ -57,6 +57,8 @@ export type Formula = {
   name: string;
   notes: { note: Note; share: number }[];
   explanation: string;
+  /* La formule contient une note que la marque a écartée : à lire avant l'explication */
+  warning?: string;
   source: string;
   /* Jusqu'à trois références proches, la proposée en premier */
   nearby?: {

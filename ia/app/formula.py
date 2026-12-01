@@ -33,23 +33,34 @@ def kept_in(reference: Reference, note_ids: list[str]) -> list[str]:
 def ranked(
     universe: str, wishes: str, note_ids: list[str], rejected_note_ids: list[str], loved_note_ids: list[str]
 ) -> list[Reference]:
-    """Les références qui contiennent une note validée, la plus proche d'abord.
+    """Les références qui contiennent une note validée : celle à proposer, puis les autres, la plus proche d'abord.
 
-    Une référence sans aucune note écartée passe devant : la marque ne doit pas retrouver ce qu'elle a refusé.
-    Ensuite, celle qui contient le plus de notes validées, une note aimée comptant double d'une note
-    gardée « un peu ». À égalité, celle qui a le plus de notes aimées, puis celle dont l'usage est demandé.
+    La plus proche contient le plus de notes validées, une note aimée comptant double d'une note gardée
+    « un peu ». À égalité, celle qui a le plus de notes aimées, puis celle dont l'usage est demandé.
+
+    Si la plus proche contient une note écartée, la plus proche de celles qui n'en ont aucune ne passe devant
+    que si la marque n'y perd rien de ce qu'elle préfère : autant de notes aimées, ou autant de notes validées
+    quand la plus proche n'en a aucune d'aimée. La marque doit d'abord reconnaître son projet ; une note
+    écartée se retire (décision du Product, 1er décembre).
     """
 
-    def rank(reference: Reference) -> tuple[bool, int, int, int]:
+    def closeness(reference: Reference) -> tuple[int, int, int]:
         loved = len(kept_in(reference, loved_note_ids))
         return (
-            not kept_in(reference, rejected_note_ids),
             len(kept_in(reference, note_ids)) + loved,
             loved,
             sum(mentions(wishes, use) for use in reference.uses),
         )
 
-    return sorted((ref for ref in REFERENCES[universe] if kept_in(ref, note_ids)), key=rank, reverse=True)
+    found = sorted((ref for ref in REFERENCES[universe] if kept_in(ref, note_ids)), key=closeness, reverse=True)
+    spared = next((ref for ref in found if not kept_in(ref, rejected_note_ids)), None)
+    if spared is None or spared is found[0]:
+        return found
+    # Ce que la marque préfère dans la plus proche : ses notes aimées, sinon toutes ses notes validées
+    preferred = loved_note_ids if kept_in(found[0], loved_note_ids) else note_ids
+    if len(kept_in(spared, preferred)) < len(kept_in(found[0], preferred)):
+        return found
+    return [spared, *(ref for ref in found if ref is not spared)]
 
 
 def nearby(
@@ -131,31 +142,37 @@ def contained(reference: Reference, note_ids: list[str], loved_note_ids: list[st
     return f"{listed(loved)}, que vous aimez, et {listed(liked)}, que vous aimez un peu"
 
 
-def explain(
-    universe: str,
-    reference: Reference,
-    note_ids: list[str],
-    rejected_note_ids: list[str],
-    loved_note_ids: list[str],
-    passed: bool,
-) -> str:
-    """La phrase du code : les notes validées retrouvées, et ce que les notes écartées ont changé au choix.
-
-    `passed` : une référence a été passée parce qu'elle contenait une note écartée. La phrase le dit, pour que
-    « la plus proche » reste vrai. Si la référence proposée en contient une elle-même, c'est que toutes en
-    contenaient : la phrase commence par là.
-    """
+def warn(universe: str, reference: Reference, rejected_note_ids: list[str]) -> str | None:
+    """L'avertissement, à lire avant l'explication : la formule contient une note que la marque a écartée."""
     rejected = kept_in(reference, rejected_note_ids)
-    contains = f"elle contient {contained(reference, note_ids, loved_note_ids)} (famille {reference.family})"
-    if rejected:
-        return (
-            "Toutes nos références qui contiennent vos notes contiennent aussi une note que vous avez écartée. "
-            f"{reference.name} est la plus proche de vos choix : {contains}. "
-            f"Elle contient aussi {listed(rejected)} : "
-            f"votre {EXPERTS[universe]} pourra {'la' if len(rejected) == 1 else 'les'} retirer."
-        )
-    among = "Parmi nos références sans note écartée" if passed else "Parmi nos références existantes"
-    return f"{among}, {reference.name} est la plus proche de vos choix : {contains}."
+    if not rejected:
+        return None
+    one = len(rejected) == 1
+    return (
+        f"{reference.name} contient {'une note que vous avez écartée' if one else 'des notes que vous avez écartées'} : "
+        f"{listed(rejected)}. Votre {EXPERTS[universe]} pourra {'la' if one else 'les'} retirer."
+    )
+
+
+def explain(
+    universe: str, found: list[Reference], note_ids: list[str], rejected_note_ids: list[str], loved_note_ids: list[str]
+) -> str:
+    """La phrase du code : les notes validées retrouvées dans la référence proposée, la première de `found`,
+    et ce que les notes écartées ont changé au choix, pour que « la plus proche » reste vrai."""
+    reference = found[0]
+    closest = (
+        f"{reference.name} est la plus proche de vos choix : "
+        f"elle contient {contained(reference, note_ids, loved_note_ids)} (famille {reference.family})."
+    )
+    spared = next((other for other in found if not kept_in(other, rejected_note_ids)), None)
+    if spared is None:
+        return f"Toutes nos références qui contiennent vos notes contiennent aussi une note que vous avez écartée. {closest}"
+    if spared is not reference:
+        # Une référence sans note écartée existe, mais la marque y perdrait ce qu'elle préfère
+        fewer = "que vous aimez" if kept_in(reference, loved_note_ids) else "que vous avez gardées"
+        return f"{closest} Sans note écartée, la plus proche est {spared.name}, qui contient moins de notes {fewer}."
+    passed = any(kept_in(other, rejected_note_ids) for other in found)
+    return f"{'Parmi nos références sans note écartée' if passed else 'Parmi nos références existantes'}, {closest}"
 
 
 def cites_only(text: str, reference: Reference, universe: str) -> bool:
@@ -185,7 +202,6 @@ def propose_formula(
     if not found:
         return None
     reference = found[0]
-    passed = any(kept_in(other, rejected_note_ids) for other in found)
 
     # Le niveau (Tête, Cœur, Fond…) tient lieu de famille : c'est ce que l'écran de la formule affiche
     labels = [(tier, label) for tier, tier_labels in reference.tiers.items() for label in tier_labels]
@@ -196,11 +212,14 @@ def propose_formula(
             {"note": {"id": slug(label), "label": label, "family": tier}, "share": share}
             for (tier, label), share in zip(labels, shares(len(labels)))
         ],
-        "explanation": explain(universe, reference, note_ids, rejected_note_ids, loved_note_ids, passed),
+        "explanation": explain(universe, found, note_ids, rejected_note_ids, loved_note_ids),
         "source": reference.source,
         "nearby": nearby(universe, wishes, note_ids, rejected_note_ids, loved_note_ids),
         "versions": versions(universe, reference),
     }
+    warning = warn(universe, reference, rejected_note_ids)
+    if warning:
+        formula["warning"] = warning
     written = write(formula) if write else None
     if written and cites_only(written, reference, universe):
         formula["explanation"] = written

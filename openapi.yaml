@@ -314,8 +314,9 @@ paths:
       operationId: proposeFormula
       summary: 'Geste 3 : recevoir une formule'
       description: |
-        L'API propose la formule de la banque la plus proche des notes validées,
-        sans note écartée quand la banque le permet, avec une explication qui le dit.
+        L'API propose la formule de la banque la plus proche des notes validées, une note aimée
+        comptant double. Si elle contient une note écartée, `warning` le dit : une formule sans
+        note écartée ne passe devant que si la marque n'y perd aucune note aimée.
         Rappeler la route renvoie la même formule.
       parameters:
         - $ref: '#/components/parameters/BriefId'
@@ -696,6 +697,11 @@ components:
         explanation:
           type: string
           description: Lien entre la formule et les notes validées, en une ou deux phrases
+        warning:
+          type: string
+          description: |
+            Présent quand la formule contient une note que la marque a écartée : il les nomme,
+            et se lit avant l'explication.
         source:
           type: string
           description: Origine de la formule, ou « exemple construit »
