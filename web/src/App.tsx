@@ -22,6 +22,7 @@ import {
 } from './journey/BriefStep';
 import { AboutView } from './spaces/AboutView';
 import { AdvisorView } from './spaces/AdvisorView';
+import { mine, remember } from './spaces/mine';
 import { SpaceView } from './spaces/SpaceView';
 import { SessionStep, type SavedSession } from './journey/SessionStep';
 import { FormulaStep } from './journey/FormulaStep';
@@ -107,6 +108,8 @@ export default function App() {
   const [session, setSession] = useState<SavedSession>();
   /* Les réponses du profil, gardées si la marque revient en arrière */
   const [profileAnswers, setProfileAnswers] = useState<string[]>([]);
+  /* Les briefs créés depuis ce navigateur : faute de comptes, ce sont ceux que « Mon espace » montre */
+  const [mineIds, setMineIds] = useState(mine);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const panel = useRef<HTMLElement>(null);
@@ -157,6 +160,11 @@ export default function App() {
       /* Revenir en arrière puis repartir sans rien changer ne crée pas un deuxième brief */
       const same = brief?.wishes === wishes.trim() ? brief : null;
       const created = same ?? (await api.createBrief(universe, wishes));
+      if (!mineIds.includes(created.id)) {
+        const known = [...mineIds, created.id];
+        setMineIds(known);
+        remember(known);
+      }
       /* Les précisions données à l'écran du brief partent avec lui : le conseiller les lit */
       const sent = toApiDetails(details);
       setBrief(
@@ -418,7 +426,13 @@ export default function App() {
       </header>
 
       {view === 'space' && (
-        <SpaceView visitor={visitor} onBack={() => setView('journey')} />
+        <SpaceView
+          visitor={visitor}
+          guide={guide}
+          ids={mineIds}
+          live={brief ? { id: brief.id, name: creationName.trim() } : undefined}
+          onBack={() => setView('journey')}
+        />
       )}
       {view === 'advisor' && <AdvisorView onBack={() => setView('journey')} />}
       {view === 'about' && <AboutView onBack={() => setView('journey')} />}
