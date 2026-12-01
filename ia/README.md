@@ -34,7 +34,7 @@ La documentation interactive des routes est sur <http://localhost:8000/docs>.
 | `AI_MODEL`    | `mistral:7b`                           | Modèle                        |
 | `AI_API_KEY`  | vide                                   | Clé, inutile avec Ollama      |
 
-Une adresse vide éteint le modèle : le service lit le cache, puis seulement les mots écrits, comme en production. Avec la tranche : `AI_BASE_URL= docker compose up`, ou une ligne `AI_BASE_URL=` dans un fichier `.env` à la racine du dépôt.
+Une adresse vide éteint le modèle : le service lit le cache, puis seulement les mots écrits, comme en production. Avec la tranche : `AI_BASE_URL= docker compose up`, ou une ligne `AI_BASE_URL=` dans un fichier `.env` à la racine du dépôt. [`ia/.env.example`](.env.example) donne les trois variables à recopier.
 
 ## Routes
 
