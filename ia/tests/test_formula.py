@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.formula import propose_formula
+from app.formula import AXES, MARKED, propose_formula, versions
 from app.main import app
 from app.references import REFERENCES, slug
 
@@ -18,7 +18,7 @@ def test_validated_notes_lead_to_the_closest_reference():
 
 def test_the_formula_has_the_fields_of_the_contract():
     formula = propose_formula("parfum", "Une bougie, bord de mer", ["sel-marin"])
-    assert set(formula) == {"id", "name", "notes", "explanation", "source"}
+    assert set(formula) == {"id", "name", "notes", "explanation", "source", "nearby", "versions"}
     for item in formula["notes"]:
         assert set(item) == {"note", "share"}
         assert set(item["note"]) == {"id", "label", "family"}
@@ -91,3 +91,64 @@ def test_the_route_answers_422_when_no_reference_holds_the_notes():
 def test_the_route_refuses_an_empty_list_of_notes():
     response = client.post("/formula", json={"universe": "parfum", "wishes": "Une bougie", "noteIds": []})
     assert response.status_code == 422
+
+
+def test_three_nearby_references_start_with_the_proposed_one():
+    formula = propose_formula("parfum", "", ["sel-marin", "algue", "bergamote"])
+    nearby = formula["nearby"]
+    assert nearby[0]["id"] == formula["id"]
+    assert 1 <= len(nearby) <= 3 and len({reference["id"] for reference in nearby}) == len(nearby)
+    # Chacune dit ce qu'elle partage avec les notes gardées
+    assert all(reference["shared"] and reference["why"] for reference in nearby)
+
+
+def test_two_versions_follow_the_rule_of_the_data_team():
+    # L'exemple de ia/data/deux_versions.md : DEMO-F-012
+    kept = ["feuille-de-figuier", "bergamote", "lait-de-figue", "cedre", "coco"]
+    formula = propose_formula("parfum", "", kept)
+    assert formula["id"] == "DEMO-F-012"
+    fresher, warmer = formula["versions"]
+    assert fresher["accent"] == ["bergamote", "feuille de figuier"]
+    assert warmer["accent"] == ["coco", "lait de figue"]
+
+
+def test_the_accent_comes_from_the_whole_formula_not_from_the_kept_notes():
+    # Décision du Product du 30 novembre : la marque n'a gardé que des notes fraîches,
+    # la version chaude met quand même en avant les notes chaudes de la formule
+    formula = propose_formula("parfum", "", ["feuille-de-figuier", "bergamote", "lait-de-figue"])
+    assert formula["id"] == "DEMO-F-012"
+    fresher, warmer = formula["versions"]
+    assert fresher["accent"] == ["bergamote", "feuille de figuier"]
+    assert warmer["accent"] == ["coco", "lait de figue"]
+
+
+def test_a_formula_without_a_warm_note_has_a_single_version():
+    # Le kit du parcours de démo mène à Écume Saline, dont la note la plus chaude vaut 2 sur 5 :
+    # pas de version « plus chaude » qui mettrait en avant l'algue et la bergamote
+    formula = propose_formula("parfum", "", ["sel-marin", "bergamote", "algue", "menthe-aquatique"])
+    assert formula["name"] == "Écume Saline"
+    assert [version["id"] for version in formula["versions"]] == ["A"]
+    assert formula["versions"][0]["accent"] == ["bergamote", "menthe aquatique"]
+    assert "pas de note chaude" in formula["versions"][0]["why"]
+
+
+def test_a_formula_without_a_fresh_note_has_only_the_warmer_version():
+    reference = next(reference for reference in REFERENCES["parfum"] if reference.name == "Feu de Bois")
+    found = versions("parfum", reference)
+    assert [version["id"] for version in found] == ["B"]
+    assert "pas de note fraîche" in found[0]["why"]
+
+
+def test_no_version_puts_forward_a_note_that_is_not_what_it_says():
+    # Sur les 20 références : la première note d'accent est vraiment fraîche (version A) ou chaude (version B)
+    for reference in REFERENCES["parfum"]:
+        for version in versions("parfum", reference):
+            axis = 0 if version["id"] == "A" else 1
+            assert AXES[slug(version["accent"][0])][axis] >= MARKED, (reference.name, version["id"])
+
+
+def test_a_flavour_formula_has_no_versions():
+    # Les axes fraîcheur et chaleur n'existent que pour les parfums
+    reference = REFERENCES["arome"][0]
+    formula = propose_formula("arome", "", [slug(label) for label in reference.notes])
+    assert formula["versions"] == []

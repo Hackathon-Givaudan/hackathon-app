@@ -56,6 +56,16 @@ export type Formula = {
   notes: { note: Note; share: number }[];
   explanation: string;
   source: string;
+  /* Jusqu'à trois références proches, la proposée en premier */
+  nearby?: {
+    id: string;
+    name: string;
+    family: string;
+    shared: string[];
+    why: string;
+  }[];
+  /* Pour un parfum : la version plus fraîche, la plus chaude, ou une seule des deux. Vide pour un arôme */
+  versions?: { id: string; title: string; accent: string[]; why: string }[];
 };
 
 /* Les quatre gestes du parcours */

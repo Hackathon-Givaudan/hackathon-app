@@ -649,6 +649,52 @@ components:
         source:
           type: string
           description: Origine de la formule, ou « exemple construit »
+        nearby:
+          type: array
+          maxItems: 3
+          description: |
+            Jusqu'à trois références proches de la banque, la proposée en premier.
+            Chacune dit les notes gardées par la marque qu'elle contient.
+          items:
+            type: object
+            required: [id, name, family, shared, why]
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              family:
+                type: string
+              shared:
+                type: array
+                items:
+                  type: string
+              why:
+                type: string
+        versions:
+          type: array
+          maxItems: 2
+          description: |
+            Les versions de la formule, pour un parfum : `A`, plus fraîche, et `B`, plus chaude.
+            Chacune met en avant deux notes de la formule, sans dosage. Une version n'est proposée
+            que si la formule a une note qui la porte : sans note chaude, `B` est absente.
+            Une ou deux versions pour un parfum, vide pour un arôme.
+            La règle est écrite dans `ia/data/deux_versions.md`.
+          items:
+            type: object
+            required: [id, title, accent, why]
+            properties:
+              id:
+                type: string
+                enum: [A, B]
+              title:
+                type: string
+              accent:
+                type: array
+                items:
+                  type: string
+              why:
+                type: string
     Error:
       type: object
       required: [error]
