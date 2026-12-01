@@ -47,6 +47,10 @@ async function describe(page: Page, universe: string, example: string) {
   await page.getByRole('button', { name: 'Voir mon brief' }).click();
 }
 
+/* Le guide reformule chaque avis : la marque confirme */
+const confirm = (page: Page) =>
+  page.getByRole('button', { name: 'Oui, c’est ça' }).click();
+
 /* Le kit : donne le même avis sur chaque fiole, jusqu'à la dernière */
 async function smell(page: Page, opinion: string) {
   const choice = page.getByRole('button', { name: opinion, exact: true });
@@ -54,7 +58,12 @@ async function smell(page: Page, opinion: string) {
   await expect(choice).toBeVisible();
   // À mi-kit, une pause café : on repart et on continue
   while ((await choice.isVisible()) || (await resume.isVisible())) {
-    await ((await resume.isVisible()) ? resume : choice).click();
+    if (await resume.isVisible()) {
+      await resume.click();
+      continue;
+    }
+    await choice.click();
+    await confirm(page);
   }
 }
 
@@ -368,6 +377,7 @@ test('the composition sheet fills as vials are kept', async ({ page }) => {
 
   const first = await page.getByRole('heading', { level: 1 }).innerText();
   await page.getByRole('button', { name: 'Je l’aime', exact: true }).click();
+  await confirm(page);
   await expect(sheet.getByText(first, { exact: false })).toBeVisible();
 });
 
@@ -457,6 +467,16 @@ test('the brand can hesitate on a vial, or say what it reminds her of', async ({
   // « Je ne sais pas » : le guide repose la question autrement
   await page.getByRole('button', { name: 'Je ne sais pas' }).click();
   await page.getByRole('button', { name: 'Elle alourdit' }).click();
+  // Le guide redit ce qu'il a compris : rien n'est enregistré avant « Oui, c'est ça »
+  const heard = page.getByRole('region', { name: 'Reformulation' });
+  await expect(heard).toContainText('vous hésitiez, et cette note alourdit');
+  await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
+  // « Corriger » revient aux choix de la même fiole
+  await heard.getByRole('button', { name: 'Corriger' }).click();
+  await expect(page.getByText(/fiole 1 sur/)).toBeVisible();
+  await page.getByRole('button', { name: 'Pas pour moi', exact: true }).click();
+  await expect(heard).toContainText('cette note n’est pas pour vous');
+  await confirm(page);
   await expect(page.getByText(/fiole 2 sur/)).toBeVisible();
 
   // « Ça me rappelle… » : la marque dit quoi, et la fiole est gardée
@@ -464,6 +484,8 @@ test('the brand can hesitate on a vial, or say what it reminds her of', async ({
   await page.getByRole('button', { name: 'Ça me rappelle…' }).click();
   await page.getByLabel('Ce que cette fiole vous rappelle').fill('Un jardin');
   await page.getByRole('button', { name: 'Je la garde' }).click();
+  await expect(heard).toContainText('cette note vous rappelle « Un jardin »');
+  await confirm(page);
   const sheet = page.getByRole('region', {
     name: 'Votre feuille de composition',
   });
@@ -476,7 +498,10 @@ test('a coffee break rests the nose halfway through the tray', async ({
   await reachTray(page, 'Un parfum', SEASIDE);
   const love = page.getByRole('button', { name: 'Je l’aime', exact: true });
   const pause = page.getByRole('heading', { name: 'Pause café.' });
-  while (!(await pause.isVisible())) await love.click();
+  while (!(await pause.isVisible())) {
+    await love.click();
+    await confirm(page);
+  }
   await page.getByRole('button', { name: 'C’est reparti' }).click();
   await expect(love).toBeVisible();
 });
@@ -758,6 +783,7 @@ async function keepOnly(page: Page, kept: string[]) {
     }
     const vial = await page.getByRole('heading', { level: 1 }).innerText();
     await (kept.includes(vial.toLowerCase()) ? love : no).click();
+    await confirm(page);
   }
 }
 

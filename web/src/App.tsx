@@ -76,6 +76,8 @@ export default function App() {
   /* L'avis de la marque sur chaque fiole de son kit */
   const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
   const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
+  /* Les fioles dont la marque a corrigé la reformulation du guide */
+  const [corrected, setCorrected] = useState<string[]>([]);
   /* La note que la marque lit avant de demander son kit : sa fiole se soulève */
   const [shownNote, setShownNote] = useState<string>();
   const [formula, setFormula] = useState<Formula | null>(null);
@@ -147,6 +149,7 @@ export default function App() {
       );
       if (!same) {
         setOpinions({});
+        setCorrected([]);
         setShownNote(undefined);
       }
       setStep('delivery');
@@ -170,6 +173,7 @@ export default function App() {
     setBrief(null);
     setFormula(null);
     setOpinions({});
+    setCorrected([]);
     setShownNote(undefined);
     setHeardWishes('');
     setCreationName('');
@@ -482,6 +486,10 @@ export default function App() {
                 opinions={opinions}
                 onOpinion={(id, opinion) =>
                   setOpinions((all) => ({ ...all, [id]: opinion }))
+                }
+                corrected={corrected}
+                onCorrect={(id) =>
+                  setCorrected((all) => (all.includes(id) ? all : [...all, id]))
                 }
                 noteHelp={noteHelp}
                 guide={guide}
