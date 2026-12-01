@@ -44,6 +44,13 @@ def test_an_empty_field_is_left_out_rather_than_invented():
         assert all(value not in ("", None, []) for value in sheet.values())
 
 
+def test_a_source_is_listed_once():
+    # L'origine et l'obtention viennent parfois de la même page : la fiche ne la cite qu'une fois
+    for sheet in materials.SHEETS.values():
+        sources = sheet.get("sources", [])
+        assert len(sources) == len(set(sources)), sheet["noteId"]
+
+
 def test_an_unknown_note_has_no_sheet():
     assert materials.find("vanille-imaginaire") is None
 
