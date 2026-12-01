@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "nombre": 78,
+  "nombre": 79,
   "notes": [
     {
       "id": "bergamote",
@@ -4135,6 +4135,59 @@
       "source": "https://experimentalperfumeclub.com/blogs/journal/what-does-fig-smell-like",
       "source_titre": "Experimental Perfume Club, journal, « What Does Fig Smell Like in Perfume? » (Emmanuelle Moeglin, 17/09/2024)",
       "date_source": "2026-11-30"
+    },
+    {
+      "id": "ambre",
+      "nom_fr": "Ambre (accord)",
+      "nom_en": "Amber (accord)",
+      "famille": "ambree",
+      "famille_nom": "Ambrée",
+      "facette": "balsamique",
+      "couleur_token": "note-ambree",
+      "couleur": "#e8b78f",
+      "etage": "fond",
+      "tenue": "",
+      "tenue_statut": "non documentée : aucune source consultée ne donne la tenue de l'accord",
+      "usage": "parfum",
+      "descripteurs": ["chaud", "résineux", "sucré"],
+      "fraicheur": 0,
+      "chaleur": 5,
+      "douceur": 3,
+      "boise": 1,
+      "intensite": 3,
+      "statut_axes": "fraîcheur et chaleur reprises de axes_notes.csv ; intensité 3 d'après la source principale (« Moyenne ») ; douceur et boisé estimés par l'équipe Data, à faire valider",
+      "description_client": "Chaude, résineuse et sucrée : un accord de résines et de vanille, ni ambre fossile ni ambre gris.",
+      "matiere": "accord ambré défini par le Product pour la démonstration : des résines comme le labdanum ou le benjoin, avec de la vanille ; composition exacte inconnue. Matières citées par la source pour un accord ambré : vanille, patchouli, labdanum, styrax, benjoin",
+      "origine": "accord reconstitué",
+      "origine_statut": "accord ou synthèse : pas d'origine géographique",
+      "source_origine": "https://experimentalperfumeclub.com/amber-in-perfume/",
+      "obtention": "accord reconstitué par le parfumeur, à partir de résines naturelles et de molécules de synthèse",
+      "source_obtention": "https://experimentalperfumeclub.com/amber-in-perfume/",
+      "accords": ["vanille", "benjoin", "cardamome"],
+      "statut_accords": "proposition équipe Data, à valider",
+      "naturel": null,
+      "vegan": null,
+      "durable": null,
+      "vigilance": "Composition exacte inconnue : la conformité dépend de la formule. Le labdanum, le benjoin et la vanilline n'apparaissent pas dans l'index des standards IFRA (51e amendement). Le styrax, aussi cité pour un accord ambré, est encadré par l'IFRA (standard 078) : gommes brutes interdites dans tout produit ; au plus 0,64 % dans un parfum ou un parfum solide (catégorie 4) et 4,5 % dans un diffuseur à bâtonnets (catégorie 10A) ; pas de plafond dans une bougie (catégorie 12), ce qui n'est pas une garantie de sécurité. L'accord lui-même n'a pas de standard IFRA.",
+      "source_vigilance": "https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_078.pdf",
+      "allergenes_principaux": [],
+      "image": {
+        "fichier": "Cistus ladaniferus.png",
+        "url_image": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Cistus_ladaniferus.png",
+        "url_vignette": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Cistus_ladaniferus.png",
+        "page_source": "https://commons.wikimedia.org/wiki/File:Cistus_ladaniferus.png",
+        "auteur": "William Curtis (The Botanical Magazine, vol. 4)",
+        "licence": "Public domain",
+        "licence_url": "",
+        "legende": "Planche de Cistus ladaniferus, la plante du labdanum : une des résines possibles de l'accord, pas l'accord lui-même.",
+        "cle_vignette": null,
+        "date_source": "2026-12-01"
+      },
+      "ambiances": ["feu_de_bois"],
+      "famille_v1": null,
+      "source": "https://premierepeau.com/fr/pages/glossary-terms/amber",
+      "source_titre": "Source publique : PREMIERE PEAU, glossaire, « Ambre » (mis à jour le 25/11/2026)",
+      "date_source": "2026-12-01"
     }
   ]
 }
