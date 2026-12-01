@@ -58,6 +58,22 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Le menu de l'en-tête se déplie d'un geste court */
+@keyframes menu-opens {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.menu-opens {
+  animation: menu-opens 0.18s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-opens {
+    animation: none;
+  }
+}
+
 /* L'orgue de l'accueil : les fioles se posent une à une sur leurs étagères, de gauche à droite */
 @keyframes vial-settles {
   from {

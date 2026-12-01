@@ -19,6 +19,15 @@ async function tell(page: Page, start: string) {
   await page.getByRole('button', { name: 'Envoyer' }).click();
 }
 
+/* Le menu de l'en-tête : les deux espaces, l'aide et la page « À propos » */
+async function menu(page: Page, entry: string) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Menu' })
+    .getByRole('button', { name: entry })
+    .click();
+}
+
 /* Attend qu'Aurore ait parlé `count` fois */
 const talk = (page: Page, count: number) =>
   expect(page.locator('[data-who="aurore"]')).toHaveCount(count);
@@ -268,7 +277,7 @@ test('the home shows how the atelier works before entering', async ({
 
 test('aurore only answers with validated answers', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Aide' }).click();
+  await menu(page, 'Aide');
   const help = page.getByRole('dialog', { name: 'Aide' });
 
   await help
@@ -352,9 +361,16 @@ test('the brand is welcomed and chooses its guide', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Bienvenue, Inès.',
   );
+  // Le menu de l'en-tête porte le prénom : il se referme avec Échap et rend le focus à son bouton
+  const toggle = page.getByRole('button', { name: 'Menu', exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(
     page.getByRole('button', { name: 'Inès · Mon espace' }),
   ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
 
   await page.getByRole('button', { name: 'Victor', exact: true }).click();
   await page.getByRole('button', { name: 'Commencer la séance' }).click();
@@ -480,7 +496,7 @@ test('a solid perfume keeps its name from the welcome screen to the kit', async 
   await expect(page.getByText('Votre produit · parfum solide')).toBeVisible();
 
   // Le brief enregistré le dit aussi : le conseiller lit « parfum solide », pas « parfum »
-  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await menu(page, 'Espace conseiller');
   const briefs = page.getByRole('list', { name: 'Briefs reçus' });
   await expect(
     briefs.getByText(/Produit : parfum solide\./).first(),
@@ -591,7 +607,7 @@ test('the brand finds its briefs and formulas in its space', async ({
   page,
 }) => {
   await orderSample(page);
-  await page.getByRole('button', { name: 'Léa · Mon espace' }).click();
+  await menu(page, 'Léa · Mon espace');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Bonjour Léa.',
@@ -608,7 +624,7 @@ test('the advisor reads the brief and its potential in seven criteria', async ({
   page,
 }) => {
   await orderSample(page);
-  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await menu(page, 'Espace conseiller');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Tableau de bord',
   );
@@ -727,11 +743,11 @@ test('nothing overflows on a phone, from the home to the recall', async ({
     .click();
   await page.getByRole('button', { name: 'Plus de fraîcheur' }).click();
   await expectNothingOverflows(page, 'rappel');
-  await page.getByRole('button', { name: 'Léa · Mon espace' }).click();
+  await menu(page, 'Léa · Mon espace');
   await expect(page.getByText('Bonjour Léa.')).toBeVisible();
   await expectNothingOverflows(page, 'espace client');
   await page.getByRole('button', { name: 'Revenir à l’atelier' }).click();
-  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await menu(page, 'Espace conseiller');
   await page
     .getByRole('button', { name: /^Ouvrir le brief/ })
     .first()
@@ -745,7 +761,7 @@ test('the guide the brand chose is the one it reads everywhere', async ({
 }) => {
   await enter(page, 'Un parfum', 'Victor');
   await expect(page.getByText('La séance · avec Victor')).toBeVisible();
-  await page.getByRole('button', { name: 'Aide' }).click();
+  await menu(page, 'Aide');
   const help = page.getByRole('dialog', { name: 'Aide' });
   await expect(help.getByText(/Posez votre question à Victor/)).toBeVisible();
   // Aucun écran ne parle d'Aurore quand la marque a choisi Victor
@@ -782,7 +798,7 @@ test('the brand space does not promise a privacy the prototype lacks', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Léa · Mon espace' }).click();
+  await menu(page, 'Léa · Mon espace');
   await expect(page.getByText(/pas de comptes/)).toBeVisible();
   await expect(page.getByText(/restent privées/)).toHaveCount(0);
 });
@@ -1017,17 +1033,17 @@ test('every page says it is a demonstration version', async ({ page }) => {
   await expect(banner).toHaveText(DEMO);
 
   // L'espace de la marque, celui du conseiller, et la page « À propos »
-  await page.getByRole('button', { name: 'Léa · Mon espace' }).click();
+  await menu(page, 'Léa · Mon espace');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Bonjour Léa.',
   );
   await expect(banner).toHaveText(DEMO);
-  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await menu(page, 'Espace conseiller');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Tableau de bord',
   );
   await expect(banner).toHaveText(DEMO);
-  await page.getByRole('button', { name: 'À propos' }).click();
+  await menu(page, 'À propos');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('À propos');
   await expect(banner).toHaveText(DEMO);
 });
@@ -1036,7 +1052,7 @@ test('the about page says what is real, what is simulated and why', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'À propos' }).click();
+  await menu(page, 'À propos');
 
   for (const title of ['Ce qui est réel', 'Ce qui est simulé', 'Pourquoi']) {
     await expect(
@@ -1084,7 +1100,7 @@ test('the brand space says it is loading, then lets the brand retry', async ({
     'Service indisponible, réessayez',
   );
   await page.goto('/');
-  await page.getByRole('button', { name: 'Léa · Mon espace' }).click();
+  await menu(page, 'Léa · Mon espace');
 
   // Pendant l'attente, la page le dit : pas de blanc sous le titre
   await expect(page.getByText('Chargement de vos projets…')).toBeVisible();
@@ -1113,7 +1129,7 @@ test('the advisor space says it is loading, then lets the advisor retry', async 
     'Service indisponible, réessayez',
   );
   await page.goto('/');
-  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await menu(page, 'Espace conseiller');
 
   await expect(page.getByText('Chargement des briefs…')).toBeVisible();
   const failure = page.getByText('Les briefs n’ont pas pu être chargés.');
@@ -1162,7 +1178,7 @@ test('the advisor can retry when the potential of a brief fails', async ({
     '**/api/briefs/*/potential',
     'Service IA indisponible, réessayez',
   );
-  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  await menu(page, 'Espace conseiller');
   await page
     .getByRole('button', { name: /^Ouvrir le brief/ })
     .first()

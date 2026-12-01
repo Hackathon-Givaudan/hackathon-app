@@ -41,6 +41,7 @@ import type { Layer } from './bottle/Bottle3D';
 import type { Vial } from './bottle/Tray3D';
 import { VOCABULARY } from './shared/vocabulary';
 import { DemoBanner } from './shared/DemoBanner';
+import { HeaderMenu } from './shared/HeaderMenu';
 import { SOLID } from './shared/product';
 import { cn } from './shared/ui';
 
@@ -302,8 +303,9 @@ export default function App() {
   return (
     <div className="f-root ink relative isolate flex min-h-svh flex-col overflow-x-clip">
       <DemoBanner />
-      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 border-b border-line bg-card px-5 pt-5 md:px-10">
-        <div className="pb-4">
+      {/* Une ligne sur un grand écran : la marque, le carnet d'atelier, le menu. Plus étroit, le carnet passe dessous */}
+      <header className="flex flex-wrap items-center justify-between gap-x-8 border-b border-line bg-card px-5 pt-4 md:px-10 xl:items-end xl:pt-0">
+        <div className="min-w-0 flex-1 pb-4 xl:flex-none xl:pt-5">
           <p className="text-[22px] font-semibold leading-none tracking-tight">
             Givaudan{' '}
             <span className="font-normal text-accent-text">L’atelier</span>
@@ -312,38 +314,38 @@ export default function App() {
             Concept étudiant, sans lien officiel avec Givaudan
           </p>
         </div>
-        <div className="order-last flex min-h-14 flex-wrap items-center gap-x-4">
-          <button
-            onClick={() => setView('space')}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            {firstName(visitor) || 'Vous'} · Mon espace
-          </button>
-          <button
-            onClick={() => setView('advisor')}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            Espace conseiller
-          </button>
-          <button
-            onClick={() => setHelp(true)}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            Aide
-          </button>
-          <button
-            onClick={() => setView('about')}
-            className="h-11 px-1 text-sm underline underline-offset-4"
-          >
-            À propos
-          </button>
+        <div className="shrink-0 pb-4 xl:order-last xl:pb-1.5">
+          <HeaderMenu
+            entries={[
+              {
+                label: `${firstName(visitor) || 'Vous'} · Mon espace`,
+                hint: 'Votre projet en cours et vos briefs',
+                onChoose: () => setView('space'),
+              },
+              {
+                label: 'Espace conseiller',
+                hint: 'Ce que Karim reçoit de chaque brief',
+                onChoose: () => setView('advisor'),
+              },
+              {
+                label: 'Aide',
+                hint: 'Les questions fréquentes',
+                onChoose: () => setHelp(true),
+              },
+              {
+                label: 'À propos',
+                hint: 'Ce qui est réel, ce qui est simulé',
+                onChoose: () => setView('about'),
+              },
+            ]}
+          />
         </div>
         {help && <HelpDialog guide={guide} onClose={() => setHelp(false)} />}
         {/* Sur un petit écran, les huit étapes ne tiennent pas en ligne : le carnet dit seulement où l'on est */}
         <p
           role="status"
           aria-label="Carnet d’atelier"
-          className="order-last w-full pb-3 text-sm text-secondary lg:sr-only"
+          className="w-full pb-3 text-sm text-secondary lg:sr-only"
         >
           Carnet d’atelier · étape {stepIndex + 1} sur {STEPS.length} ·{' '}
           <span className="font-medium text-ink">{STEPS[stepIndex][1]}</span>
@@ -351,14 +353,14 @@ export default function App() {
         <ol
           aria-label="Carnet d’atelier"
           title={`Carnet d’atelier · étape ${stepIndex + 1} sur ${STEPS.length}`}
-          className="hidden lg:flex"
+          className="hidden w-full lg:flex xl:w-auto"
         >
           {STEPS.map(([id, label], index) => (
             <li
               key={id}
               aria-current={index === stepIndex ? 'step' : undefined}
               className={cn(
-                'flex h-14 items-center border-b-2 px-3 text-sm md:px-5',
+                'flex h-14 items-center border-b-2 px-3 text-sm min-[1400px]:px-5',
                 index === stepIndex ? 'border-accent' : 'border-transparent',
                 index > stepIndex && 'text-muted',
               )}
