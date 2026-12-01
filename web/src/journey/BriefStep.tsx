@@ -284,7 +284,7 @@ export function BriefStep({
       </div>
       <p className="mt-3 text-sm text-secondary">
         Votre conseiller recevra ce brief, avec vos précisions, quand vous
-        demanderez votre plateau.
+        demanderez votre kit.
       </p>
     </div>
   );

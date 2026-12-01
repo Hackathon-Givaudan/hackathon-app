@@ -40,11 +40,12 @@ const SENT: Record<string, string> = {
   'Plus doux': 'plus_doux',
   [PERFECT]: 'parfait',
 };
-/* Givaudan n'a donné ni prix ni délai : ils restent [X], comme dans la maquette */
+/* Givaudan n'a donné ni prix ni délai : on n'en invente pas, l'écran dit qui les confirmera */
+const TO_CONFIRM = 'À confirmer par Karim';
 const QUOTE = [
-  ['Prix au kilo', '[X] €'],
-  ['Total estimé', '[X] €'],
-  ['Livraison', '[X] semaines après accord'],
+  ['Prix au kilo', TO_CONFIRM],
+  ['Total estimé', TO_CONFIRM],
+  ['Livraison', TO_CONFIRM],
 ];
 const pill =
   'min-h-12 rounded-full border border-line-strong px-4 text-[16px] hover:bg-soft';
@@ -148,7 +149,8 @@ export function AcceptedStep({
               répéter.
             </li>
             <li className="border-b border-line py-3">
-              Un échantillon {of(name)} vous est préparé. Délai : [X].
+              Un échantillon {of(name)} vous est préparé. Karim vous confirme le
+              délai.
             </li>
             <li className="border-b border-line py-3">
               Votre {expert} ajuste la formule avec vous après l’essai.
@@ -168,7 +170,7 @@ export function AcceptedStep({
                   {note.label}
                 </span>
                 <span className="text-secondary">
-                  {origins[note.id] || 'Origine : [X]'}
+                  {origins[note.id] || 'Origine non documentée'}
                 </span>
               </li>
             ))}
@@ -176,7 +178,7 @@ export function AcceptedStep({
 
           <h2 className="mt-8 text-[20px] font-semibold">Votre devis</h2>
           <p className="text-sm text-secondary">
-            Envoyé par Karim · valable [X] jours
+            Préparé par Karim · montants à confirmer
           </p>
           <dl className="mt-2 grid max-w-md grid-cols-[150px_1fr] gap-y-2 border-t border-line-strong pt-3 text-[16px]">
             {QUOTE.map(([label, value]) => (
@@ -192,14 +194,16 @@ export function AcceptedStep({
               aria-pressed={accepted}
               className={cn(pill, accepted && 'bg-selected')}
             >
-              {accepted ? 'Devis accepté' : 'Accepter le devis'}
+              {accepted ? 'Démo : devis accepté' : 'Démo : accepter le devis'}
             </button>
             <button
               onClick={() => setAsked(!asked)}
               aria-pressed={asked}
               className={cn(pill, asked && 'bg-selected')}
             >
-              {asked ? 'Question notée' : 'Poser une question à Karim'}
+              {asked
+                ? 'Démo : question notée'
+                : 'Démo : poser une question à Karim'}
             </button>
           </div>
           <p className="mt-3 max-w-[56ch] text-sm text-secondary">

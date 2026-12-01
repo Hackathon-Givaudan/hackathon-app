@@ -31,8 +31,6 @@ export const VOCABULARY: Record<
     /* Les mots du métier, expliqués là où ils apparaissent */
     noteHelp: string;
     tiers: Record<string, string>;
-    /* Des projets types, pour qui ne sait pas par où commencer */
-    examples: string[];
     /* Le profil : cinq questions à deux choix. Chaque réponse ajoute un mot du référentiel au brief */
     duels: Duel[];
     questions: Question[];
@@ -53,11 +51,6 @@ export const VOCABULARY: Record<
       Cœur: 'le caractère, qui s’installe',
       Fond: 'ce qui reste sur la durée',
     },
-    examples: [
-      'Une bougie pour un restaurant en bord de mer, fraîche et lumineuse',
-      'Un savon premium pour un hôtel, élégant et apaisant',
-      'Un diffuseur pour les soirées d’hiver, réconfortant',
-    ],
     duels: [
       {
         question: 'Plutôt le matin ou le soir ?',
@@ -145,11 +138,6 @@ export const VOCABULARY: Record<
       Secondaires: 'ce qui l’accompagne',
       Finale: 'ce qui reste en bouche',
     },
-    examples: [
-      'Une boisson protéinée pour sportifs, gourmande et énergisante',
-      'Un yaourt à la fraise pour le goûter, doux et gourmand',
-      'Une glace pour l’été, très fraîche',
-    ],
     duels: [
       {
         question: 'Plutôt au goûter ou au dessert ?',

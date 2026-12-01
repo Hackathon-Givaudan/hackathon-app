@@ -4,6 +4,21 @@ import { expect, test, type Page } from '@playwright/test';
 const SEASIDE = 'Une bougie pour un restaurant en bord de mer';
 const CLOSING = "J'ai ce qu'il me faut";
 
+/* Trois projets types, tapés en entier : chacun donne au guide un produit, une ambiance et une émotion */
+const PROJECTS = [
+  `${SEASIDE}, fraîche et lumineuse`,
+  'Un diffuseur pour les soirées d’hiver, réconfortant',
+  'Un yaourt à la fraise pour le goûter, doux et gourmand',
+];
+
+/* La marque tape le projet qui commence par ces mots, et l'envoie */
+async function tell(page: Page, start: string) {
+  await page
+    .getByLabel('Votre réponse')
+    .fill(PROJECTS.find((project) => project.startsWith(start)) ?? start);
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+}
+
 /* Attend qu'Aurore ait parlé `count` fois */
 const talk = (page: Page, count: number) =>
   expect(page.locator('[data-who="aurore"]')).toHaveCount(count);
@@ -16,10 +31,10 @@ async function enter(page: Page, universe: string, guide = 'Aurore') {
   await page.getByRole('button', { name: 'Commencer la séance' }).click();
 }
 
-/* La séance : part d'un exemple de projet et répond à Aurore jusqu'au bout */
+/* La séance : part d'un projet type et répond à Aurore jusqu'au bout */
 async function describe(page: Page, universe: string, example: string) {
   await enter(page, universe);
-  await page.getByRole('button', { name: new RegExp(example) }).click();
+  await tell(page, example);
   await talk(page, 2);
   // S'il manque encore une émotion, la marque la donne
   if (!(await page.getByText(CLOSING).isVisible())) {
@@ -32,12 +47,12 @@ async function describe(page: Page, universe: string, example: string) {
   await page.getByRole('button', { name: 'Voir mon brief' }).click();
 }
 
-/* Le plateau : donne le même avis sur chaque fiole, jusqu'à la dernière */
+/* Le kit : donne le même avis sur chaque fiole, jusqu'à la dernière */
 async function smell(page: Page, opinion: string) {
   const choice = page.getByRole('button', { name: opinion, exact: true });
   const resume = page.getByRole('button', { name: 'C’est reparti' });
   await expect(choice).toBeVisible();
-  // À mi-plateau, une pause café : on repart et on continue
+  // À mi-kit, une pause café : on repart et on continue
   while ((await choice.isVisible()) || (await resume.isVisible())) {
     await ((await resume.isVisible()) ? resume : choice).click();
   }
@@ -48,13 +63,15 @@ const compose = (page: Page) =>
 
 /* Le chemin court vers les fioles : la marque a déjà son kit atelier, rien à attendre */
 async function openKit(page: Page) {
-  await page.getByRole('button', { name: /Utiliser mon kit atelier/ }).click();
   await page
-    .getByRole('button', { name: 'J’ouvre mon kit, on commence' })
+    .getByRole('button', { name: /Utiliser mon coffret atelier/ })
+    .click();
+  await page
+    .getByRole('button', { name: 'J’ouvre mon coffret, on commence' })
     .click();
 }
 
-/* De l'accueil au plateau, sans répondre aux questions du profil */
+/* De l'accueil au kit, sans répondre aux questions du profil */
 async function reachTray(page: Page, universe: string, example: string) {
   await describe(page, universe, example);
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
@@ -88,10 +105,10 @@ test('a perfume brand goes from its project to a sample request', async ({
     const choice = page.getByRole('button', { name: answer, exact: true });
     if (await choice.isVisible()) await choice.click();
   }
-  await page.getByRole('button', { name: 'Voir mon plateau' }).click();
+  await page.getByRole('button', { name: 'Voir mon kit' }).click();
   await openKit(page);
 
-  // Le plateau : un avis par fiole
+  // Le kit : un avis par fiole
   await smell(page, 'Je l’aime');
   await compose(page).click();
   await expect(page.getByText('Pourquoi cette proposition')).toBeVisible();
@@ -203,7 +220,7 @@ test('the home shows how the atelier works before entering', async ({
   for (const stage of [
     'La séance',
     'Le brief',
-    'Le plateau',
+    'Le kit',
     'La formule',
     'L’échantillon',
   ]) {
@@ -245,10 +262,11 @@ test('the brand names its creation and follows its sample', async ({
   await page.getByRole('button', { name: /^Recevoir l’échantillon/ }).click();
   await expect(page.getByText('Marée du soir', { exact: true })).toBeVisible();
 
-  // Le devis de Karim : les montants inconnus restent [X]
+  // Le devis de Karim : aucun montant inventé, et un bouton qui dit qu'il ne transmet rien
   await expect(page.getByText('Prix au kilo')).toBeVisible();
-  await page.getByRole('button', { name: 'Accepter le devis' }).click();
-  await expect(page.getByText(/Devis accepté/)).toBeVisible();
+  await expect(page.getByText('À confirmer par Karim')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Démo : accepter le devis' }).click();
+  await expect(page.getByText('Démo : devis accepté')).toBeVisible();
 
   // Le suivi, puis le retour après essai
   await page
@@ -302,26 +320,26 @@ test('the brand waits for its tray, then smells it', async ({ page }) => {
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('Votre parcours se fait en deux temps.');
   await expect(page.getByText('Recommandé par votre conseiller')).toBeVisible();
-  await page.getByRole('button', { name: /^Recevoir mon plateau/ }).click();
+  await page.getByRole('button', { name: /^Recevoir mon kit/ }).click();
 
-  // Écran 07b : Karim vérifie, le délai inconnu reste [X]
+  // Écran 07b : Karim vérifie, et l'écran dit comment sa réponse arrive
   await expect(title).toHaveText('Karim vérifie votre demande.');
-  await expect(page.getByText('Sous [X] jours ouvrés')).toBeVisible();
+  await expect(page.getByText('Par e-mail, dès qu’il a validé')).toBeVisible();
   await page
-    .getByRole('button', { name: 'Démo : Karim a validé le plateau' })
+    .getByRole('button', { name: 'Démo : Karim a validé le kit' })
     .click();
 
   // Écran 08 : le suivi de la livraison
-  await expect(title).toHaveText('Votre plateau arrive.');
+  await expect(title).toHaveText('Votre kit arrive.');
   await expect(page.getByText('En route')).toBeVisible();
   await page
     .getByRole('button', {
-      name: 'Démo : le plateau est arrivé, je me reconnecte',
+      name: 'Démo : le kit est arrivé, je me reconnecte',
     })
     .click();
 
   // Écran 08b : la marque se prépare, puis commence
-  await expect(title).toHaveText('Votre plateau est arrivé.');
+  await expect(title).toHaveText('Votre kit est arrivé.');
   const ready = page.getByRole('status', { name: 'Préparation' });
   await expect(ready).toHaveText('1 sur 4 prêts');
   await page.getByRole('checkbox', { name: /Un café/ }).check();
@@ -487,8 +505,10 @@ test('the advisor reads the brief and its potential in seven criteria', async ({
   const criteria = page.getByRole('region', { name: 'Critères' });
   await expect(criteria.getByRole('listitem')).toHaveCount(7);
   await expect(criteria.getByText(/^Suggestion :/)).toBeVisible();
-  // Givaudan n'a pas donné de seuil de volume : il reste [X]
-  await expect(criteria.getByText(/seuil Givaudan \[X\]/)).toBeVisible();
+  // Givaudan n'a pas donné de seuil de volume : la raison le dit
+  await expect(
+    criteria.getByText(/Givaudan ne nous a pas donné son seuil/),
+  ).toBeVisible();
 });
 
 test('the profile wheel follows the brief and each answer', async ({
@@ -545,7 +565,7 @@ test('nothing overflows on a phone, from the home to the recall', async ({
   await page.getByRole('button', { name: 'Un parfum' }).click();
   await expectNothingOverflows(page, 'bienvenue');
   await page.getByRole('button', { name: 'Commencer la séance' }).click();
-  await page.getByRole('button', { name: new RegExp(SEASIDE) }).click();
+  await tell(page, SEASIDE);
   await talk(page, 2);
   await expectNothingOverflows(page, 'séance');
   if (!(await page.getByText(CLOSING).isVisible())) {
@@ -561,16 +581,16 @@ test('nothing overflows on a phone, from the home to the recall', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Votre parcours se fait en deux temps.',
   );
-  await expectNothingOverflows(page, 'offres du plateau');
-  await page.getByRole('button', { name: /^Recevoir mon plateau/ }).click();
+  await expectNothingOverflows(page, 'offres du kit');
+  await page.getByRole('button', { name: /^Recevoir mon kit/ }).click();
   await expectNothingOverflows(page, 'validation par Karim');
   await page
-    .getByRole('button', { name: 'Démo : Karim a validé le plateau' })
+    .getByRole('button', { name: 'Démo : Karim a validé le kit' })
     .click();
   await expectNothingOverflows(page, 'livraison');
   await page
     .getByRole('button', {
-      name: 'Démo : le plateau est arrivé, je me reconnecte',
+      name: 'Démo : le kit est arrivé, je me reconnecte',
     })
     .click();
   await expectNothingOverflows(page, 'reprise');
@@ -632,7 +652,7 @@ test('a flavour brand reads flavour words, not perfume words', async ({
   ).toBeVisible();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   await expect(
-    page.getByRole('button', { name: /^Recevoir mon plateau/ }),
+    page.getByRole('button', { name: /^Recevoir mon kit/ }),
   ).toBeVisible();
   await expect(page.getByText(/parfum|olfacti/i)).toHaveCount(0);
 });
@@ -658,19 +678,19 @@ test('going back from the tray keeps the profile and the same brief', async ({
   const offers = page.getByRole('heading', {
     name: 'Votre parcours se fait en deux temps.',
   });
-  await page.getByRole('button', { name: 'Voir mon plateau' }).click();
+  await page.getByRole('button', { name: 'Voir mon kit' }).click();
   await expect(offers).toBeVisible();
   const before = await count();
   await page.getByRole('button', { name: 'Revenir au profil' }).click();
 
   // La réponse est restée, et repartir ne crée pas un deuxième brief
   await expect(answer).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Voir mon plateau' }).click();
+  await page.getByRole('button', { name: 'Voir mon kit' }).click();
   await expect(offers).toBeVisible();
   expect(await count()).toBe(before);
 });
 
-/* Le parcours de démo du Product (#120), cliqué phrase par phrase, jusqu'au plateau */
+/* Le parcours de démo du Product (#120), cliqué phrase par phrase, jusqu'au kit */
 async function reachDemoTray(page: Page) {
   await enter(page, 'Un parfum');
   const demo = page.getByRole('group', { name: 'Phrases de la démo' });
@@ -689,7 +709,7 @@ async function reachDemoTray(page: Page) {
   await openKit(page);
 }
 
-/* Le plateau, fiole par fiole : la marque garde les notes données et écarte les autres */
+/* Le kit, fiole par fiole : la marque garde les notes données et écarte les autres */
 async function keepOnly(page: Page, kept: string[]) {
   const love = page.getByRole('button', { name: 'Je l’aime', exact: true });
   const no = page.getByRole('button', { name: 'Pas pour moi', exact: true });
@@ -763,7 +783,7 @@ test('the 3D stage appears only when there is something to show', async ({
   await enter(page, 'Un parfum');
   await expect(page.locator('aside.stage')).toHaveCount(0);
 
-  // Au plateau, les fioles sont là
+  // Au kit, les fioles sont là
   await reachTray(page, 'Un parfum', SEASIDE);
   await expect(page.locator('aside.stage')).toHaveCount(1);
 });
@@ -775,10 +795,10 @@ test('the tray offers only what the journey then delivers', async ({
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   await expect(
-    page.getByRole('button', { name: /Recevoir un plateau sur mesure/ }),
+    page.getByRole('button', { name: /Recevoir un kit sur mesure/ }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: /Utiliser mon kit atelier/ }),
+    page.getByRole('button', { name: /Utiliser mon coffret atelier/ }),
   ).toBeVisible();
   // Pas d'offre « parfums existants » : la suite fait sentir des notes, pas des parfums finis
   await expect(page.getByText(/existants/)).toHaveCount(0);
@@ -799,7 +819,7 @@ test('going back to the session finds the conversation as it was', async ({
 
 test('removing an idea reopens the conversation', async ({ page }) => {
   await enter(page, 'Un parfum');
-  await page.getByRole('button', { name: new RegExp(SEASIDE) }).click();
+  await tell(page, SEASIDE);
   await expect(page.getByText(CLOSING)).toBeVisible();
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
   await heard.getByRole('button', { name: 'Retirer bougie' }).click();
@@ -987,7 +1007,7 @@ test('a material sheet says it is loading, and says so when it fails', async ({
 test('the advisor can retry when the potential of a brief fails', async ({
   page,
 }) => {
-  // Un brief existe : la marque est allée jusqu'à son plateau
+  // Un brief existe : la marque est allée jusqu'à son kit
   await reachTray(page, 'Un parfum', SEASIDE);
   const repair = await breakRoute(
     page,
@@ -1045,7 +1065,7 @@ for (const [source, label] of SOURCES) {
     await talk(page, 1);
     await expect(page.getByText(/^Lecture /)).toHaveCount(0);
 
-    await page.getByRole('button', { name: new RegExp(SEASIDE) }).click();
+    await tell(page, SEASIDE);
     await talk(page, 2);
     await expect(page.locator('[data-who="aurore"]').last()).toContainText(
       label,
@@ -1069,7 +1089,7 @@ test('without any patch, the real source is shown on the guide and the tray', as
   // Modèle allumé : « en direct ». Modèle éteint : « sans modèle ». Jamais rien d'autre, jamais rien du tout
   const real = /Lecture (par le modèle, en direct|sans modèle)/;
   await enter(page, 'Un parfum');
-  await page.getByRole('button', { name: new RegExp(SEASIDE) }).click();
+  await tell(page, SEASIDE);
   await talk(page, 2);
   await expect(page.locator('[data-who="aurore"]').last()).toContainText(real);
   if (!(await page.getByText(CLOSING).isVisible())) {

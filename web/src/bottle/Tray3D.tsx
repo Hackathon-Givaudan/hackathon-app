@@ -1,4 +1,4 @@
-/* Le plateau de fioles en 3D : une fiole par note proposée.
+/* Le kit de fioles en 3D : une fiole par note proposée.
    Celle qu'on est en train de sentir se soulève ; celles qu'on écarte s'estompent. */
 import { Canvas } from '@react-three/fiber';
 
@@ -9,7 +9,7 @@ export type Vial = {
 };
 
 const GAP = 0.82;
-/* Largeur visible du plateau, dans les unités de la scène */
+/* Largeur visible du kit, dans les unités de la scène */
 const FIT = 3.1;
 
 function VialMesh({ vial, x }: { vial: Vial; x: number }) {
@@ -55,12 +55,12 @@ export default function Tray3D({ vials }: { vials: Vial[] }) {
     <Canvas
       camera={{ position: [0, 1.5, 6.4], fov: 34 }}
       dpr={[1, 2]}
-      aria-label="Votre plateau de fioles"
+      aria-label="Votre kit de fioles"
     >
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 5, 4]} intensity={2.2} />
       <directionalLight position={[-4, 2, 2]} intensity={0.7} />
-      {/* Le plateau entier tient dans le cadre, quel que soit le nombre de fioles */}
+      {/* Le kit entier tient dans le cadre, quel que soit le nombre de fioles */}
       <group scale={Math.min(1, FIT / (width + 1.2))}>
         {vials.map((vial, index) => (
           <VialMesh key={vial.label} vial={vial} x={index * GAP - width / 2} />

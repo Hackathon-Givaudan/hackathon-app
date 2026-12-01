@@ -1,4 +1,4 @@
-/* Geste 2 : le plateau. La marque donne son avis sur chaque fiole, une par une,
+/* Geste 2 : le kit. La marque donne son avis sur chaque fiole, une par une,
    puis relit sa feuille de composition. Les fioles gardées deviennent ses notes validées. */
 import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -76,7 +76,7 @@ export function TrayStep({
   const [memo, setMemo] = useState('');
   const [rested, setRested] = useState(false);
   const ask = asking?.id === current?.id ? asking?.what : undefined;
-  /* À mi-plateau, une pause café pour reposer le nez, comme en atelier */
+  /* À mi-kit, une pause café pour reposer le nez, comme en atelier */
   const smelled = notes.filter((note) => opinions[note.id]).length;
   const pause =
     !rested && notes.length >= 4 && smelled === Math.ceil(notes.length / 2);
@@ -88,7 +88,7 @@ export function TrayStep({
       <div className="mt-auto pb-6 pt-10">
         {pause ? (
           <>
-            <p className={smallLabel}>On sent ensemble, le plateau en main</p>
+            <p className={smallLabel}>On sent ensemble, le kit en main</p>
             <h1 className="f-display mt-1 text-[48px] leading-[1.05] md:text-[60px]">
               Pause café.
             </h1>
@@ -219,7 +219,7 @@ export function TrayStep({
 
   return (
     <div className="mt-auto pb-6 pt-10">
-      <p className={smallLabel}>Votre plateau est senti</p>
+      <p className={smallLabel}>Votre kit est senti</p>
       <h1 className="f-display mt-1 text-[44px] leading-[1.08] md:text-[52px]">
         Votre feuille de composition.
       </h1>

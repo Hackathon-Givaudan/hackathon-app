@@ -1,6 +1,6 @@
 /* La roue du profil (écran 06 de la V3) : six axes, qui penchent selon les mots de la marque.
-   Elle montre où penchent le brief et les réponses du profil : ce sont ces mots qui orientent le plateau.
-   Pas de réglage à la main : un bouton qui ne changerait rien au plateau n'a pas sa place. */
+   Elle montre où penchent le brief et les réponses du profil : ce sont ces mots qui orientent le kit.
+   Pas de réglage à la main : un bouton qui ne changerait rien au kit n'a pas sa place. */
 import type { Universe } from '../api';
 import { VOCABULARY } from '../shared/vocabulary';
 
@@ -134,7 +134,7 @@ export function ProfileWheel({ universe, words }: Props) {
       </div>
       <p className="mt-3 max-w-[60ch] text-sm text-secondary">
         La roue montre où penchent les mots de votre brief et vos réponses. Ce
-        sont eux qui orientent votre plateau.
+        sont eux qui orientent votre kit.
       </p>
     </section>
   );

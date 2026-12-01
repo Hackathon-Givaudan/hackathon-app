@@ -73,7 +73,7 @@ export function SessionStep({
   onSubmit,
   onBack,
 }: Props) {
-  const { examples, questions } = VOCABULARY[universe];
+  const { questions } = VOCABULARY[universe];
   const [lines, setLines] = useState<Line[]>(saved?.lines ?? []);
   const [heard, setHeard] = useState<Idea[]>(saved?.heard ?? []);
   const [text, setText] = useState('');
@@ -262,24 +262,6 @@ export function SessionStep({
             ))}
           </div>
         </div>
-      )}
-
-      {!started && (
-        <>
-          <p className={cn(smallLabel, 'mt-4')}>Besoin d’inspiration ?</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {examples.map((example) => (
-              <button
-                key={example}
-                onClick={() => void say(example)}
-                disabled={waiting}
-                className="min-h-11 border border-line-strong rounded-full px-3 text-left text-[15px] hover:bg-soft"
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-        </>
       )}
 
       <section aria-label="Ce que je retiens" className="mt-6">

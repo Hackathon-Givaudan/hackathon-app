@@ -39,6 +39,25 @@ def test_a_deduced_fact_is_not_shown_as_a_sourced_one():
     assert "hold" not in materials.find("fleur-d-oranger")
 
 
+def test_an_accord_says_what_it_is_instead_of_a_place():
+    # Un accord n'a pas d'origine géographique : la fiche reprend ce que la Data en a écrit
+    assert materials.find("lait-de-figue")["origin"] == "Accord de synthèse"
+    assert materials.find("feuille-de-figuier")["origin"] == "accord reconstitué"
+
+
+def test_an_origin_the_source_does_not_confirm_is_not_shown():
+    notes = json.loads((DATA_DIR / "notes_atelier.json").read_text(encoding="utf-8"))["notes"]
+    unsure = [note for note in notes if note["origine_statut"].startswith("provisoire")]
+    assert unsure
+    for note in unsure:
+        assert "origin" not in materials.find(materials.note_id(note["nom_fr"])), note["id"]
+
+
+def test_a_reference_note_finds_its_sheet_under_another_name():
+    # Nos références disent « coco », la fiche de la Data « Noix de coco » : c'est la même matière
+    assert materials.find("coco")["name"] == "Noix de coco"
+
+
 def test_an_empty_field_is_left_out_rather_than_invented():
     for sheet in materials.SHEETS.values():
         assert all(value not in ("", None, []) for value in sheet.values())

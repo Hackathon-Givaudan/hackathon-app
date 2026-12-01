@@ -17,19 +17,19 @@ export const FAQ: Entry[] = [
     question: 'Quand vais-je recevoir mon échantillon ?',
     words: ['echantillon', 'recevoir', 'delai', 'livraison', 'quand', 'temps'],
     answer:
-      'Le délai n’est pas encore fixé : [X]. Votre conseiller Givaudan vous le confirme après votre demande.',
+      'Le délai n’est pas encore fixé. Votre conseiller Givaudan vous le confirme après votre demande.',
   },
   {
     question: 'Combien cela coûte-t-il ?',
     words: ['prix', 'cout', 'coute', 'tarif', 'payer'],
     answer:
-      'Le prix dépend de votre projet : [X]. Votre conseiller Givaudan vous l’indique.',
+      'Le prix dépend de votre projet. Votre conseiller Givaudan vous l’indique.',
   },
   {
     question: 'Puis-je changer d’avis sur ma formule ?',
     words: ['modifier', 'changer', 'ajuster', 'avis', 'formule'],
     answer:
-      'Oui. Revenez à votre plateau, changez d’avis sur une fiole, puis demandez une nouvelle proposition.',
+      'Oui. Revenez à votre kit, changez d’avis sur une fiole, puis demandez une nouvelle proposition.',
   },
   {
     question: 'Qu’est-ce qu’une note ?',

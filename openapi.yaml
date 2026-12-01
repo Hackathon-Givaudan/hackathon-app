@@ -346,7 +346,7 @@ paths:
       operationId: getMaterial
       summary: Lire la fiche d'une matière
       description: |
-        La fiche d'une note du plateau. Elle ne montre que ce qu'une source
+        La fiche d'une note du kit. Elle ne montre que ce qu'une source
         confirme : un champ absent n'est pas documenté.
       parameters:
         - name: noteId
@@ -571,6 +571,10 @@ components:
           description: La matière première, par exemple « zeste de Citrus bergamia »
         origin:
           type: string
+          description: |
+            Le lieu d'origine confirmé par la source. Pour un accord ou une molécule
+            de synthèse, qui n'a pas d'origine géographique, ce que la fiche en dit :
+            « accord reconstitué », « Accord de synthèse »
         obtained:
           type: string
           description: Le mode d'obtention

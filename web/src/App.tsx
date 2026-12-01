@@ -56,7 +56,7 @@ const STEPS: [Step, string][] = [
   ['describe', 'Séance'],
   ['brief', 'Brief'],
   ['profile', 'Profil'],
-  ['notes', 'Plateau'],
+  ['notes', 'Kit'],
   ['formula', 'Formule'],
   ['accepted', 'Suivi'],
 ];
@@ -71,7 +71,7 @@ export default function App() {
   const [brief, setBrief] = useState<Brief | null>(null);
   /* Ce qu'Aurore a entendu pendant la séance, avant le profil */
   const [heardWishes, setHeardWishes] = useState('');
-  /* L'avis de la marque sur chaque fiole de son plateau */
+  /* L'avis de la marque sur chaque fiole de son kit */
   const [opinions, setOpinions] = useState<Record<string, Opinion>>({});
   const keptIds = Object.keys(opinions).filter((id) => opinions[id] !== 'no');
   const [formula, setFormula] = useState<Formula | null>(null);
@@ -93,7 +93,7 @@ export default function App() {
   const panel = useRef<HTMLElement>(null);
   const { expert, lid, noteHelp, tiers, profile } = VOCABULARY[universe];
   /* Tant que la marque n'a pas dit ce qu'elle crée, on ne montre ni flacon ni pot */
-  /* La scène 3D n'apparaît que lorsqu'il y a quelque chose à montrer : le plateau, puis le flacon de la formule.
+  /* La scène 3D n'apparaît que lorsqu'il y a quelque chose à montrer : le kit, puis le flacon de la formule.
      Avant, un flacon vide prendrait la moitié de l'écran sans rien dire. */
   const staged =
     step === 'delivery' ||
@@ -189,7 +189,7 @@ export default function App() {
               p: share,
               c: noteColor(note.label),
             }));
-  /* Le plateau en 3D : la fiole en cours se soulève, les écartées s'estompent */
+  /* Le kit en 3D : la fiole en cours se soulève, les écartées s'estompent */
   const firstUnsmelled = brief?.proposedNotes.find(
     (note) => !opinions[note.id],
   );
@@ -248,7 +248,7 @@ export default function App() {
     };
   }, [step]);
 
-  /* L'attente du plateau fait partie de l'étape « Plateau » */
+  /* L'attente du kit fait partie de l'étape « Kit » */
   const stepIndex = STEPS.findIndex(
     ([id]) => id === (step === 'delivery' ? 'notes' : step),
   );
@@ -356,9 +356,9 @@ export default function App() {
             </div>
             <p className="text-[13px] opacity-80">
               {step === 'notes'
-                ? 'Votre plateau, une fiole à la fois.'
+                ? 'Votre kit, une fiole à la fois.'
                 : step === 'delivery'
-                  ? 'Votre plateau, choisi d’après votre brief.'
+                  ? 'Votre kit, choisi d’après votre brief.'
                   : layers.map((layer) => layer.n).join(' · ')}
             </p>
           </aside>
