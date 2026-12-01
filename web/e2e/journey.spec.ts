@@ -429,7 +429,7 @@ test('a solid perfume keeps its name from the welcome screen to the kit', async 
     .click();
   await page.getByRole('button', { name: 'Commencer la séance' }).click();
 
-  // Le référentiel n'entend que « parfum » : l'écran reprend les mots de la marque
+  // « Parfum solide » est une étiquette du référentiel : le guide la retient telle quelle
   await talk(page, 1);
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
   await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
@@ -448,6 +448,13 @@ test('a solid perfume keeps its name from the welcome screen to the kit', async 
   await page.getByRole('button', { name: /^Établir mon profil/ }).click();
   await page.getByRole('button', { name: 'Passer cette étape' }).click();
   await expect(page.getByText('Votre produit · parfum solide')).toBeVisible();
+
+  // Le brief enregistré le dit aussi : le conseiller lit « parfum solide », pas « parfum »
+  await page.getByRole('button', { name: 'Espace conseiller' }).click();
+  const briefs = page.getByRole('list', { name: 'Briefs reçus' });
+  await expect(
+    briefs.getByText(/Produit : parfum solide\./).first(),
+  ).toBeVisible();
 });
 
 test('quick replies answer aurore in one click', async ({ page }) => {
@@ -1199,7 +1206,7 @@ test('the demo phrases are offered near the field, and one click sends them', as
     .click();
   await talk(page, 2);
   const heard = page.getByRole('region', { name: 'Ce que je retiens' });
-  // La phrase dit « parfum solide » : l'écran reprend les mots de la marque
+  // La phrase dit « parfum solide » : c'est l'étiquette que le guide retient
   await expect(heard.getByText('parfum solide', { exact: true })).toBeVisible();
   await expect(heard.getByText('bord de mer', { exact: true })).toBeVisible();
 

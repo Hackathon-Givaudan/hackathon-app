@@ -35,7 +35,7 @@ import type { Layer } from './bottle/Bottle3D';
 import type { Vial } from './bottle/Tray3D';
 import { VOCABULARY } from './shared/vocabulary';
 import { DemoBanner } from './shared/DemoBanner';
-import { saidSolid } from './shared/product';
+import { SOLID } from './shared/product';
 import { cn } from './shared/ui';
 
 const Bottle3D = lazy(() => import('./bottle/Bottle3D'));
@@ -97,19 +97,13 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const panel = useRef<HTMLElement>(null);
-  /* Un parfum solide : la marque l'a écrit, ou choisi à la bienvenue (son choix ouvre la séance par ces mots),
-     et le produit que le guide retient est toujours « parfum ». Si elle le retire, le boîtier disparaît. */
+  /* Un parfum solide : le produit que le guide retient. Si la marque le retire, le boîtier disparaît. */
   const solid =
     universe === 'parfum' &&
     Boolean(
       session?.heard.some(
-        (idea) => idea.kind === 'usage' && idea.label === 'parfum',
+        (idea) => idea.kind === 'usage' && idea.label === SOLID,
       ),
-    ) &&
-    saidSolid(
-      (session?.lines ?? [])
-        .filter((line) => line.who === 'brand')
-        .map((line) => line.text),
     );
   const { expert, lid, noteHelp, tiers, profile } = VOCABULARY[universe];
   /* Tant que la marque n'a pas dit ce qu'elle crée, on ne montre ni flacon ni pot */
@@ -453,7 +447,6 @@ export default function App() {
                 guide={guide}
                 profile={profile}
                 wishes={heardWishes}
-                solid={solid}
                 details={details}
                 onDetails={setDetails}
                 onNext={() => setStep('profile')}
