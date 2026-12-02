@@ -2,6 +2,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const SEASIDE = 'Une bougie pour un restaurant en bord de mer';
+/* Ce que « Mes briefs » dit de ce projet, une fois la séance finie */
+const BRIEF_SENTENCE = /Une bougie [^·]*au bord de la mer[^·]*\./;
 const CLOSING = "J'ai ce qu'il me faut";
 
 /* Trois projets types, tapés en entier : chacun donne au guide un produit, une ambiance et une émotion */
@@ -43,6 +45,10 @@ async function enter(page: Page, universe: string, guide = 'Aurore') {
 /* La séance : part d'un projet type et répond à Aurore jusqu'au bout */
 async function describe(page: Page, universe: string, example: string) {
   await enter(page, universe);
+  await converse(page, example);
+}
+
+async function converse(page: Page, example: string) {
   await tell(page, example);
   await talk(page, 2);
   // S'il manque encore une émotion, la marque la donne
@@ -680,7 +686,7 @@ test('the brand finds its briefs and formulas in its space', async ({
     'Bonjour Léa.',
   );
   const briefs = page.getByRole('region', { name: 'Mes briefs' });
-  await expect(briefs.getByText(/bord de mer/).first()).toBeVisible();
+  await expect(briefs.getByText(/au bord de la mer/).first()).toBeVisible();
   const formulas = page.getByRole('region', { name: 'Mes formules' });
   await expect(formulas.getByRole('listitem').first()).toBeVisible();
   await page.getByRole('button', { name: 'Revenir à l’atelier' }).click();
@@ -721,6 +727,72 @@ test('the brand space shows only the projects of this browser, and lets the bran
     visitor.getByText(/Aucun projet pour l’instant\./),
   ).toBeVisible();
   await elsewhere.close();
+});
+
+test('after a reload, the space still knows the brand, tells its brief in one sentence and reopens its project where it stopped', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Un parfum' }).click();
+  await page.getByLabel('Nom').fill('Inès Vasseur');
+  await page.getByLabel('Marque').fill('Maison Vasseur');
+  await page.getByRole('button', { name: 'Victor', exact: true }).click();
+  await page.getByRole('button', { name: 'Commencer la séance' }).click();
+  await converse(page, SEASIDE);
+  await page.getByRole('button', { name: /^Établir mon profil/ }).click();
+  await page.getByRole('button', { name: 'Passer cette étape' }).click();
+  await expect(page.getByRole('heading', { name: KIT })).toBeVisible();
+
+  const project = page.getByRole('region', { name: 'Votre projet en cours' });
+  const resume = project.getByRole('button', { name: 'Reprendre mon projet' });
+
+  // Le kit est proposé : après un rechargement, l'espace salue encore Inès et son brief se lit en une phrase
+  await page.reload();
+  await menu(page, 'Inès · Mon espace');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Bonjour Inès.',
+  );
+  await expect(page.getByText('Inès Vasseur · Maison Vasseur')).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Mes briefs' }).getByRole('listitem'),
+  ).toContainText(BRIEF_SENTENCE);
+  await expect(
+    project.getByText(
+      'Sentir votre kit et donner votre avis sur chaque fiole.',
+    ),
+  ).toBeVisible();
+  await resume.click();
+  await expect(page.getByRole('heading', { name: KIT })).toBeVisible();
+
+  // La formule est proposée : le projet se rouvre sur elle, avec les avis donnés sur le kit
+  await openKit(page);
+  await smell(page, 'J’aime');
+  await compose(page).click();
+  const order = page.getByRole('button', { name: /^Recevoir l’échantillon/ });
+  await expect(order).toBeVisible();
+  await page.reload();
+  await menu(page, 'Inès · Mon espace');
+  await resume.click();
+  await expect(order).toBeVisible();
+
+  // L'échantillon est demandé, sans nom de création : le projet se rouvre sur son suivi
+  await order.click();
+  await expect(page.getByText('prend forme.')).toBeVisible();
+  await page.reload();
+  await menu(page, 'Inès · Mon espace');
+  await expect(
+    project.getByText('Le rappel de Victor, l’échantillon en main.'),
+  ).toBeVisible();
+  await resume.click();
+  await expect(page.getByText('prend forme.')).toBeVisible();
+
+  // Le nom et le guide choisis à la bienvenue y sont restés
+  await page.reload();
+  await page.getByRole('button', { name: 'Un parfum' }).click();
+  await expect(page.getByLabel('Nom')).toHaveValue('Inès Vasseur');
+  await expect(
+    page.getByRole('button', { name: 'Victor', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the advisor reads the brief and its potential in seven criteria', async ({

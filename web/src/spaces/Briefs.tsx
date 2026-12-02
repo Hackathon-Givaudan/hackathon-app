@@ -1,6 +1,7 @@
 /* Ce que les deux espaces montrent d'un brief : où il en est, et ce que la marque a dit, rubrique par rubrique */
 import type { Brief } from '../api';
 import { cn } from '../shared/ui';
+import { sentence } from './sentence';
 import { parts } from './wishes';
 
 /* Où en est un brief, dit avec les mots de la marque */
@@ -36,7 +37,7 @@ export function Stage({ status }: { status: Brief['status'] }) {
   );
 }
 
-/* Dans une liste : le produit en titre, le reste de ce que la marque a dit dessous */
+/* Dans la liste du conseiller : le produit en titre, le reste de ce que la marque a dit dessous */
 export function Summary({ wishes }: { wishes: string }) {
   const read = parts(wishes);
   if (!read) return <span className="min-w-0 text-[16px]">{wishes}</span>;
@@ -54,6 +55,18 @@ export function Summary({ wishes }: { wishes: string }) {
           .map(({ value }) => value)
           .join(' · ')}
       </span>
+    </span>
+  );
+}
+
+/* Pour la marque qui relit ses briefs : chacun en une phrase, son produit en gras pour le retrouver d'un regard */
+export function Sentence({ wishes }: { wishes: string }) {
+  const told = sentence(wishes);
+  if (!told) return <Summary wishes={wishes} />;
+  return (
+    <span className="min-w-0 text-[17px] leading-snug">
+      <span className="font-semibold">{told.product}</span>
+      {told.rest}
     </span>
   );
 }

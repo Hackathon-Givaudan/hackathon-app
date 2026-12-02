@@ -9,7 +9,7 @@ import { VOCABULARY } from '../shared/vocabulary';
 
 export type Guide = 'Aurore' | 'Victor';
 
-/* Qui visite : son nom et sa marque, tels qu'elle les écrit à la bienvenue. Rien n'est enregistré. */
+/* Qui visite : son nom et sa marque, tels qu'elle les écrit à la bienvenue. Gardés dans son navigateur, jamais envoyés. */
 export type Visitor = { name: string; brand: string };
 
 /* « Léa Martin » donne « Léa » : le prénom par lequel le guide et le conseiller s'adressent à elle */
@@ -125,7 +125,7 @@ export function WelcomeStep({
       </dl>
       <p className="mt-2 max-w-[52ch] text-sm text-secondary">
         Un compte de démonstration est proposé. Mettez votre nom et votre marque
-        si vous voulez : ils restent sur cet écran, rien n’est enregistré.
+        si vous voulez : ils restent dans ce navigateur, rien n’est envoyé.
       </p>
       <button
         onClick={() => setDetails(!details)}

@@ -1,13 +1,14 @@
 /* L'espace client (écran 13 de la V3) : la marque retrouve son projet en cours, ses briefs,
    ses formules et les matières qu'elle a découvertes. Le prototype n'a pas de comptes : « ses » projets
    sont ceux créés depuis son navigateur, et l'API ne lui envoie que ceux-là. */
+import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Brief } from '../api';
 import { noteColor } from '../bottle/colors';
 import { firstName, type Visitor } from '../journey/WelcomeStep';
 import { of } from '../shared/french';
 import { cn, errorText, linkButton } from '../shared/ui';
-import { day, Said, Stage, STAGES, STATUS, Summary } from './Briefs';
+import { day, Said, Sentence, Stage, STAGES, STATUS } from './Briefs';
 import { Page } from './Page';
 import { useBriefs } from './useBriefs';
 
@@ -34,13 +35,25 @@ type Props = {
   ids: number[];
   /* Le projet du parcours en cours, s'il y en a un, et le nom que la marque a donné à sa création */
   live?: { id: number; name: string };
+  /* Ramène la marque dans le parcours, à l'étape où en est ce projet */
+  onResume: (brief: Brief) => Promise<void>;
   onBack: () => void;
 };
 
-export function SpaceView({ visitor, guide, ids, live, onBack }: Props) {
+export function SpaceView({
+  visitor,
+  guide,
+  ids,
+  live,
+  onResume,
+  onBack,
+}: Props) {
   const { briefs, failed, loading, retry } = useBriefs(ids);
+  const [resuming, setResuming] = useState(false);
+  /* Le projet n'a pas pu être rouvert */
+  const [lost, setLost] = useState(false);
 
-  /* Le projet du parcours en cours d'abord : c'est celui que la marque peut reprendre */
+  /* Le projet du parcours en cours d'abord. Sans lui, après un rechargement par exemple, le plus récent */
   const resumed = briefs?.find((brief) => brief.id === live?.id);
   const current = resumed ?? briefs?.[0];
   const reached = current ? STAGES.indexOf(current.status) : -1;
@@ -134,17 +147,28 @@ export function SpaceView({ visitor, guide, ids, live, onBack }: Props) {
               <span className={cn(brass, 'block')}>Prochaine étape</span>
               {next(current, guide)}
             </p>
-            {/* Le parcours n'est gardé que le temps de la visite : seul son projet se reprend */}
-            {resumed && (
-              <button
-                onClick={onBack}
-                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-on-ink px-6 text-[15px] font-medium text-ink hover:bg-white"
-              >
-                Reprendre mon projet
-                <ArrowRight aria-hidden className="size-4" />
-              </button>
-            )}
+            <button
+              onClick={() => {
+                setResuming(true);
+                setLost(false);
+                /* Réussi, l'espace se ferme : il n'y a plus rien à mettre à jour ici */
+                onResume(current).catch(() => {
+                  setLost(true);
+                  setResuming(false);
+                });
+              }}
+              disabled={resuming}
+              className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-on-ink px-6 text-[15px] font-medium text-ink hover:bg-white disabled:opacity-60"
+            >
+              Reprendre mon projet
+              <ArrowRight aria-hidden className="size-4" />
+            </button>
           </div>
+          {lost && (
+            <p role="alert" className="mt-4 text-[15px]">
+              Votre projet n’a pas pu être rouvert. Réessayez dans un instant.
+            </p>
+          )}
         </section>
       )}
 
@@ -158,7 +182,7 @@ export function SpaceView({ visitor, guide, ids, live, onBack }: Props) {
                   key={brief.id}
                   className="grid gap-x-6 gap-y-2 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto]"
                 >
-                  <Summary wishes={brief.wishes} />
+                  <Sentence wishes={brief.wishes} />
                   <span className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:flex-col sm:items-end">
                     <Stage status={brief.status} />
                     <span className="text-[13px] text-muted">
