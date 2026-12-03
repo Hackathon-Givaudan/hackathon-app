@@ -22,8 +22,9 @@ def note_id(name: str) -> str:
 
 
 # Une note de nos références qui porte un autre nom que sa fiche : la Data les déclare « même matière »
-# dans data/axes_notes.csv. « menthe » y est aussi, vers la menthe poivrée : elle attend la confirmation
-# du Product, la menthe d'un arôme pouvant être la menthe verte.
+# dans data/axes_notes.csv. « menthe » y est aussi, vers la menthe poivrée, sans être reprise ici. Le Product
+# a tranché pour l'arôme DEMO-A-006 seulement : sa menthe est la menthe verte, et la référence la nomme ainsi
+# (#195). La menthe de la référence de parfum DEMO-F-018 n'est pas concernée par cette décision.
 SAME_MATERIAL = {
     "coco": "noix-de-coco",
     "mousse": "mousse-de-chene",

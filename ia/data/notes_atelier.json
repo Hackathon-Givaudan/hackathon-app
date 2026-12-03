@@ -4262,7 +4262,7 @@
       "boise": 1,
       "intensite": 4,
       "statut_axes": "fraîcheur et chaleur reprises de axes_notes.csv ; douceur, boisé et intensité estimés par l'équipe Data, à faire valider",
-      "description_client": "Chaudes et épicées : un accord autour de la cannelle, de la muscade et du clou de girofle, loin des épices fraîches comme le poivre rose ou la cardamome.",
+      "description_client": "Chaudes et épicées : un accord autour de la cannelle, de la muscade et du clou de girofle.",
       "matiere": "accord d'épices chaudes défini par le Product pour la démonstration : autour de la cannelle, de la muscade et du clou de girofle ; composition exacte inconnue",
       "origine": "accord reconstitué",
       "origine_statut": "accord ou synthèse : pas d'origine géographique",

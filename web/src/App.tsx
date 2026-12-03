@@ -22,8 +22,9 @@ import {
 } from './journey/BriefStep';
 import { AboutView } from './spaces/AboutView';
 import { AdvisorView } from './spaces/AdvisorView';
-import { mine, remember } from './spaces/mine';
+import { mine, remember, rememberWelcome, welcomed } from './spaces/mine';
 import { SpaceView } from './spaces/SpaceView';
+import { parts } from './spaces/wishes';
 import { SessionStep, type SavedSession } from './journey/SessionStep';
 import { FormulaStep } from './journey/FormulaStep';
 import { DeliveryStep } from './journey/DeliveryStep';
@@ -97,11 +98,14 @@ export default function App() {
   /* La version de la formule que la marque garde */
   const [version, setVersion] = useState('A');
   const [help, setHelp] = useState(false);
-  const [guide, setGuide] = useState<Guide>('Aurore');
-  /* Le nom et la marque écrits à la bienvenue : par défaut, le compte de démonstration */
-  const [visitor, setVisitor] = useState<Visitor>({
-    name: ACCOUNT.name,
-    brand: ACCOUNT.brand,
+  /* Le guide, le nom et la marque de la bienvenue : ceux que ce navigateur a gardés, sinon Aurore et le
+     compte de démonstration */
+  const [guide, setGuide] = useState<Guide>(
+    () => welcomed()?.guide ?? 'Aurore',
+  );
+  const [visitor, setVisitor] = useState<Visitor>(() => {
+    const { name, brand } = welcomed() ?? ACCOUNT;
+    return { name, brand };
   });
   /* Le produit choisi à la bienvenue, et ce que la marque complète dans son brief */
   const [product, setProduct] = useState('');
@@ -117,14 +121,20 @@ export default function App() {
   const panel = useRef<HTMLElement>(null);
   const stage = useRef<HTMLElement>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  /* Un parfum solide : le produit que le guide retient. Si la marque le retire, le boîtier disparaît. */
+  /* Un parfum solide : le produit que le guide retient. Si la marque le retire, le boîtier disparaît.
+     Un projet repris depuis l'espace n'a plus sa séance : son brief dit le produit. */
   const solid =
     universe === 'parfum' &&
-    Boolean(
-      session?.heard.some(
-        (idea) => idea.kind === 'usage' && idea.label === SOLID,
-      ),
-    );
+    (session
+      ? session.heard.some(
+          (idea) => idea.kind === 'usage' && idea.label === SOLID,
+        )
+      : Boolean(
+          parts(brief?.wishes ?? '')
+            ?.find(({ label }) => label === 'Produit')
+            ?.value.split(', ')
+            .includes(SOLID),
+        ));
   const { expert, lid, noteHelp, tiers, profile } = VOCABULARY[universe];
   /* Tant que la marque n'a pas dit ce qu'elle crée, on ne montre ni flacon ni pot */
   /* La scène sombre accompagne la marque dès la séance, avec un objet par étape : le carnet du guide,
@@ -201,6 +211,64 @@ export default function App() {
       setBrief(await api.acceptFormula(brief!.id));
       setStep('accepted');
     });
+
+  /* Reprendre un projet depuis l'espace. Celui du parcours en cours est encore à l'écran. Un autre, ou le
+     même après un rechargement, se rouvre d'après ce que le serveur en sait : son étape, ses notes, sa
+     formule. Ce que seul l'écran savait (la séance, le nom donné à la création, la version gardée) ne
+     revient pas. */
+  async function resume(saved: Brief) {
+    if (saved.id !== brief?.id) {
+      const judged = saved.status !== 'notes_proposed';
+      /* Rappeler la route de la formule renvoie celle qui est enregistrée */
+      const found = judged ? await api.proposeFormula(saved.id) : null;
+      setUniverse(saved.universe);
+      setBrief(saved);
+      setFormula(found);
+      /* L'avis donné sur chaque fiole se relit dans les notes validées */
+      setOpinions(
+        judged
+          ? Object.fromEntries(
+              saved.proposedNotes.map(({ id }): [string, Opinion] => {
+                const kept = saved.validatedNotes.find(
+                  (note) => note.id === id,
+                );
+                return [id, kept ? (kept.loved ? 'love' : 'some') : 'no'];
+              }),
+            )
+          : {},
+      );
+      setReactions(saved.reactions ?? {});
+      setCorrected([]);
+      setShownNote(undefined);
+      setCreationName('');
+      /* La version gardée n'est pas enregistrée : le suivi n'en affiche aucune plutôt qu'une au hasard */
+      setVersion(saved.status === 'formula_accepted' ? '' : 'A');
+      /* Le profil s'ajoute à la fin du brief : sans lui, il reste ce que le guide a entendu */
+      setHeardWishes(saved.wishes.replace(/ ?Profil : [^.]+\.$/, ''));
+      setProduct('');
+      setDetails(
+        Object.fromEntries(
+          Object.entries(saved.details ?? {}).map(
+            ([field, value]): [string, string | string[]] => [
+              field,
+              typeof value === 'number' ? String(value) : value,
+            ],
+          ),
+        ),
+      );
+      setSession(undefined);
+      setProfileAnswers([]);
+      setError('');
+      setStep(
+        saved.status === 'notes_proposed'
+          ? 'delivery'
+          : saved.status === 'formula_accepted'
+            ? 'accepted'
+            : 'formula',
+      );
+    }
+    setView('journey');
+  }
 
   function restart() {
     setBrief(null);
@@ -436,6 +504,7 @@ export default function App() {
           guide={guide}
           ids={mineIds}
           live={brief ? { id: brief.id, name: creationName.trim() } : undefined}
+          onResume={resume}
           onBack={() => setView('journey')}
         />
       )}
@@ -553,11 +622,17 @@ export default function App() {
               <WelcomeStep
                 universe={universe}
                 visitor={visitor}
-                onVisitor={setVisitor}
+                onVisitor={(written) => {
+                  setVisitor(written);
+                  rememberWelcome({ ...written, guide });
+                }}
                 product={product}
                 onProduct={setProduct}
                 guide={guide}
-                onGuide={setGuide}
+                onGuide={(chosen) => {
+                  setGuide(chosen);
+                  rememberWelcome({ ...visitor, guide: chosen });
+                }}
                 onStart={() => setStep('describe')}
                 onBack={() => setStep('universe')}
               />
